@@ -7,7 +7,7 @@ import {
   matchGigabaseDbKind,
   parseGigabaseHtml,
 } from "./gigabase-parse";
-import { compareVersionTuples, formatVersionTuple, parseGithubRepo, parseStockfishVersion } from "./versions";
+import { compareVersionTuples, formatVersionTuple, parseGithubRepo, parseStockfishVersion, pickStockfishAsset } from "./versions";
 
 const SAMPLE_GIGABASE_HTML = `
 <ul class="lgb-download__items">
@@ -108,5 +108,19 @@ describe("service version helpers", () => {
     expect(parseGithubRepo("https://github.com/kr40/bastion")).toBe("kr40/bastion");
     expect(parseGithubRepo("git@github.com:kr40/bastion.git")).toBe("kr40/bastion");
     expect(parseGithubRepo("https://gitlab.com/user/repo.git")).toBeNull();
+  });
+
+  it("picks the right Stockfish universal release asset per platform and arch", () => {
+    const assets = [
+      { name: "stockfish-linux-x86-64-universal.tar.gz", browser_download_url: "https://example.com/linux-x64.tar.gz", size: 50_000_000 },
+      { name: "stockfish-linux-arm64-universal.tar.gz", browser_download_url: "https://example.com/linux-arm64.tar.gz", size: 48_000_000 },
+      { name: "stockfish-macos-universal.tar.gz", browser_download_url: "https://example.com/macos.tar.gz", size: 52_000_000 },
+      { name: "stockfish-windows-x86-64-universal.zip", browser_download_url: "https://example.com/win-x64.zip", size: 51_000_000 },
+    ];
+    expect(pickStockfishAsset(assets, "linux", "x64")?.name).toBe("stockfish-linux-x86-64-universal.tar.gz");
+    expect(pickStockfishAsset(assets, "linux", "arm64")?.name).toBe("stockfish-linux-arm64-universal.tar.gz");
+    expect(pickStockfishAsset(assets, "darwin", "arm64")?.name).toBe("stockfish-macos-universal.tar.gz");
+    expect(pickStockfishAsset(assets, "win32", "x64")?.name).toBe("stockfish-windows-x86-64-universal.zip");
+    expect(pickStockfishAsset(assets, "freebsd", "x64")).toBeNull();
   });
 });

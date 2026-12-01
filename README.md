@@ -91,6 +91,7 @@ Bastion ships with browser Stockfish (depth 18), starter puzzles, and online 7-p
 | `npm run validate:lessons` | Validate every lesson and endgame against Stockfish and tablebases |
 | `npm run puzzles:import` | Import `data-src/puzzles/lichess_db_puzzle.csv.zst` into SQLite |
 | `npm run tablebases` | Download 3–5 piece Syzygy tables (`-- --small` for 3–4 pieces) |
+| `npm run updates` | Check or run 1-click updates for Stockfish, Maia-3, Lichess puzzles, or Gigabase from the terminal |
 | `npm run db:generate` / `npm run db:migrate` | Generate or apply Drizzle SQLite migrations |
 
 Optional environment variables (see [.env.example](.env.example)):

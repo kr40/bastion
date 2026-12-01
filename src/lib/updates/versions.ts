@@ -39,3 +39,25 @@ export function parseGithubRepo(remoteUrl: string | null | undefined): string | 
   if (ssh) return ssh[1];
   return null;
 }
+
+/** Picks the matching official Stockfish universal release asset for the given OS & CPU arch. */
+export function pickStockfishAsset(
+  assets: { name: string; browser_download_url: string; size?: number }[],
+  platform: string,
+  arch: string,
+): { name: string; url: string; size: number } | null {
+  const byName = (re: RegExp) => assets.find((a) => re.test(a.name));
+  let hit: (typeof assets)[number] | undefined;
+
+  if (platform === "linux") {
+    if (arch === "x64") hit = byName(/linux-x86-64-universal\.(tar\.gz|tar)$/i) ?? byName(/linux-x86-64-avx2\.(tar\.gz|tar)$/i) ?? byName(/linux-x86-64\.(tar\.gz|tar)$/i);
+    else if (arch === "arm64") hit = byName(/linux-arm64-universal\.(tar\.gz|tar)$/i) ?? byName(/linux-arm64.*\.(tar\.gz|tar)$/i);
+  } else if (platform === "darwin") {
+    hit = byName(/macos-universal\.(tar\.gz|tar)$/i) ?? (arch === "arm64" ? byName(/macos-m1-apple-silicon\.(tar\.gz|tar)$/i) : byName(/macos-x86-64.*\.(tar\.gz|tar)$/i));
+  } else if (platform === "win32") {
+    if (arch === "x64") hit = byName(/windows-x86-64-universal\.zip$/i) ?? byName(/windows-x86-64-avx2\.zip$/i) ?? byName(/windows-x86-64\.zip$/i);
+    else if (arch === "arm64") hit = byName(/windows-arm64-universal\.zip$/i);
+  }
+
+  return hit ? { name: hit.name, url: hit.browser_download_url, size: hit.size ?? 0 } : null;
+}

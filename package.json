@@ -29,6 +29,7 @@
     "engine:build": "node scripts/build-engine.mjs --strict",
     "engine:test": "cargo test --release --manifest-path engine/Cargo.toml",
     "engine:bench": "node scripts/bench-engine.mjs",
+    "updates": "node scripts/update-services.mjs",
     "setup": "node scripts/setup.mjs"
   },
   "dependencies": {

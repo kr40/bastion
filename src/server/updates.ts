@@ -31,6 +31,7 @@ export interface ServiceUpdateItem {
   actionLabel: string;
   actionHref: string;
   external: boolean;
+  autoUpdatable?: boolean;
   instructions?: string;
 }
 
@@ -210,6 +211,7 @@ async function checkStockfish(): Promise<ServiceUpdateItem> {
       actionLabel: "Download Stockfish",
       actionHref: "https://stockfishchess.org/download/",
       external: true,
+      autoUpdatable: true,
       instructions:
         status === "update-available"
           ? installedPath
@@ -295,6 +297,7 @@ async function checkMaia(): Promise<ServiceUpdateItem> {
       actionLabel: status === "not-installed" ? "Configure in Settings" : "View on GitHub",
       actionHref: status === "not-installed" ? "/settings#maia-heading" : "https://github.com/CSSLab/maia3",
       external: status !== "not-installed",
+      autoUpdatable: Boolean(repoDir),
       instructions:
         status === "update-available" && repoDir
           ? `Update your Maia-3 checkout: cd ${repoDir} && git pull && ${s.python} -m pip install -e .`
@@ -373,6 +376,7 @@ async function checkLichessPuzzles(): Promise<ServiceUpdateItem> {
       actionLabel: "Lichess database",
       actionHref: "https://database.lichess.org/#puzzles",
       external: true,
+      autoUpdatable: true,
       instructions:
         status === "update-available" || status === "not-installed"
           ? "Download lichess_db_puzzle.csv.zst into data-src/puzzles/ and run `npm run puzzles:import`."
