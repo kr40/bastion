@@ -457,7 +457,7 @@ export async function checkAllUpdates(opts: { force?: boolean } = {}): Promise<U
     };
   };
 
-  const items: ServiceUpdateItem[] = [bastion, stockfish, gbItem("otb"), gbItem("online"), maia, puzzles];
+  const items: ServiceUpdateItem[] = [bastion, stockfish, maia, puzzles, gbItem("otb"), gbItem("online")];
   const report: UpdatesReport = {
     checkedAt: new Date().toISOString(),
     availableCount: items.filter((i) => i.status === "update-available").length,

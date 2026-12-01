@@ -253,7 +253,9 @@ export function UpdatesPanel() {
         </div>
       ) : report ? (
         <ul className="mt-4 divide-y divide-line border-t border-line">
-          {report.items.map((item) => {
+          {[...report.items]
+            .sort((a, b) => Number(a.id.startsWith("gigabase-")) - Number(b.id.startsWith("gigabase-")))
+            .map((item) => {
             const isUpdatingThis = running && job?.current === item.id;
             const canAuto = Boolean(item.autoUpdatable);
             const showAutoButton = canAuto && (isUpdatingThis || item.status === "update-available" || item.status === "not-installed");
