@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { FIELD_LABEL } from "@/components/ui/Text";
+import { hostLabel, useHostInfo } from "@/lib/host";
 
 interface BookRow {
   id: string;
@@ -26,6 +27,7 @@ async function post(body: Record<string, unknown>) {
 
 /** Polyglot opening books (.bin) on this computer: shown on the analysis board, played by the practice opponent, and importable into a repertoire. */
 export function BooksPanel() {
+  const host = hostLabel(useHostInfo());
   const [state, setState] = useState<{ books: BookRow[]; practice: string | null } | null>(null);
   const [adding, setAdding] = useState(false);
   const [file, setFile] = useState("");
@@ -111,7 +113,7 @@ export function BooksPanel() {
         >
           <h3 className="text-h3">Add an opening book</h3>
           <p className="mt-1 text-small text-ink-soft">
-            A Polyglot book (.bin) on this computer. It&apos;s read where it is, not copied, so it can be as big as you like. Need one? Download free books from{" "}
+            A Polyglot book (.bin) stored on {host} (where Bastion is running). It&apos;s read where it is, not copied, so it can be as big as you like. Need one? Download free books from{" "}
             <a href="https://github.com/ChrisWhittington/polyglot-books" target="_blank" rel="noreferrer" className="font-semibold text-brass-text underline-offset-2 hover:underline">
               ChrisWhittington/polyglot-books
             </a>
@@ -147,7 +149,7 @@ export function BooksPanel() {
       {removing && (
         <ConfirmDialog
           title="Remove opening book?"
-          body={`Remove ${removing.name} from Bastion? The file itself stays where it is on this computer.`}
+          body={`Remove ${removing.name} from Bastion? The file itself stays where it is on ${host}.`}
           confirmLabel="Remove"
           tone="danger"
           onConfirm={() => {

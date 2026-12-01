@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FIELD_LABEL } from "@/components/ui/Text";
+import { hostLabel, useHostInfo } from "@/lib/host";
 
 interface TablebaseState {
   files: number;
@@ -17,6 +18,7 @@ const inputClass = "h-10 min-w-0 flex-1 rounded-control border border-line bg-su
 
 /** Endgame tablebase status, custom local Syzygy folder, and optional remote tablebase server (PLAN-4 phase 39). */
 export function TablebasePanel() {
+  const host = hostLabel(useHostInfo());
   const [status, setStatus] = useState<TablebaseState | null>(null);
   const [dir, setDir] = useState("");
   const [remoteUrl, setRemoteUrl] = useState("");
@@ -112,7 +114,7 @@ export function TablebasePanel() {
         }}
       >
         <label htmlFor="tb-dir" className={`block ${FIELD_LABEL}`}>
-          Local Syzygy folder (optional override)
+          Local Syzygy folder on {host} (optional override)
         </label>
         <div className="mt-1.5 flex flex-wrap gap-2">
           <input
@@ -132,7 +134,7 @@ export function TablebasePanel() {
             </Button>
           )}
         </div>
-        <p className="mt-1 text-caption text-ink-soft">Leave blank to use the default data folder.</p>
+        <p className="mt-1 text-caption text-ink-soft">Path on {host} (where Bastion is running). Leave blank to use the default data folder.</p>
       </form>
 
       <form

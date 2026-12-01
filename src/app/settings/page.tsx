@@ -8,6 +8,7 @@ import { StartAgainPanel } from "@/components/settings/StartAgainPanel";
 import Link from "next/link";
 import { BooksPanel } from "@/components/settings/BooksPanel";
 import { EngineSettingsPanel } from "@/components/settings/EngineSettingsPanel";
+import { HostBanner } from "@/components/settings/HostBanner";
 import { LichessTokenPanel } from "@/components/settings/LichessTokenPanel";
 import { MaiaPanel } from "@/components/settings/MaiaPanel";
 import { MenuFavoritesPanel } from "@/components/settings/MenuFavoritesPanel";
@@ -26,6 +27,7 @@ export default function SettingsPage() {
   return (
     <div className="page page-read">
       <PageHeader title="Settings" />
+      <HostBanner />
       <SettingsNav />
       <div className="mt-8 flex flex-col gap-14">
         <SettingsGroup id="general" about="How the board looks and sounds, where you are, and your first answers.">
@@ -33,7 +35,7 @@ export default function SettingsPage() {
           <h3 id="board-heading" className="text-h3">
             Board and sound
           </h3>
-          <p className="mt-1 text-small text-ink-soft">Saved on this device.</p>
+          <p className="mt-1 text-small text-ink-soft">Saved in this browser only (other devices keep their own look and sound).</p>
           <div className="mt-5">
             <BoardPrefs />
           </div>
@@ -42,7 +44,7 @@ export default function SettingsPage() {
           <h3 id="favorites-heading" className="text-h3">
             Left menu favorites
           </h3>
-          <p className="mt-1 text-small text-ink-soft">Pin your most-used screens to a Favorites dropdown at the top of the left menu. Saved on this device.</p>
+          <p className="mt-1 text-small text-ink-soft">Pin your most-used screens to a Favorites dropdown at the top of the left menu. Saved in this browser only.</p>
           <div className="mt-4">
             <MenuFavoritesPanel />
           </div>
@@ -73,7 +75,7 @@ export default function SettingsPage() {
           </p>
         </section>
         </SettingsGroup>
-        <SettingsGroup id="accounts" about="Your Chess.com and Lichess games, and everything the app keeps on this computer.">
+        <SettingsGroup id="accounts" about="Your Chess.com and Lichess games, and everything Bastion stores on its host server.">
         <section aria-labelledby="games-heading" className="scroll-mt-16">
           <h3 id="games-heading" className="text-h3">
             Your games
@@ -98,7 +100,7 @@ export default function SettingsPage() {
           <h3 id="data-heading" className="text-h3">
             Your data
           </h3>
-          <p className="mt-1 text-small text-ink-soft">Everything lives on this computer.</p>
+          <p className="mt-1 text-small text-ink-soft">Everything lives on the machine hosting Bastion (never in a third-party cloud).</p>
           <div className="mt-4">
             <DataPanel />
           </div>
@@ -132,7 +134,7 @@ export default function SettingsPage() {
             Engine
           </h3>
           <p className="mt-1 text-small text-ink-soft">
-            Add your own computer or server to go deeper. If it can&apos;t be reached, the built-in engine takes over.
+            Run a native engine installed on the Bastion host, or connect a remote engine bridge on another PC (such as your desktop). If unreachable, the built-in browser engine takes over.
           </p>
           <div className="mt-5">
             <EngineSettingsPanel />
@@ -151,7 +153,7 @@ export default function SettingsPage() {
           <h3 id="maia-heading" className="text-h3">
             Human-like opponents
           </h3>
-          <p className="mt-1 text-small text-ink-soft">Optional. Maia-3 predicts the moves people of a given rating play. It runs on this computer.</p>
+          <p className="mt-1 text-small text-ink-soft">Optional. Maia-3 predicts the moves people of a given rating play. Runs on the Bastion host, with an optional remote GPU server on another PC.</p>
           <div className="mt-5">
             <MaiaPanel />
           </div>

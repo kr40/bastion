@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FIELD_LABEL } from "@/components/ui/Text";
+import { hostLabel, useHostInfo } from "@/lib/host";
 
 /** Editable video folder override for one video course in Settings → My courses. */
 export function CourseVideoFolder({
@@ -16,6 +17,7 @@ export function CourseVideoFolder({
   initialFound: boolean;
   initialOverride: boolean;
 }) {
+  const host = hostLabel(useHostInfo());
   const [savedDir, setSavedDir] = useState(initialDir ?? "");
   const [dir, setDir] = useState(initialDir ?? "");
   const [found, setFound] = useState(initialFound);
@@ -56,7 +58,7 @@ export function CourseVideoFolder({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label htmlFor={`video-dir-${courseId}`} className={FIELD_LABEL}>
-          Video folder
+          Video folder (path on {host})
         </label>
         <span className={`text-caption font-medium ${found ? "text-good" : "text-inaccuracy"}`}>
           {found ? "Videos found" : "Videos not found at this path"}

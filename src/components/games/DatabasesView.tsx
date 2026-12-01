@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { type Column, DataTable, type Sort } from "@/components/ui/DataTable";
 import { ConfirmDialog, Dialog, PromptDialog } from "@/components/ui/Dialog";
 import { Disclosure } from "@/components/ui/Disclosure";
+import { hostLabel, useHostInfo } from "@/lib/host";
 import { GigabaseUpdater } from "./GigabaseUpdater";
 import { PickUserDb, userDbPost } from "./MyDatabases";
 import { PositionSearch } from "./PositionSearch";
@@ -920,6 +921,7 @@ function AddDialog({
   onAdded: () => void;
   post: (b: Record<string, unknown>) => Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; error: string }>;
 }) {
+  const host = hostLabel(useHostInfo());
   const [path, setPath] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -941,8 +943,8 @@ function AddDialog({
       >
         <h2 className="text-h3">Add a database</h2>
         <label className={label}>
-          A .pgn file, or a folder of them
-          <input value={path} onChange={(e) => setPath(e.target.value)} placeholder="D:\Chess\LumbrasGigaBase" spellCheck={false} autoFocus className={`${field} mt-1 h-10 font-mono`} />
+          A .pgn file, or a folder of them (path on {host})
+          <input value={path} onChange={(e) => setPath(e.target.value)} placeholder="/path/to/LumbrasGigaBase" spellCheck={false} autoFocus className={`${field} mt-1 h-10 font-mono`} />
         </label>
         <label className={label}>
           Name (optional)

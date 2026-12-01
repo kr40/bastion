@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { DEPTH_CHOICES, type LocalEngine, validateLocal } from "@/lib/engine/config";
+import { hostLabel, useHostInfo } from "@/lib/host";
 import { FIELD_LABEL } from "@/components/ui/Text";
 
 const inputClass = "h-10 w-full rounded-control border border-line-strong bg-paper px-3 text-small outline-none placeholder:text-ink-faint focus:border-brass";
@@ -26,6 +27,7 @@ export function ProbeStatus({ state }: { state: ProbeState }) {
 
 /** Add or edit a UCI engine on the computer Bastion runs on. */
 export function LocalEngineForm({ initial, isNew, onSave, onCancel }: { initial: LocalEngine; isNew: boolean; onSave: (e: LocalEngine, makeActive: boolean) => void; onCancel: () => void }) {
+  const host = hostLabel(useHostInfo());
   const [form, setForm] = useState({ ...initial, threads: initial.threads?.toString() ?? "", hashMb: initial.hashMb?.toString() ?? "", syzygy: initial.syzygy ?? "" });
   const [error, setError] = useState<string | null>(null);
   const [probe, setProbe] = useState<ProbeState>({ kind: "idle" });
@@ -58,9 +60,9 @@ export function LocalEngineForm({ initial, isNew, onSave, onCancel }: { initial:
         if (v) onSave(v, isNew);
       }}
     >
-      <h3 className="text-h3">{isNew ? "Add an engine on this computer" : `Edit ${initial.name}`}</h3>
+      <h3 className="text-h3">{isNew ? `Add an engine on ${host}` : `Edit ${initial.name}`}</h3>
       <p className="mt-1 max-w-[60ch] text-small text-ink-soft">
-        Any UCI engine works: Stockfish, Lc0, Berserk, Komodo and others. Bastion starts it when you analyze and stops it when you&apos;re done. It runs on the computer Bastion runs on.
+        Any UCI engine works: Stockfish, Lc0, Berserk, Komodo, and others. Enter a path on <strong className="font-semibold text-ink">{host}</strong> (where Bastion is running), not on the PC you are browsing from. To run an engine on another PC, add a remote engine bridge instead.
       </p>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -91,7 +93,7 @@ export function LocalEngineForm({ initial, isNew, onSave, onCancel }: { initial:
             className="mt-1.5 inline-flex items-center gap-1 text-caption font-semibold text-brass-text hover:underline"
           >
             <Search aria-hidden className="size-3.5" />
-            {finding ? "Looking…" : "Look for engines on this computer"}
+            {finding ? "Looking…" : `Look for engines on ${host}`}
           </button>
           {found && (
             <div className="mt-2">
@@ -153,7 +155,7 @@ export function LocalEngineForm({ initial, isNew, onSave, onCancel }: { initial:
           <label htmlFor={`${p}-syzygy`} className={`block ${FIELD_LABEL}`}>
             Endgame tablebase folder
           </label>
-          <p className="text-caption text-ink-soft">Optional. A folder of Syzygy files on this computer; the engine then plays endgames perfectly.</p>
+          <p className="text-caption text-ink-soft">Optional. A folder of Syzygy files on {host}; the engine then plays endgames perfectly.</p>
           <input id={`${p}-syzygy`} className={`${inputClass} mt-1.5 font-mono`} value={form.syzygy} onChange={set("syzygy")} placeholder="C:\Tablebases\syzygy" spellCheck={false} />
         </div>
       </div>

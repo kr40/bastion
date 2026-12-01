@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
 import { uciToSan } from "@/lib/chess/position";
+import { hostLabel, useHostInfo } from "@/lib/host";
 import { FIELD_LABEL } from "@/components/ui/Text";
 
 interface MaiaState {
@@ -27,6 +28,7 @@ const inputClass = "h-10 min-w-0 flex-1 rounded-control border border-line bg-su
 
 /** Maia-3, the human-like move model (PLAN-3 phase 29): local Python, optional remote GPU server, and a live test. */
 export function MaiaPanel() {
+  const host = hostLabel(useHostInfo());
   const [s, setS] = useState<MaiaState | null>(null);
   const [python, setPython] = useState("");
   const [remoteUrl, setRemoteUrl] = useState("");
@@ -163,7 +165,7 @@ export function MaiaPanel() {
       {/* Local Maia fallback */}
       <div>
         <label htmlFor="maia-model" className={`block ${FIELD_LABEL}`}>
-          Local Maia model
+          Local Maia model (runs on {host})
         </label>
         <select
           id="maia-model"
@@ -186,7 +188,7 @@ export function MaiaPanel() {
         }}
       >
         <label htmlFor="maia-python" className={`block ${FIELD_LABEL}`}>
-          Local Python in the Maia environment
+          Local Python in the Maia environment (path on {host})
         </label>
         <div className="mt-1.5 flex gap-2">
           <input id="maia-python" value={python} onChange={(e) => setPython(e.target.value)} spellCheck={false} className={inputClass} />

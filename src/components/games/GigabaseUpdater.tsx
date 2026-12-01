@@ -4,6 +4,7 @@ import { Check, CheckCircle2, ExternalLink, FolderOpen, HardDrive, RefreshCw, Sp
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
+import { hostLabel, useHostInfo } from "@/lib/host";
 import type { GigabaseKind } from "@/lib/updates/gigabase-parse";
 
 interface GigabaseRelease {
@@ -385,6 +386,7 @@ function InstallGigabaseDialog({
   onClose: () => void;
   onStarted: () => void;
 }) {
+  const host = hostLabel(useHostInfo());
   const matchingLocal = localFiles.filter((f) => f.kind === entry.kind || f.kind === null);
   const [filePath, setFilePath] = useState(matchingLocal[0]?.path ?? "");
   const [uploading, setUploading] = useState(false);
@@ -539,7 +541,7 @@ function InstallGigabaseDialog({
             void startImport(filePath, false);
           }}
         >
-          <p className="text-small font-semibold">Option B: Use a file already on this server</p>
+          <p className="text-small font-semibold">Option B: Use a file already on {host}</p>
           {matchingLocal.length > 0 && (
             <div className="flex flex-col gap-1.5">
               <span className="text-caption text-ink-soft">Found in Downloads:</span>

@@ -5,8 +5,9 @@ import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { invalidateEngineSettings } from "@/lib/engine/active";
 import { BROWSER_DEPTH, DEPTH_CHOICES, type EngineServer, type EngineSettings, type LocalEngine, validateServer } from "@/lib/engine/config";
-import { LocalEngineForm, type ProbeState, ProbeStatus, probeLocal } from "./LocalEngineForm";
 import { connectRemoteEngine } from "@/lib/engine/remote";
+import { hostLabel, useHostInfo } from "@/lib/host";
+import { LocalEngineForm, type ProbeState, ProbeStatus, probeLocal } from "./LocalEngineForm";
 import { FIELD_LABEL } from "@/components/ui/Text";
 
 type TestState =
@@ -39,6 +40,7 @@ function newToken() {
 }
 
 export function EngineSettingsPanel() {
+  const host = hostLabel(useHostInfo());
   const [settings, setSettings] = useState<EngineSettings | null>(null);
   const [tests, setTests] = useState<Record<string, TestState>>({});
   const [editing, setEditing] = useState<EngineServer | null>(null);
@@ -109,7 +111,7 @@ export function EngineSettingsPanel() {
                   <>
                     <span className="break-all font-mono text-caption">{l.path}</span>
                     <span className="block text-caption">
-                      On this computer. Depth {l.depth}
+                      On {host} (Bastion host). Depth {l.depth}
                       {l.threads ? `, ${l.threads} threads` : ""}
                       {l.hashMb ? `, ${l.hashMb} MB hash` : ""}
                       {l.syzygy ? ", with tablebases" : ""}
@@ -264,7 +266,7 @@ export function EngineSettingsPanel() {
             onClick={() => setEditingLocal({ id: newId().replace("srv-", "loc-"), name: "", path: "", depth: 24 })}
             disabled={settings.locals.length >= 10}
           >
-            Add an engine on this computer
+            Add engine on {host}
           </Button>
           <Button
             variant="secondary"
@@ -272,7 +274,7 @@ export function EngineSettingsPanel() {
             onClick={() => setEditing({ id: newId(), name: "", url: "ws://", token: "", depth: 24 })}
             disabled={settings.servers.length >= 10}
           >
-            Add an engine server
+            Add remote engine bridge (another PC)
           </Button>
         </div>
       )}
