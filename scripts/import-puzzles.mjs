@@ -81,7 +81,8 @@ if (SCAN) {
   process.exit(0);
 }
 
-const db = createClient({ url: process.env.DATABASE_URL ?? "file:./data/outpost.db" });
+const defaultDb = existsSync("./data/bastion.db") ? "file:./data/bastion.db" : "file:./data/outpost.db";
+const db = createClient({ url: process.env.DATABASE_URL ?? defaultDb });
 await db.execute("PRAGMA busy_timeout = 60000");
 const started = Date.now();
 const secs = () => `${Math.round((Date.now() - started) / 1000)}s`;
@@ -220,6 +221,10 @@ for (const [key, id] of keyIds) {
 for (let i = 0; i < keyRows.length; i += 500) await db.batch(keyRows.slice(i, i + 500), "write");
 
 const count = (await db.execute("select count(*) as n from puzzles")).rows[0].n;
+await db.execute({
+  sql: "insert into settings (key, value, updated_at) values ('puzzlesImportedAt', ?, ?) on conflict(key) do update set value = excluded.value, updated_at = excluded.updated_at",
+  args: [JSON.stringify(new Date().toISOString()), Date.now()],
+});
 console.log(`Done in ${secs()}: ${Number(count).toLocaleString()} puzzles in the app.`);
 console.log("Puzzles for each theme the app has a page for:");
 for (const t of THEMES) console.log(`  ${t.key.padEnd(22)} ${(keyCount[keyIds.get(t.key)] ?? 0).toLocaleString()}`);

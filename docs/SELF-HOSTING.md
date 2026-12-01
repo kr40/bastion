@@ -108,3 +108,32 @@ MAIA_SERVER_TOKEN=<secret-token> python scripts/maia-server.py \
   --http --host 0.0.0.0 --port 8766 --model maia3-79m
 ```
 Then enter `http://<desktop-tailscale-ip>:8766` and the token under **Settings → Maia → Remote Maia server**. Bastion automatically falls back to your server's local CPU Maia whenever your desktop is asleep.
+
+---
+
+## 7. Optional: Automated Updates from GitHub
+
+Keep your server automatically in sync with `main` without exposing any public webhooks:
+
+```bash
+chmod +x /opt/bastion/deploy/auto-update.sh
+sudo cp /opt/bastion/deploy/bastion-update.service /etc/systemd/system/bastion-update.service
+sudo cp /opt/bastion/deploy/bastion-update.timer /etc/systemd/system/bastion-update.timer
+sudo nano /etc/systemd/system/bastion-update.service   # adjust User= and WorkingDirectory=
+sudo systemctl daemon-reload
+sudo systemctl enable --now bastion-update.timer
+```
+
+If your user doesn't have passwordless `sudo`, allow restarting only `bastion.service`:
+
+```bash
+echo '<user> ALL=(root) NOPASSWD: /bin/systemctl restart bastion' | sudo tee /etc/sudoers.d/bastion-update
+sudo chmod 440 /etc/sudoers.d/bastion-update
+```
+
+Every 2 minutes, `bastion-update.timer` checks `origin/main` (exiting immediately when unchanged). When new commits land, it pulls fast-forward, runs `npm ci` / `npm run engine:build` only if dependencies or Rust code changed, runs `npm run build`, and restarts `bastion.service` only if the build succeeds. Trigger an update immediately anytime with:
+
+```bash
+sudo systemctl start bastion-update.service
+journalctl -u bastion-update.service -n 50 --no-pager
+```

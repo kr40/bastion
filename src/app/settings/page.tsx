@@ -17,6 +17,7 @@ import { SettingsGroup, SettingsNav } from "@/components/settings/SettingsGroup"
 import { SyncPanel } from "@/components/settings/SyncPanel";
 import { TablebasePanel } from "@/components/settings/TablebasePanel";
 import { TwitchPanel } from "@/components/settings/TwitchPanel";
+import { UpdatesPanel } from "@/components/settings/UpdatesPanel";
 import { YoutubePanel } from "@/components/settings/YoutubePanel";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -104,6 +105,14 @@ export default function SettingsPage() {
           <div className="mt-6 border-t border-line pt-6">
             <StartAgainPanel />
           </div>
+        </section>
+        </SettingsGroup>
+        <SettingsGroup id="updates" about="Check for newer versions of Bastion, Stockfish, Lumbra's Gigabase, Maia-3, and Lichess puzzles.">
+        <section aria-labelledby="updates-heading" className="scroll-mt-16">
+          <h3 id="updates-heading" className="sr-only">
+            Updates
+          </h3>
+          <UpdatesPanel />
         </section>
         </SettingsGroup>
         <SettingsGroup id="coach" about="Optional. The coach runs on Claude or Gemini with a key of your own.">

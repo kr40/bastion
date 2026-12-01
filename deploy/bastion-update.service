@@ -1,0 +1,12 @@
+[Unit]
+Description=Pull, rebuild, and restart Bastion when GitHub main has new commits
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# Replace with your Linux username and checkout path
+User=bastion
+WorkingDirectory=/opt/bastion
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env bash /opt/bastion/deploy/auto-update.sh

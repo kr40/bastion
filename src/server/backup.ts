@@ -43,7 +43,7 @@ const TABLES = [
 ] as const;
 
 /** Settings that never leave this computer in a backup, and that a restore never touches (keys, and paths to files on this machine). */
-export const LOCAL_SETTINGS = ["anthropicKey", "geminiKey", "lichessToken", "twitch", "youtubeKey", "engines", "books", "maia", "tablebase", "courseVideoDirs"] as const;
+export const LOCAL_SETTINGS = ["anthropicKey", "geminiKey", "lichessToken", "twitch", "youtubeKey", "engines", "books", "maia", "tablebase", "courseVideoDirs", "gigabase", "updatesCache"] as const;
 const SECRET_SETTINGS = new Set<string>(LOCAL_SETTINGS);
 
 const BAD_FILE = "That file isn't a Bastion backup.";

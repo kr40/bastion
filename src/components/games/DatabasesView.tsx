@@ -4,10 +4,11 @@ import Link from "next/link";
 import { playerHref } from "@/components/players/PlayerView";
 import { BarChart3, Bookmark, ChevronLeft, ChevronRight, ClipboardList, Copy, DatabaseZap, Download, FolderInput, MoreHorizontal, Play, Plus, Search, Square, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { type Column, DataTable, type Sort } from "@/components/ui/DataTable";
 import { ConfirmDialog, Dialog, PromptDialog } from "@/components/ui/Dialog";
 import { Disclosure } from "@/components/ui/Disclosure";
+import { GigabaseUpdater } from "./GigabaseUpdater";
 import { PickUserDb, userDbPost } from "./MyDatabases";
 import { PositionSearch } from "./PositionSearch";
 import { SearchStats } from "./SearchStats";
@@ -382,12 +383,6 @@ export function DatabasesView() {
             Your databases
           </h2>
           <div className="flex flex-wrap items-center gap-2">
-            <ButtonLink href="/games/databases/eco" variant="quiet">
-              Opening codes
-            </ButtonLink>
-            <ButtonLink href="/games/databases/names" variant="quiet">
-              Name tools
-            </ButtonLink>
             <Button variant="secondary" onClick={() => setAdding(true)} disabled={data?.engine.available === false} icon={<DatabaseZap aria-hidden className="size-4" />}>
               Add a database
             </Button>
@@ -503,6 +498,7 @@ export function DatabasesView() {
             })}
           </ul>
         )}
+        <GigabaseUpdater onDatabasesChanged={load} engineAvailable={data?.engine.available !== false} />
       </section>
 
       {/* Search */}

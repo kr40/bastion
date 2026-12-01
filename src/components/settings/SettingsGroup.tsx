@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 export const SETTINGS_GROUPS = [
   { id: "general", title: "General and board" },
   { id: "accounts", title: "Accounts and sync" },
+  { id: "updates", title: "Updates" },
   { id: "coach", title: "AI coach" },
   { id: "advanced", title: "Advanced" },
 ] as const;
