@@ -47,7 +47,7 @@ export function AnalysisPending({
   return (
     <Workspace back={back ?? { href: "/games", label: "Games" }} title={title} board={<BoardSkeleton />}>
           {status === "skipped" ? (
-            <div className="rounded-panel bg-surface p-5">
+            <div className="rounded-panel border border-line bg-surface p-5">
               <p className="font-display text-h3">This game hasn&apos;t been analyzed</p>
               <p className="mt-1 text-small text-ink-soft">Bullet games from your history are kept for your openings and statistics. Analyzing one takes a few seconds and jumps the queue.</p>
               <div className="mt-4">
@@ -65,7 +65,7 @@ export function AnalysisPending({
               </div>
             </div>
           ) : status === "error" ? (
-            <div className="rounded-panel bg-surface p-5">
+            <div className="rounded-panel border border-line bg-surface p-5">
               <p className="font-display text-h3">This game couldn&apos;t be analyzed</p>
               <p className="mt-1 text-small text-ink-soft">{error ?? "Something went wrong while analyzing it."}</p>
               <div className="mt-4">
@@ -88,7 +88,7 @@ export function AnalysisPending({
               </div>
             </div>
           ) : (
-            <div className="rounded-panel bg-surface p-5" aria-live="polite">
+            <div className="rounded-panel border border-line bg-surface p-5" aria-live="polite">
               <p className="font-display text-h3">Checking every move…</p>
               <p className="mt-1 text-small text-ink-soft">
                 {progress

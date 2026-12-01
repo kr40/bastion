@@ -57,7 +57,7 @@ function KeyForm({ p, status, onStatus }: { p: (typeof PROVIDERS)[number]; statu
 
   if (saved.saved) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-surface px-4 py-3">
         <p className="flex items-center gap-2 text-body">
           <Check aria-hidden className="size-4 text-good" />
           {saved.from === "environment" ? `${p.keyName} from ${env}.` : `${p.keyName} saved.`}
@@ -157,7 +157,7 @@ function SetupForm({ status, onStatus }: { status: CoachStatus; onStatus: (s: Co
   const listed = models.some((m) => m.id === model);
 
   return (
-    <div className="flex flex-col gap-5 rounded-panel border border-line-strong p-5">
+    <div className="flex flex-col gap-5 rounded-panel border border-line-strong bg-surface p-5">
       <fieldset>
         <legend className={FIELD_LABEL}>Coach runs on</legend>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -214,12 +214,12 @@ function SetupForm({ status, onStatus }: { status: CoachStatus; onStatus: (s: Co
 
       <fieldset>
         <legend className={FIELD_LABEL}>How hard it thinks</legend>
-        <div className="mt-2 inline-flex rounded-control bg-surface-sunk p-1">
+        <div className="mt-2 inline-flex rounded-control border border-line bg-surface-sunk p-0.5">
           {EFFORTS.map((e) => (
             <label
               key={e.id}
-              className={`cursor-pointer rounded-[5px] px-4 py-2 text-small font-semibold ${
-                c.effort === e.id ? "bg-surface text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft"
+              className={`inline-flex h-9 cursor-pointer items-center rounded-[5px] px-3 text-small font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brass ${
+                c.effort === e.id ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"
               }`}
             >
               <input type="radio" name="coach-effort" value={e.id} checked={c.effort === e.id} onChange={() => void update({ effort: e.id })} className="sr-only" />

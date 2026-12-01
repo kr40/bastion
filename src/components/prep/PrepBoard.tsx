@@ -201,7 +201,7 @@ function PrepBoardInner({ initial, initialSide }: { initial: string; initialSide
     >
       <div className="flex flex-col">
           {/* Your repertoire in this position */}
-          <section aria-live="polite" className="rounded-panel bg-surface px-5 py-4">
+          <section aria-live="polite" className="rounded-panel border border-line bg-surface px-5 py-4">
             {yourTurn ? (
               mine ? (
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -236,8 +236,8 @@ function PrepBoardInner({ initial, initialSide }: { initial: string; initialSide
                 type="button"
                 aria-selected={lens === l}
                 onClick={() => setLens(l)}
-                className={`min-h-9 whitespace-nowrap rounded-[5px] px-2.5 text-caption font-semibold transition-colors sm:px-3 sm:text-small ${
-                  lens === l ? "border border-line-strong bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"
+                className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-2.5 text-caption font-semibold transition-colors sm:px-3 sm:text-small ${
+                  lens === l ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"
                 }`}
               >
                 {LENS_LABEL[l]}

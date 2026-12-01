@@ -118,7 +118,7 @@ export function EngineSetup({ mode, lines, onChange, onEngine, disabled }: { mod
         <Settings2 aria-hidden className="size-4" />
       </button>
       {open && (
-        <div id={id} role="group" aria-label="Engine settings" className="absolute right-0 top-9 z-30 w-72 rounded-panel border border-line-strong bg-paper p-3 shadow-lg">
+        <div id={id} role="group" aria-label="Engine settings" className="animate-pop absolute right-0 top-9 z-30 w-72 rounded-panel border border-line-strong bg-surface p-3 shadow-[var(--shadow-popover)]">
           <p className="text-caption font-semibold text-ink-soft">Engine</p>
           <ul className="mt-1">
             {choices.map((c) => {

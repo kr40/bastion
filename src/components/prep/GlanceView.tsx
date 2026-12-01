@@ -215,9 +215,9 @@ export function GlanceView() {
           <Radio aria-hidden className="size-4" />
           {following ? "Following" : "Follow"}
         </button>
-        <div role="group" aria-label="Board size" className="inline-flex h-11 shrink-0 items-center rounded-control bg-surface-sunk p-0.5">
+        <div role="group" aria-label="Board size" className="inline-flex shrink-0 items-center rounded-control border border-line bg-surface-sunk p-0.5">
           {SIZES.map((x) => (
-            <button key={x.id} type="button" onClick={() => setSize(x.id)} aria-pressed={size === x.id} title={`${x.label} board`} className={`h-10 rounded-[5px] px-3 text-small font-semibold ${size === x.id ? "bg-surface text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft hover:text-ink"}`}>
+            <button key={x.id} type="button" onClick={() => setSize(x.id)} aria-pressed={size === x.id} title={`${x.label} board`} className={`inline-flex h-9 items-center rounded-[5px] px-3 text-small font-semibold transition-colors ${size === x.id ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}>
               {x.label}
             </button>
           ))}

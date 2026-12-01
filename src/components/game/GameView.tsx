@@ -336,7 +336,7 @@ export function GameView({
 
   // The move in focus: the one just played, a line of your own, or the guessing.
   const focus = (
-    <section aria-live="polite" className={`relative overflow-y-auto rounded-panel bg-surface px-4 py-3 ${lite ? "h-[7.5rem]" : "h-[11.5rem]"}`}>
+    <section aria-live="polite" className={`relative overflow-y-auto rounded-panel border border-line bg-surface px-4 py-3 ${lite ? "h-[7.5rem]" : "h-[11.5rem]"}`}>
       {/* First in the box, at its top right: the same place as on a reviewed game, whatever the box says. */}
       <FocusTools
         guessOn={guessOn}
@@ -441,7 +441,7 @@ export function GameView({
   const summary = (
     <div className="flex flex-col gap-5">
       {onReview && count > 0 && (
-        <div className="rounded-panel bg-surface px-4 py-3">
+        <div className="rounded-panel border border-line bg-surface px-4 py-3">
           <p className="text-body font-semibold">{live ? "The game is still being played" : "This game has not had its full review"}</p>
           <p className="mt-1 max-w-[58ch] text-small text-ink-soft">Every move at full depth, accuracy, the key moments and the game in words.</p>
           <div className="mt-3">{reviewButton("primary")}</div>
@@ -539,7 +539,7 @@ export function GameView({
         <div className="mt-2 flex flex-col gap-2">
           {focus}
           {/* The engine's block keeps its height with the engine off, so the list under it never moves. */}
-          <div className="min-h-[9.75rem] rounded-panel bg-surface px-3 py-2.5">{engineLines}</div>
+          <div className="min-h-[9.75rem] rounded-panel border border-line bg-surface px-3 py-2.5">{engineLines}</div>
           {moveList}
           {liteFooter && <div className="flex flex-wrap gap-2">{liteFooter}</div>}
         </div>

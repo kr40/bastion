@@ -54,7 +54,7 @@ export function AddPgnCourse() {
   const field = "mt-1 w-full rounded-control border border-line-strong bg-paper px-3 text-body outline-none focus:border-brass";
   return (
     <form
-      className="rounded-panel bg-surface px-5 py-4"
+      className="rounded-panel border border-line bg-surface px-5 py-4"
       onSubmit={(e) => {
         e.preventDefault();
         void add();

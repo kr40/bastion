@@ -23,7 +23,7 @@ export function AskCoachRailButton() {
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}
       title="Ask coach"
-      className="rail-row flex h-11 w-full items-center gap-3 rounded-control bg-frame px-3 text-body font-semibold text-white hover:brightness-110"
+      className="rail-row flex h-11 w-full items-center gap-3 rounded-control bg-frame px-3 text-body font-semibold text-[var(--frame-text)] hover:brightness-110"
     >
       <MessageCircleQuestion aria-hidden className="size-[18px] shrink-0" />
       <span className="rail-wide-inline">Ask coach</span>

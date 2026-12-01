@@ -29,7 +29,7 @@ export function Switch({
         className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${checked ? "bg-brass" : "bg-line-strong"}`}
       >
         <span
-          className={`absolute top-0.5 size-5 rounded-full shadow-sm transition-transform duration-150 ${
+          className={`absolute top-0.5 size-5 rounded-full shadow-[var(--shadow-xs)] transition-transform duration-150 ${
             checked ? "translate-x-[18px]" : "translate-x-0.5"
           }`}
           style={{ background: "var(--eval-white)" }}

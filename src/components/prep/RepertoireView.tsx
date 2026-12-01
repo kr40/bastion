@@ -179,7 +179,7 @@ export function RepertoireView() {
           <select
             value={set}
             onChange={(e) => (e.target.value === "+new" ? setDialog("newSet") : go({ set: e.target.value }))}
-            className="h-10 rounded-control border border-line-strong bg-surface pl-3 text-small"
+            className="h-9 rounded-control border border-line-strong bg-paper pl-3 text-small outline-none focus:border-brass"
           >
             {sets.map((s) => (
               <option key={s.set} value={s.set}>

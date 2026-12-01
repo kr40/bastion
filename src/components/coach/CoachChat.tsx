@@ -140,7 +140,7 @@ function ProposalCard({ p }: { p: CoachProposal }) {
     }
   };
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line-strong px-4 py-3">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line-strong bg-surface px-4 py-3">
       <p className="min-w-0 text-small">
         <span className="font-semibold">Review {p.san} in this position</span>
         {p.why && <span className="block text-ink-soft">{p.why}</span>}

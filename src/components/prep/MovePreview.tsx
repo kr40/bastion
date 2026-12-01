@@ -70,7 +70,7 @@ export function MovePreview({
                     Yours: <MoveText san={p.existing!.san} className="font-semibold" />, new: <MoveText san={p.san} className="font-semibold" />
                     {p.reason && <span className="text-ink-soft"> ({p.reason.replace(/\.$/, "").toLowerCase()})</span>}
                   </span>
-                  <span role="radiogroup" aria-label="Which move" className="inline-flex rounded-control bg-surface-sunk p-0.5">
+                  <span role="radiogroup" aria-label="Which move" className="inline-flex rounded-control border border-line bg-surface-sunk p-0.5">
                     {[false, true].map((t) => (
                       <button
                         key={String(t)}
@@ -83,7 +83,7 @@ export function MovePreview({
                           else n.delete(k);
                           return n;
                         })}
-                        className={`h-7 rounded-[5px] px-2.5 text-caption font-semibold ${taking === t ? "bg-surface text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft"}`}
+                        className={`inline-flex h-7 items-center rounded-[5px] px-2.5 text-caption font-semibold transition-colors ${taking === t ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
                       >
                         {t ? "Take the new one" : "Keep mine"}
                       </button>

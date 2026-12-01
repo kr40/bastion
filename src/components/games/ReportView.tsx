@@ -37,7 +37,7 @@ function YearChart({ years }: { years: OpeningReport["byYear"] }) {
             <span key={i} className="group relative flex h-full min-w-0 flex-1 items-end">
               <span className="block w-full rounded-t-[2px] bg-brass/80 group-hover:bg-brass" style={{ height: y ? `${Math.max(2, (y.games / max) * 100)}%` : 0 }} />
               {y && (
-                <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-control border border-line-strong bg-paper px-2 py-1 text-caption shadow-sm group-hover:block">
+                <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-control border border-line-strong bg-surface px-2 py-1 text-caption shadow-[var(--shadow-popover)] group-hover:block">
                   {y.year}: {fmt.format(y.games)} games, White {score(y)}%
                 </span>
               )}

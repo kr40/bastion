@@ -175,7 +175,7 @@ export function WatchRound({ tour, rounds, startRound, startGame, header, timeZo
   return (
     <div className="page">
       {header}
-      <div role="tablist" aria-label="This event" className="mt-5 flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--line)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" aria-label="This event" className="mt-5 inline-flex max-w-full flex-wrap rounded-control border border-line bg-surface-sunk p-0.5">
         {(
           [
             ["home", "Home"],
@@ -190,7 +190,14 @@ export function WatchRound({ tour, rounds, startRound, startGame, header, timeZo
             ["news", "News"],
           ] as const
         ).map(([id, label]) => (
-          <button key={id} type="button" role="tab" aria-selected={view === id} onClick={() => setView(id)} className={`shrink-0 whitespace-nowrap border-b-2 px-3 pb-2 pt-1 text-small font-semibold transition-colors ${view === id ? "border-brass text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}>
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={view === id}
+            onClick={() => setView(id)}
+            className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-2.5 text-caption font-semibold transition-colors xl:px-3 xl:text-small ${view === id ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
+          >
             {label}
           </button>
         ))}

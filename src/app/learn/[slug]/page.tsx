@@ -76,7 +76,7 @@ async function YourGames({ o }: { o: Opening }) {
   const fit = await lessonFit(o.slug).catch(() => null);
   if (!fit || fit.games === 0) return null;
   return (
-    <section aria-labelledby="yours-games-heading" className="mb-5 rounded-panel bg-surface px-4 py-3">
+    <section aria-labelledby="yours-games-heading" className="mb-5 rounded-panel border border-line bg-surface px-4 py-3">
       <h2 id="yours-games-heading" className={GROUP_HEAD}>
         In your games
       </h2>

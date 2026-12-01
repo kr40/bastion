@@ -61,7 +61,7 @@ export function FirstLook({ game }: { game: FirstLookGame }) {
   };
 
   const moves = (
-    <ol className="mt-3 flex max-h-56 flex-wrap gap-x-1 gap-y-0.5 overflow-y-auto rounded-panel bg-surface px-3 py-2 text-small" aria-label="The moves of the game">
+    <ol className="mt-3 flex max-h-56 flex-wrap gap-x-1 gap-y-0.5 overflow-y-auto rounded-panel border border-line bg-surface px-3 py-2 text-small" aria-label="The moves of the game">
       {game.plies.map((p, i) => (
         <li key={i}>
           <button
@@ -152,7 +152,7 @@ export function FirstLook({ game }: { game: FirstLookGame }) {
           <>
             <h2 className="font-display text-h3">Your reading and the engine&rsquo;s</h2>
             <dl className="mt-3 flex flex-col gap-4">
-              <div className="rounded-panel bg-surface px-4 py-3">
+              <div className="rounded-panel border border-line bg-surface px-4 py-3">
                 <dt className="text-small font-semibold text-ink-soft">Where the game turned</dt>
                 <dd className="mt-1 text-body">
                   You:{" "}
@@ -172,7 +172,7 @@ export function FirstLook({ game }: { game: FirstLookGame }) {
                 </dd>
                 <dd className="mt-1 text-small text-ink-soft">{verdict(turn, game.turn)}</dd>
               </div>
-              <div className="rounded-panel bg-surface px-4 py-3">
+              <div className="rounded-panel border border-line bg-surface px-4 py-3">
                 <dt className="text-small font-semibold text-ink-soft">Your worst move</dt>
                 <dd className="mt-1 text-body">
                   You:{" "}
@@ -193,7 +193,7 @@ export function FirstLook({ game }: { game: FirstLookGame }) {
                 <dd className="mt-1 text-small text-ink-soft">{verdict(worst, game.worst)}</dd>
               </div>
               {plan.trim() && (
-                <div className="rounded-panel bg-surface px-4 py-3">
+                <div className="rounded-panel border border-line bg-surface px-4 py-3">
                   <dt className="text-small font-semibold text-ink-soft">Your plan</dt>
                   <dd className="mt-1 text-body">{plan}</dd>
                   <dd className="mt-1 text-small text-ink-soft">Read the review with this in mind: did the plan fail, or did a single move spoil a good plan?</dd>

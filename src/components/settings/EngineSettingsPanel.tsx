@@ -480,7 +480,7 @@ function ServerForm({
         </Field>
       </div>
 
-      <div className="mt-5 rounded-[8px] bg-paper p-4">
+      <div className="mt-5 rounded-panel border border-line bg-paper p-4">
         <p className="text-small font-semibold">Start the bridge on that computer</p>
         <p className="mt-1 text-caption text-ink-soft">
           Copy <span className="font-mono">engine-bridge/engine-bridge.mjs</span> from this project to the machine (Node 18 or newer),

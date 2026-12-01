@@ -180,7 +180,7 @@ export function GigabaseUpdater({
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-body font-semibold">Lumbra&apos;s Gigabase</h3>
           {anyUpdate ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-brass-soft px-2.5 py-0.5 text-caption font-semibold text-brass-text">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brass-wash px-2.5 py-0.5 text-caption font-semibold text-brass-text">
               <Sparkles aria-hidden className="size-3" />
               Update available
             </span>
@@ -230,7 +230,7 @@ export function GigabaseUpdater({
 
       {/* Pending cleanup confirmation banner (if the modal was closed temporarily) */}
       {hasPending && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-control border border-brass/50 bg-brass-soft/40 px-3.5 py-2.5">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-control border border-brass/50 bg-brass-wash px-3.5 py-2.5">
           <div className="min-w-0 text-small">
             <span className="font-semibold text-ink">
               {status.pendingCleanups[0].newDbName} is ready.
@@ -551,7 +551,7 @@ function InstallGigabaseDialog({
                   type="button"
                   onClick={() => setFilePath(f.path)}
                   className={`flex items-center justify-between gap-2 rounded-control border px-2.5 py-1.5 text-left text-caption transition-colors ${
-                    filePath === f.path ? "border-brass bg-brass-soft/40 text-ink" : "border-line hover:bg-surface-sunk text-ink-soft"
+                    filePath === f.path ? "border-brass bg-brass-wash text-ink" : "border-line hover:bg-surface-sunk text-ink-soft"
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-1.5 truncate font-mono">

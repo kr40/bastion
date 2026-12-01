@@ -382,7 +382,7 @@ export const Board = memo(function Board({
             {result && (
               // Over the pieces and see-through: the position stays readable, and the board still takes clicks.
               <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-[color-mix(in_srgb,var(--paper)_38%,transparent)]" role="status">
-                <div className="max-w-[80%] rounded-panel bg-[color-mix(in_srgb,var(--paper)_86%,transparent)] px-[7%] py-[4.5%] text-center shadow-[0_10px_30px_-12px_rgb(0_0_0/0.55)]">
+                <div className="max-w-[80%] rounded-panel border border-line bg-[color-mix(in_srgb,var(--paper)_86%,transparent)] px-[7%] py-[4.5%] text-center shadow-[var(--shadow-popover)]">
                   <p className="tabular font-display text-[clamp(1.5rem,9cqw,3.25rem)] leading-none text-ink">{result.score}</p>
                   <p className="mt-[0.4em] text-[clamp(0.8125rem,3.2cqw,1.125rem)] font-semibold leading-tight text-ink">{result.words}</p>
                 </div>

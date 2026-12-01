@@ -271,7 +271,7 @@ function ReportView({ r }: { r: Report }) {
       )}
 
       {r.weakSpots.length > 0 && (
-        <section className="mt-6 rounded-panel bg-surface p-5">
+        <section className="mt-6 rounded-panel border border-line bg-surface p-5">
           <h3 className="text-h3">Where they struggle</h3>
           <ul className="mt-2">
             {r.weakSpots.map((w) => (

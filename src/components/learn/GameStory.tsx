@@ -73,7 +73,7 @@ export function GameStory({ game, wasDone, next }: { game: FamousGame; wasDone: 
       underBoard={<BoardControls fen={fen} orientation={orientation} onFlip={flip} nav={nav} />}
     >
       {/* The one thing read first: the move on the board and what it does. Its height is kept, so the list under it does not move. */}
-      <section aria-live="polite" className="min-h-[15rem] rounded-panel bg-surface px-4 py-3.5">
+      <section aria-live="polite" className="min-h-[15rem] rounded-panel border border-line bg-surface px-4 py-3.5">
         {move ? (
           <>
             <p className="flex items-baseline gap-2">
@@ -130,7 +130,7 @@ export function GameStory({ game, wasDone, next }: { game: FamousGame; wasDone: 
       </div>
 
       {/* Every move of the game: the one on the board is marked, and any of them can be chosen. */}
-      <ol aria-label="The moves of the game" className="mt-4 max-h-56 overflow-y-auto rounded-panel bg-surface px-3 py-2 text-small leading-7">
+      <ol aria-label="The moves of the game" className="mt-4 max-h-56 overflow-y-auto rounded-panel border border-line bg-surface px-3 py-2 text-small leading-7">
         {game.moves.map(([san], i) => (
           <li key={i} className="inline">
             <button

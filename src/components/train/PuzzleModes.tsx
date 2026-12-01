@@ -35,7 +35,7 @@ export function PuzzleModes({ current }: { current: PuzzleMode | null }) {
           ))}
         </select>
       </label>
-      <ul className="hidden max-w-full flex-nowrap rounded-control bg-surface-sunk p-0.5 @[21rem]:inline-flex">
+      <ul className="hidden max-w-full flex-nowrap rounded-control border border-line bg-surface-sunk p-0.5 @[21rem]:inline-flex">
         {PUZZLE_MODES.map((m) => (
           <li key={m.id}>
             <Link
@@ -43,7 +43,7 @@ export function PuzzleModes({ current }: { current: PuzzleMode | null }) {
               data-tab
               title={m.about}
               aria-current={m.id === current ? "page" : undefined}
-              className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-2 text-caption font-semibold ${m.id === current ? "bg-surface text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft hover:text-ink"}`}
+              className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-2 text-caption font-semibold transition-colors @[28rem]:px-2.5 @[28rem]:text-small ${m.id === current ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
             >
               {m.label}
             </Link>

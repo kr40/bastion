@@ -71,7 +71,7 @@ export function CourseVideoFolder({
           onChange={(e) => setDir(e.target.value)}
           placeholder="/path/to/videos/course"
           spellCheck={false}
-          className="h-9 min-w-0 flex-1 rounded-control border border-line bg-surface px-3 font-mono text-caption outline-none focus:border-brass"
+          className="h-9 min-w-0 flex-1 rounded-control border border-line-strong bg-paper px-3 font-mono text-caption outline-none focus:border-brass"
         />
         <Button type="submit" variant="secondary" disabled={busy || dir.trim() === savedDir}>
           {busy ? "Saving…" : "Save"}

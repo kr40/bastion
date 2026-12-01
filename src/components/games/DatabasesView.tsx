@@ -504,7 +504,7 @@ export function DatabasesView() {
 
       {/* Search */}
       {ready.length > 0 && (
-        <div role="tablist" aria-label="Search by" className="mt-8 inline-flex rounded-control bg-surface-sunk p-1">
+        <div role="tablist" aria-label="Search by" className="mt-8 inline-flex rounded-control border border-line bg-surface-sunk p-0.5">
           {(
             [
               ["headers", "Players and events"],
@@ -518,7 +518,7 @@ export function DatabasesView() {
               type="button"
               aria-selected={mode === k}
               onClick={() => setMode(k)}
-              className={`rounded-[5px] px-3 py-1 text-small font-semibold ${mode === k ? "bg-surface text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft"}`}
+              className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-3 text-small font-semibold transition-colors ${mode === k ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
             >
               {l}
             </button>
@@ -732,7 +732,7 @@ export function DatabasesView() {
 
           <div className="min-w-0">
             <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2" aria-live="polite">
-              <div role="tablist" aria-label="Results" className="flex gap-1">
+              <div role="tablist" aria-label="Results" className="inline-flex rounded-control border border-line bg-surface-sunk p-0.5">
                 {(["search", "clipboard"] as const).map((v) => (
                   <button
                     key={v}
@@ -743,7 +743,7 @@ export function DatabasesView() {
                       setView(v);
                       if (v === "clipboard") loadClip();
                     }}
-                    className={`h-8 rounded-control px-3 text-small ${view === v ? "bg-surface font-semibold text-ink" : "text-ink-soft hover:text-ink"}`}
+                    className={`inline-flex h-8 items-center whitespace-nowrap rounded-[5px] px-3 text-small font-semibold transition-colors ${view === v ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
                   >
                     {v === "search" ? "Results" : `Clipboard${data?.clipboard ? ` (${fmt.format(data.clipboard)})` : ""}`}
                   </button>

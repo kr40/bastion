@@ -436,7 +436,7 @@ function ThemeFieldset() {
           <label
             key={opt.value}
             className={`flex min-h-11 cursor-pointer items-center justify-center rounded-control border px-3 py-2 text-small font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brass ${
-              theme === opt.value ? "border-brass bg-brass-wash text-ink" : "border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink"
+              theme === opt.value ? "border-brass bg-surface font-semibold text-ink shadow-[var(--shadow-xs)]" : "border-line bg-surface text-ink-soft hover:border-line-strong hover:text-ink"
             }`}
           >
             <input type="radio" name="theme" value={opt.value} checked={theme === opt.value} onChange={() => setTheme(opt.value)} className="sr-only" />

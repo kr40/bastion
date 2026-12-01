@@ -86,14 +86,14 @@ export function EventCrosstable({ tourId, onOpen }: { tourId: string; onOpen: (r
     <div className="mt-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {table.allPlayAll && (
-          <div role="radiogroup" aria-label="How the table is drawn" className="inline-flex rounded-control bg-surface-sunk p-0.5">
+          <div role="radiogroup" aria-label="How the table is drawn" className="inline-flex rounded-control border border-line bg-surface-sunk p-0.5">
             {(
               [
                 ["pairs", "Player against player"],
                 ["rounds", "Round by round"],
               ] as const
             ).map(([k, label]) => (
-              <button key={k} type="button" role="radio" aria-checked={shown === k} onClick={() => setView(k)} className={`min-h-9 rounded-[5px] px-3 text-small font-semibold ${shown === k ? "bg-surface text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft hover:text-ink"}`}>
+              <button key={k} type="button" role="radio" aria-checked={shown === k} onClick={() => setView(k)} className={`inline-flex h-9 items-center rounded-[5px] px-3 text-small font-semibold transition-colors ${shown === k ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}>
                 {label}
               </button>
             ))}

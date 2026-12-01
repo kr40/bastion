@@ -43,7 +43,7 @@ interface UpdatesReport {
 function StatusPill({ status }: { status: UpdateStatus }) {
   if (status === "update-available") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-brass-soft px-2.5 py-0.5 text-caption font-semibold text-brass-text">
+      <span className="inline-flex items-center gap-1 rounded-full bg-brass-wash px-2.5 py-0.5 text-caption font-semibold text-brass-text">
         <Sparkles aria-hidden className="size-3" />
         Update available
       </span>
@@ -173,7 +173,7 @@ export function UpdatesPanel() {
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="text-body font-semibold">Services &amp; releases</h4>
             {report && report.availableCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-brass-soft px-2.5 py-0.5 text-caption font-semibold text-brass-text">
+              <span className="inline-flex items-center gap-1 rounded-full bg-brass-wash px-2.5 py-0.5 text-caption font-semibold text-brass-text">
                 {report.availableCount} {report.availableCount === 1 ? "update" : "updates"} available
               </span>
             )}

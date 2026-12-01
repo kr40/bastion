@@ -391,7 +391,7 @@ export function PlayerView({ name, me = false }: { name: string; me?: boolean })
         <Stat label="Years" value={p.firstYear ? `${p.lastYear! - p.firstYear + 1}` : "–"} sub={p.firstYear ? `${p.firstYear} to ${p.lastYear}` : undefined} />
       </dl>
 
-      <div role="tablist" aria-label="Player" className="mt-6 flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--line)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" aria-label="Player" className="mt-6 inline-flex max-w-full flex-wrap rounded-control border border-line bg-surface-sunk p-0.5">
         {(
           [
             ["overview", "Rating and results"],
@@ -400,7 +400,14 @@ export function PlayerView({ name, me = false }: { name: string; me?: boolean })
             ...(me ? [] : [["games", "Games"]]),
           ] as [typeof tab, string][]
         ).map(([k, l]) => (
-          <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={`shrink-0 whitespace-nowrap border-b-2 px-3 pb-2 pt-1 text-small font-semibold ${tab === k ? "border-brass text-ink" : "border-transparent text-ink-soft hover:text-ink"}`}>
+          <button
+            key={k}
+            role="tab"
+            type="button"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-3 text-small font-semibold transition-colors ${tab === k ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
+          >
             {l}
           </button>
         ))}

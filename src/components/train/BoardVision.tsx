@@ -198,7 +198,7 @@ export function BoardVision({ bests: initialBests }: { bests: Partial<Record<`${
                     ["name", "Name the square"],
                   ] as const
                 ).map(([k, label]) => (
-                  <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => setMode(k)} className={`min-h-9 whitespace-nowrap rounded-[5px] px-3 py-1.5 text-small font-semibold leading-snug ${mode === k ? "border border-line-strong bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft"}`}>
+                  <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => setMode(k)} className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-3 text-small font-semibold transition-colors ${mode === k ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}>
                     {label}
                   </button>
                 ))}
@@ -208,7 +208,7 @@ export function BoardVision({ bests: initialBests }: { bests: Partial<Record<`${
               <legend className={FIELD_LABEL}>From</legend>
               <div className="mt-1.5 inline-flex rounded-control border border-line bg-surface-sunk p-0.5" role="radiogroup">
                 {(["white", "black"] as const).map((k) => (
-                  <button key={k} type="button" role="radio" aria-checked={side === k} onClick={() => setSide(k)} className={`min-h-9 whitespace-nowrap rounded-[5px] px-3 py-1.5 text-small font-semibold leading-snug ${side === k ? "border border-line-strong bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft"}`}>
+                  <button key={k} type="button" role="radio" aria-checked={side === k} onClick={() => setSide(k)} className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-3 text-small font-semibold transition-colors ${side === k ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}>
                     {k === "white" ? "White's side" : "Black's side"}
                   </button>
                 ))}

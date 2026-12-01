@@ -12,7 +12,7 @@ export interface SegmentedOption<T extends string = string> {
 
 const TRACK = "inline-flex items-center rounded-control border border-line bg-surface-sunk p-0.5";
 const ITEM_BASE = "inline-flex items-center justify-center rounded-[5px] font-semibold transition-colors";
-const ITEM_ACTIVE = "border border-line bg-surface text-ink shadow-[var(--shadow-xs)]";
+const ITEM_ACTIVE = "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]";
 const ITEM_IDLE = "border border-transparent text-ink-soft hover:text-ink";
 
 /**
@@ -36,7 +36,7 @@ export function SegmentedControl<T extends string>({
   fullWidth?: boolean;
   className?: string;
 }) {
-  const pad = size === "xs" ? "px-2 py-0.5 text-caption" : "px-2.5 py-1 text-small";
+  const pad = size === "xs" ? "h-7 px-2.5 text-caption" : "h-8 px-3 text-small";
   const grow = fullWidth ? "flex-1 text-center" : "";
   const isLinks = !onChange && options.some((o) => o.href);
 

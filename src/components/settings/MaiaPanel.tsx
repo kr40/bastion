@@ -24,7 +24,7 @@ const MODELS: { id: MaiaState["model"]; label: string }[] = [
 ];
 
 const AFTER_E4_E5 = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2";
-const inputClass = "h-10 min-w-0 flex-1 rounded-control border border-line bg-surface px-3 font-mono text-small outline-none focus:border-brass";
+const inputClass = "h-10 min-w-0 flex-1 rounded-control border border-line-strong bg-paper px-3 font-mono text-small outline-none focus:border-brass";
 
 /** Maia-3, the human-like move model (PLAN-3 phase 29): local Python, optional remote GPU server, and a live test. */
 export function MaiaPanel() {

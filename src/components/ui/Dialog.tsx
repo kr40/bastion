@@ -112,7 +112,7 @@ export function ConfirmDialog({
               onClose();
             }}
             className={`inline-flex h-10 items-center justify-center rounded-control px-4 text-small font-semibold transition-colors ${
-              tone === "danger" ? "bg-blunder text-white hover:brightness-110" : "bg-brass text-brass-ink hover:brightness-105"
+              tone === "danger" ? "bg-blunder text-paper hover:brightness-110" : "bg-brass text-brass-ink hover:brightness-105"
             }`}
           >
             {confirmLabel}

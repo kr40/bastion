@@ -105,7 +105,7 @@ export function BookReader({ view }: { view: SectionView }) {
             run.push(x.n);
           }
           return (
-            <div key={i} className="my-5 rounded-panel bg-surface px-4 py-3">
+            <div key={i} className="my-5 rounded-panel border border-line bg-surface px-4 py-3">
               <p className="text-small text-ink-soft">
                 {run.length === 1 ? `Exercise ${run[0]}` : `Exercises ${run[0]} to ${run[run.length - 1]}`}: solve {run.length === 1 ? "it" : "them"} on the board. {run.filter((n) => solved.has(n)).length} of {run.length} done.
               </p>

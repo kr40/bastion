@@ -144,7 +144,7 @@ export function EventView() {
       )}
 
       {t.team && (
-        <p className="mt-6 max-w-[70ch] rounded-panel bg-surface px-4 py-3 text-small text-ink-soft">
+        <p className="mt-6 max-w-[70ch] rounded-panel border border-line bg-surface px-4 py-3 text-small text-ink-soft">
           A team event: the games don&apos;t say which team each player was on, so the standings below are each player&apos;s own score, not the team table.
         </p>
       )}

@@ -250,7 +250,7 @@ export function PracticeGame({
               {(["white", "black"] as const).map((c) => (
                 <label
                   key={c}
-                  className={`cursor-pointer rounded-[5px] px-3.5 py-1.5 text-small font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brass ${draft.side === c ? "border border-line-strong bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
+                  className={`inline-flex h-9 cursor-pointer items-center rounded-[5px] px-3.5 text-small font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brass ${draft.side === c ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
                 >
                   <input type="radio" name="pg-side" value={c} checked={draft.side === c} onChange={() => setDraft({ ...draft, side: c })} className="sr-only" />
                   {c === "white" ? "White" : "Black"}
@@ -278,7 +278,7 @@ export function PracticeGame({
                   role="radio"
                   aria-checked={draft.opponent === k}
                   onClick={() => setDraft({ ...draft, opponent: k })}
-                  className={`min-h-8 rounded-[5px] px-3 py-1 text-small font-semibold leading-snug ${draft.opponent === k ? "border border-line-strong bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft"}`}
+                  className={`inline-flex h-9 items-center rounded-[5px] px-3 text-small font-semibold transition-colors ${draft.opponent === k ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
                 >
                   {label}
                 </button>

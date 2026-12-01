@@ -374,7 +374,7 @@ function Rail() {
                 setMode("learner");
               }}
               title="Learner mode (up to 1200 ELO): calm menus, plain-English reviews, core training"
-              className={`h-7 rounded-[4px] text-caption font-semibold transition-colors ${!isAdvanced ? "border border-line-strong/70 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
+              className={`h-7 rounded-[5px] text-caption font-semibold transition-colors ${!isAdvanced ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
             >
               Learner
             </button>
@@ -386,7 +386,7 @@ function Rail() {
                 setMode("advanced");
               }}
               title="Advanced mode (1200+ ELO): full repertoire, databases, deep analysis and all tools"
-              className={`h-7 rounded-[4px] text-caption font-semibold transition-colors ${isAdvanced ? "border border-line-strong/70 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
+              className={`h-7 rounded-[5px] text-caption font-semibold transition-colors ${isAdvanced ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
             >
               1200+
             </button>
@@ -529,7 +529,7 @@ function TabBar() {
                     type="button"
                     aria-pressed={!isAdvanced}
                     onClick={() => setMode("learner")}
-                    className={`h-9 rounded-[4px] text-small font-semibold transition-colors ${!isAdvanced ? "border border-line-strong/70 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft"}`}
+                    className={`h-9 rounded-[5px] text-small font-semibold transition-colors ${!isAdvanced ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
                   >
                     Learner (&lt;1200)
                   </button>
@@ -537,7 +537,7 @@ function TabBar() {
                     type="button"
                     aria-pressed={isAdvanced}
                     onClick={() => setMode("advanced")}
-                    className={`h-9 rounded-[4px] text-small font-semibold transition-colors ${isAdvanced ? "border border-line-strong/70 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft"}`}
+                    className={`h-9 rounded-[5px] text-small font-semibold transition-colors ${isAdvanced ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
                   >
                     Advanced (1200+)
                   </button>
@@ -548,7 +548,7 @@ function TabBar() {
               <ul className="mt-2 border-t border-line pt-2">
                 {open.extra.map((i) => (
                   <li key={i.href}>
-                    <Link href={i.href} aria-current={current === i.href ? "page" : undefined} className={`flex h-11 items-center rounded-control px-3 text-body ${current === i.href ? "bg-surface font-semibold text-ink" : "text-ink"}`}>
+                    <Link href={i.href} aria-current={current === i.href ? "page" : undefined} className={`flex h-11 items-center rounded-control px-3 text-body transition-colors ${current === i.href ? "bg-surface-sunk font-semibold text-ink" : "text-ink"}`}>
                       {i.label}
                     </Link>
                   </li>
