@@ -1,0 +1,1463 @@
+[
+ {
+  "theme": "open-files",
+  "fen": "6k1/6pp/3Q4/1p1Pnpq1/1P2P3/8/3r1PPP/3R2K1 w - - 5 38",
+  "answers": [
+   "d1a1"
+  ],
+  "san": "Ra1",
+  "facts": {
+   "square": "a1",
+   "file": "a"
+  },
+  "game": {
+   "db": 5,
+   "id": 53049,
+   "white": "Bacrot, Etienne",
+   "black": "Fressinet, Laurent",
+   "year": 2026,
+   "event": "French Chess Championship 2026 | Open | Semifinals",
+   "ply": 74
+  }
+ },
+ {
+  "theme": "open-files",
+  "fen": "5rk1/r1p2ppp/2B1b3/p7/8/1PB5/P4PPP/2R2K2 b - - 4 21",
+  "answers": [
+   "f8d8"
+  ],
+  "san": "Rd8",
+  "facts": {
+   "square": "d8",
+   "file": "d"
+  },
+  "game": {
+   "db": 5,
+   "id": 21909,
+   "white": "Vokhidov, Shamsiddin",
+   "black": "Svane, Rasmus",
+   "year": 2026,
+   "event": "46th FIDE Chess Olympiad Samarkand 2026 | Open | Matches 1-12",
+   "ply": 41
+  }
+ },
+ {
+  "theme": "open-files",
+  "fen": "q2n2r1/1p1kb3/2r1pp2/3p2P1/1p1P4/1P2RNB1/P3QPK1/R7 w - - 1 37",
+  "answers": [
+   "a1h1"
+  ],
+  "san": "Rh1",
+  "facts": {
+   "square": "h1",
+   "file": "h"
+  },
+  "game": {
+   "db": 5,
+   "id": 26304,
+   "white": "Abdusattorov, Nodirbek",
+   "black": "Cori, Jorge",
+   "year": 2026,
+   "event": "46th Chess Olympiad Samarkand 2026",
+   "ply": 72
+  }
+ },
+ {
+  "theme": "open-files",
+  "fen": "5rk1/5pp1/3p4/P2B1q2/1P1bp3/1Q5P/4RP2/6K1 b - - 2 37",
+  "answers": [
+   "f8c8"
+  ],
+  "san": "Rc8",
+  "facts": {
+   "square": "c8",
+   "file": "c"
+  },
+  "game": {
+   "db": 5,
+   "id": 30922,
+   "white": "Nihal Sarin",
+   "black": "Aronian, Levon",
+   "year": 2026,
+   "event": "Tech Mahindra Global Chess League 2026 | Preliminary Stage",
+   "ply": 73
+  }
+ },
+ {
+  "theme": "seventh-rank",
+  "fen": "r3r3/5pkp/1Q4p1/2p5/P1P1pn2/8/1P3P1P/3RK3 w - - 0 30",
+  "answers": [
+   "d1d7"
+  ],
+  "san": "Rd7",
+  "facts": {
+   "square": "d7",
+   "file": "d"
+  },
+  "game": {
+   "db": 5,
+   "id": 64988,
+   "white": "Praggnanandhaa R",
+   "black": "Van Foreest, Jorden",
+   "year": 2026,
+   "event": "GCT: Sinquefield Cup 2026",
+   "ply": 58
+  }
+ },
+ {
+  "theme": "seventh-rank",
+  "fen": "r1r3k1/5p2/5p1p/8/pp2N3/6N1/PP4PP/5R1K b - - 3 29",
+  "answers": [
+   "c8c2"
+  ],
+  "san": "Rc2",
+  "facts": {
+   "square": "c2",
+   "file": "c"
+  },
+  "game": {
+   "db": 5,
+   "id": 282516,
+   "white": "Mishra, Abhimanyu",
+   "black": "Aronian, Levon",
+   "year": 2026,
+   "event": "American Cup 2026 | Open | Elimination Round 1",
+   "ply": 57
+  }
+ },
+ {
+  "theme": "seventh-rank",
+  "fen": "4r1k1/1q2rpbp/3p1np1/1p1P4/2p1PP2/5N2/1PQ2BPP/R3R2K w - - 6 30",
+  "answers": [
+   "a1a7"
+  ],
+  "san": "Ra7",
+  "facts": {
+   "square": "a7",
+   "file": "a"
+  },
+  "game": {
+   "db": 5,
+   "id": 282492,
+   "white": "Caruana, Fabiano",
+   "black": "Mishra, Abhimanyu",
+   "year": 2026,
+   "event": "American Cup 2026 | Open | Champions Quarterfinals",
+   "ply": 58
+  }
+ },
+ {
+  "theme": "seventh-rank",
+  "fen": "2r5/1p6/4k1p1/1p2P1P1/n2pP3/R2P4/1P1B4/7K b - - 0 40",
+  "answers": [
+   "c8c2"
+  ],
+  "san": "Rc2",
+  "facts": {
+   "square": "c2",
+   "file": "c"
+  },
+  "game": {
+   "db": 5,
+   "id": 30964,
+   "white": "Aronian, Levon",
+   "black": "Nihal Sarin",
+   "year": 2026,
+   "event": "Tech Mahindra Global Chess League 2026 | Preliminary Stage",
+   "ply": 79
+  }
+ },
+ {
+  "theme": "outposts",
+  "fen": "1r1q1rk1/5ppp/2Q1p3/1p1n4/1bpPN3/5BP1/PP2PP1P/R4RK1 w - - 8 22",
+  "answers": [
+   "e4c5"
+  ],
+  "san": "Nc5",
+  "facts": {
+   "square": "c5",
+   "file": "c",
+   "support": "d4"
+  },
+  "game": {
+   "db": 5,
+   "id": 172848,
+   "white": "Muradli, Mahammad",
+   "black": "Deac, Bogdan-Daniel",
+   "year": 2026,
+   "event": "3rd Uzchess Cup, Challengers",
+   "ply": 42
+  }
+ },
+ {
+  "theme": "outposts",
+  "fen": "r2q1rk1/2b2pp1/2npbn1p/1B2p3/NP2P3/P5NP/5PP1/R1BQ1RK1 b - - 0 17",
+  "answers": [
+   "c6d4"
+  ],
+  "san": "Nd4",
+  "facts": {
+   "square": "d4",
+   "file": "d",
+   "support": "e5"
+  },
+  "game": {
+   "db": 5,
+   "id": 30922,
+   "white": "Nihal Sarin",
+   "black": "Aronian, Levon",
+   "year": 2026,
+   "event": "Tech Mahindra Global Chess League 2026 | Preliminary Stage",
+   "ply": 33
+  }
+ },
+ {
+  "theme": "outposts",
+  "fen": "7k/pp1b3p/2pq4/3n4/3P1np1/PQ3N2/1PB2PP1/4B1K1 w - - 0 32",
+  "answers": [
+   "f3e5"
+  ],
+  "san": "Ne5",
+  "facts": {
+   "square": "e5",
+   "file": "e",
+   "support": "d4"
+  },
+  "game": {
+   "db": 5,
+   "id": 270268,
+   "white": "Tari, Aryan",
+   "black": "Dudin, Gleb",
+   "year": 2026,
+   "event": "2026 President's Cup: National College Chess Championship | Open",
+   "ply": 62
+  }
+ },
+ {
+  "theme": "outposts",
+  "fen": "2k3rr/ppq1b3/4p1n1/3pP1pP/2pP4/2P5/PP2QBNP/R3R1K1 b - - 0 31",
+  "answers": [
+   "g6f4"
+  ],
+  "san": "Nf4",
+  "facts": {
+   "square": "f4",
+   "file": "f",
+   "support": "g5"
+  },
+  "game": {
+   "db": 5,
+   "id": 82762,
+   "white": "Alekseenko, Kirill",
+   "black": "Anton Guijarro, David",
+   "year": 2026,
+   "event": "II Memorial Emilio Sánchez Jerez",
+   "ply": 61
+  }
+ },
+ {
+  "theme": "good-bad-bishops",
+  "fen": "r1r3k1/pp1b1ppp/n2bpn2/P2p4/1q1p1B2/2P1PN1P/1P2BPP1/RNQ1K2R w KQ - 0 15",
+  "answers": [
+   "f4d6"
+  ],
+  "san": "Bxd6",
+  "facts": {
+   "square": "d6",
+   "file": "d",
+   "count": "5",
+   "colour": "dark"
+  },
+  "game": {
+   "db": 5,
+   "id": 685820,
+   "white": "Abdusattorov, Nodirbek",
+   "black": "Salem, A.R. Saleh",
+   "year": 2025,
+   "event": "Sharjah Masters 2025 | Group A",
+   "ply": 28
+  }
+ },
+ {
+  "theme": "good-bad-bishops",
+  "fen": "r3kn1r/pp2qpbp/2p3p1/P1p1p3/2N1P1b1/3P1N1P/1PP2PP1/R1BQR1K1 b kq - 0 12",
+  "answers": [
+   "g4f3"
+  ],
+  "san": "Bxf3",
+  "facts": {
+   "square": "f3",
+   "file": "f",
+   "count": "5",
+   "colour": "light"
+  },
+  "game": {
+   "db": 5,
+   "id": 746475,
+   "white": "Karthik Venkataraman",
+   "black": "Saric, Ivan",
+   "year": 2025,
+   "event": "1. BUNDESLIGA AUT 2024/2025",
+   "ply": 23
+  }
+ },
+ {
+  "theme": "good-bad-bishops",
+  "fen": "r2q1rk1/1ppbnpp1/3p1n1p/1Bb1p3/p3P3/2PP1N1P/PP3PP1/R1BQRNK1 w - - 4 12",
+  "answers": [
+   "b5d7"
+  ],
+  "san": "Bxd7",
+  "facts": {
+   "square": "d7",
+   "file": "d",
+   "count": "5",
+   "colour": "light"
+  },
+  "game": {
+   "db": 5,
+   "id": 172918,
+   "white": "Niemann, Hans Moke",
+   "black": "Vokhidov, Shamsiddin",
+   "year": 2026,
+   "event": "3rd Uzchess Cup, Masters",
+   "ply": 22
+  }
+ },
+ {
+  "theme": "good-bad-bishops",
+  "fen": "r3k2r/ppqnbppb/4p2p/3pPN2/2pP4/2P5/PP2BPPP/R1BQNRK1 b kq - 0 14",
+  "answers": [
+   "h7f5"
+  ],
+  "san": "Bxf5",
+  "facts": {
+   "square": "f5",
+   "file": "f",
+   "count": "5",
+   "colour": "light"
+  },
+  "game": {
+   "db": 5,
+   "id": 82762,
+   "white": "Alekseenko, Kirill",
+   "black": "Anton Guijarro, David",
+   "year": 2026,
+   "event": "II Memorial Emilio Sánchez Jerez",
+   "ply": 27
+  }
+ },
+ {
+  "theme": "bishop-pair",
+  "fen": "r1bq2k1/ppn2pbp/2pNrnp1/3pp3/2P5/BPNPP1P1/P4PBP/R2Q1RK1 w - - 2 15",
+  "answers": [
+   "d6c8"
+  ],
+  "san": "Nxc8",
+  "facts": {
+   "square": "c8",
+   "file": "c"
+  },
+  "game": {
+   "db": 5,
+   "id": 44998,
+   "white": "Keymer, Vincent",
+   "black": "Praggnanandhaa R",
+   "year": 2026,
+   "event": "2026 Grand Chess Tour Finals | Semifinals",
+   "ply": 28
+  }
+ },
+ {
+  "theme": "bishop-pair",
+  "fen": "r1b1k2r/1p1n1pb1/p3pq2/7p/3NBPn1/2P1B2P/P2NQ3/R3R1K1 b kq - 0 21",
+  "answers": [
+   "g4e3"
+  ],
+  "san": "Nxe3",
+  "facts": {
+   "square": "e3",
+   "file": "e"
+  },
+  "game": {
+   "db": 5,
+   "id": 490664,
+   "white": "Maurizzi, MarcAndria",
+   "black": "Rapport, Richard",
+   "year": 2025,
+   "event": "German Bundesliga 2025/26",
+   "ply": 41
+  }
+ },
+ {
+  "theme": "bishop-pair",
+  "fen": "2rq1rk1/p3ppbp/4b1p1/2Nn4/8/1R4P1/P2BPPBP/3Q1RK1 w - - 4 17",
+  "answers": [
+   "c5e6"
+  ],
+  "san": "Nxe6",
+  "facts": {
+   "square": "e6",
+   "file": "e"
+  },
+  "game": {
+   "db": 5,
+   "id": 847231,
+   "white": "Kollars, Dmitrij",
+   "black": "Wagner, Dennis",
+   "year": 2025,
+   "event": "FIDE Grand Swiss 2025 | Open",
+   "ply": 32
+  }
+ },
+ {
+  "theme": "bishop-pair",
+  "fen": "r2qr1k1/1ppb1pp1/1b1p1n1p/8/p2BP3/PnPQ1NNP/1P3PP1/3RRBK1 b - - 0 20",
+  "answers": [
+   "b3d4"
+  ],
+  "san": "Nxd4",
+  "facts": {
+   "square": "d4",
+   "file": "d"
+  },
+  "game": {
+   "db": 5,
+   "id": 331921,
+   "white": "Niemann, Hans Moke",
+   "black": "Keymer, Vincent",
+   "year": 2026,
+   "event": "Tata Steel Chess 2026 | Masters",
+   "ply": 39
+  }
+ },
+ {
+  "theme": "weak-squares",
+  "fen": "1r1r2k1/5p1n/4b1p1/p1p1P3/P2qB3/1p2Q1NP/4RPPK/1R6 w - - 2 36",
+  "answers": [
+   "e3h6"
+  ],
+  "san": "Qh6",
+  "facts": {
+   "square": "h6",
+   "file": "h"
+  },
+  "game": {
+   "db": 5,
+   "id": 1405952,
+   "white": "Pranav, V3",
+   "black": "Sargsyan, Shant",
+   "year": 2023,
+   "event": "Campionatul National echipe open - Superliga 2023",
+   "ply": 70
+  }
+ },
+ {
+  "theme": "weak-squares",
+  "fen": "r3k2r/pp1qbpp1/2p2np1/4p3/3P3P/2N1P1P1/PP1BQP2/2R2RK1 b kq - 0 16",
+  "answers": [
+   "d7h3"
+  ],
+  "san": "Qh3",
+  "facts": {
+   "square": "h3",
+   "file": "h"
+  },
+  "game": {
+   "db": 5,
+   "id": 1555838,
+   "white": "Sadhwani, Raunak",
+   "black": "Fedoseev, Vladimir",
+   "year": 2023,
+   "event": "ChessKid Cup 2023 | Division 2",
+   "ply": 31
+  }
+ },
+ {
+  "theme": "weak-squares",
+  "fen": "5k2/p2q2p1/1p1n3p/2pPpp1Q/2P5/1P4NP/P4PP1/6K1 w - - 2 34",
+  "answers": [
+   "h5g6"
+  ],
+  "san": "Qg6",
+  "facts": {
+   "square": "g6",
+   "file": "g"
+  },
+  "game": {
+   "db": 5,
+   "id": 446675,
+   "white": "Hovhannisyan, Robert",
+   "black": "Maghsoodloo, Parham",
+   "year": 2025,
+   "event": "Karen Asrian Memorial 2025",
+   "ply": 66
+  }
+ },
+ {
+  "theme": "weak-squares",
+  "fen": "4r1k1/pp4p1/2p1np2/P2p3p/1QPPr1qn/1P2B1P1/5P1N/3RR2K b - - 1 29",
+  "answers": [
+   "g4h3"
+  ],
+  "san": "Qh3",
+  "facts": {
+   "square": "h3",
+   "file": "h"
+  },
+  "game": {
+   "db": 5,
+   "id": 1713970,
+   "white": "Jobava, Baadur",
+   "black": "Grischuk, Alexander",
+   "year": 2022,
+   "event": "MrDodgy Inv 3 GpA",
+   "ply": 57
+  }
+ },
+ {
+  "theme": "isolated-pawn",
+  "fen": "r4rk1/p2q2pp/2pb4/n3p1Nb/6p1/2NP3P/PPP1QP2/R1B2RK1 w - - 2 18",
+  "answers": [
+   "c3e4"
+  ],
+  "san": "Nce4",
+  "facts": {
+   "square": "e4",
+   "file": "e",
+   "pawn": "e5"
+  },
+  "game": {
+   "db": 5,
+   "id": 847245,
+   "white": "Van Foreest, Jorden",
+   "black": "Mamedyarov, Shakhriyar",
+   "year": 2025,
+   "event": "FIDE Grand Swiss 2025 | Open",
+   "ply": 34
+  }
+ },
+ {
+  "theme": "isolated-pawn",
+  "fen": "r4k2/pp3p2/1np2p2/8/3P3P/2p3Q1/P5P1/6K1 b - - 3 30",
+  "answers": [
+   "b6d5"
+  ],
+  "san": "Nd5",
+  "facts": {
+   "square": "d5",
+   "file": "d",
+   "pawn": "d4"
+  },
+  "game": {
+   "db": 5,
+   "id": 114889,
+   "white": "Huschenbeth, Niclas",
+   "black": "Donchenko, Alexander",
+   "year": 2026,
+   "event": "German Chess Championship 2026 | Masters Men",
+   "ply": 59
+  }
+ },
+ {
+  "theme": "isolated-pawn",
+  "fen": "b1Bb3k/4q2p/2pN1pp1/p1p1p3/P3P1Q1/1P4P1/5P1P/6K1 w - - 0 41",
+  "answers": [
+   "d6c4"
+  ],
+  "san": "Nc4",
+  "facts": {
+   "square": "c4",
+   "file": "c",
+   "pawn": "c5"
+  },
+  "game": {
+   "db": 5,
+   "id": 394665,
+   "white": "Andreikin, Dmitry",
+   "black": "Mitrabha, Guha",
+   "year": 2025,
+   "event": "1st 3-0 Thu 4th Dec 2025",
+   "ply": 80
+  }
+ },
+ {
+  "theme": "isolated-pawn",
+  "fen": "r1k4r/1b1nbQ1p/pqnpN3/8/1p2P3/3B4/PPPN2PP/4RR1K b - - 4 22",
+  "answers": [
+   "d7e5"
+  ],
+  "san": "Nde5",
+  "facts": {
+   "square": "e5",
+   "file": "e",
+   "pawn": "e4"
+  },
+  "game": {
+   "db": 5,
+   "id": 759865,
+   "white": "Areshchenko, Alexander",
+   "black": "Rapport, Richard",
+   "year": 2025,
+   "event": "German Bundesliga 2024/25 | Bundesliga",
+   "ply": 43
+  }
+ },
+ {
+  "theme": "doubled-pawns",
+  "fen": "r3kb1r/1p1bnppp/1q2p3/p2pP3/1n1P2P1/3B1N2/PPN2PKP/R1BQ3R w kq - 3 13",
+  "answers": [
+   "c2b4"
+  ],
+  "san": "Nxb4",
+  "facts": {
+   "square": "b4",
+   "file": "b",
+   "from": "a"
+  },
+  "game": {
+   "db": 5,
+   "id": 26304,
+   "white": "Abdusattorov, Nodirbek",
+   "black": "Cori, Jorge",
+   "year": 2026,
+   "event": "46th Chess Olympiad Samarkand 2026",
+   "ply": 24
+  }
+ },
+ {
+  "theme": "doubled-pawns",
+  "fen": "2k5/6nr/pqn1p1p1/3pPpP1/1bpP1P2/2N1BQ2/1PP1NK2/R7 b - - 1 29",
+  "answers": [
+   "b4c3"
+  ],
+  "san": "Bxc3",
+  "facts": {
+   "square": "c3",
+   "file": "c",
+   "from": "b"
+  },
+  "game": {
+   "db": 5,
+   "id": 196640,
+   "white": "Hong, Andrew",
+   "black": "Murzin, Volodar",
+   "year": 2026,
+   "event": "DreamHack Atlanta 2026 | Group Stage A | Lower Bracket",
+   "ply": 57
+  }
+ },
+ {
+  "theme": "doubled-pawns",
+  "fen": "r1qb1rk1/p2p1ppp/1p2bn2/2pN4/3nPB2/P4N1P/1PQ1BPP1/3R1RK1 w - - 5 16",
+  "answers": [
+   "f3d4"
+  ],
+  "san": "Nxd4",
+  "facts": {
+   "square": "d4",
+   "file": "d",
+   "from": "c"
+  },
+  "game": {
+   "db": 5,
+   "id": 65004,
+   "white": "Sindarov, Javokhir",
+   "black": "Van Foreest, Jorden",
+   "year": 2026,
+   "event": "GCT: Sinquefield Cup 2026",
+   "ply": 30
+  }
+ },
+ {
+  "theme": "doubled-pawns",
+  "fen": "2r3k1/5ppp/2b3r1/1pNpN1q1/1PnPp3/2P1P2P/4Q1P1/2R1R1K1 b - - 8 30",
+  "answers": [
+   "c4e5"
+  ],
+  "san": "Nxe5",
+  "facts": {
+   "square": "e5",
+   "file": "e",
+   "from": "d"
+  },
+  "game": {
+   "db": 5,
+   "id": 53766,
+   "white": "Lazavik, Denis",
+   "black": "Nakamura, Hikaru",
+   "year": 2026,
+   "event": "Esports World Cup 2026 | Group Stage | B",
+   "ply": 59
+  }
+ },
+ {
+  "theme": "backward-pawn",
+  "fen": "2rk3r/3n2p1/p3p1B1/q1bp2P1/1p3P2/1P2B3/2PQ4/1K1R2R1 w - - 1 29",
+  "answers": [
+   "g1e1"
+  ],
+  "san": "Rge1",
+  "facts": {
+   "square": "e1",
+   "file": "e",
+   "pawn": "e6"
+  },
+  "game": {
+   "db": 5,
+   "id": 527910,
+   "white": "Henriquez Villagra, Cristobal",
+   "black": "Artemiev, Vladislav",
+   "year": 2025,
+   "event": "FIDE Grand Swiss 2025 | Open",
+   "ply": 56
+  }
+ },
+ {
+  "theme": "backward-pawn",
+  "fen": "4r1k1/1rpq1p2/2pPb2p/3n4/p1BP1PpP/P5B1/1PQ3P1/2KRR3 b - - 0 24",
+  "answers": [
+   "e8b8"
+  ],
+  "san": "Reb8",
+  "facts": {
+   "square": "b8",
+   "file": "b",
+   "pawn": "b2"
+  },
+  "game": {
+   "db": 5,
+   "id": 374854,
+   "white": "Kravtsiv, Martyn",
+   "black": "Sevian, Samuel",
+   "year": 2025,
+   "event": "1st 3-0 Thu 18th Dec 2025",
+   "ply": 47
+  }
+ },
+ {
+  "theme": "backward-pawn",
+  "fen": "7r/8/3R4/Pp1bk1p1/1P3p2/3P1P1P/6NK/8 w - - 1 37",
+  "answers": [
+   "d6g6"
+  ],
+  "san": "Rg6",
+  "facts": {
+   "square": "g6",
+   "file": "g",
+   "pawn": "g5"
+  },
+  "game": {
+   "db": 5,
+   "id": 787916,
+   "white": "Saric, Ivan",
+   "black": "Ivic, Velimir",
+   "year": 2025,
+   "event": "German Bundesliga 2024/25 | Bundesliga",
+   "ply": 72
+  }
+ },
+ {
+  "theme": "backward-pawn",
+  "fen": "4b3/p1r4k/2p4p/2Rp2p1/P4p2/5PPB/4PK1P/8 b - - 2 37",
+  "answers": [
+   "c7e7"
+  ],
+  "san": "Re7",
+  "facts": {
+   "square": "e7",
+   "file": "e",
+   "pawn": "e2"
+  },
+  "game": {
+   "db": 5,
+   "id": 21916,
+   "white": "Van Wely, Loek",
+   "black": "Sargsyan, Shant",
+   "year": 2026,
+   "event": "46th FIDE Chess Olympiad Samarkand 2026 | Open | Matches 1-12",
+   "ply": 73
+  }
+ },
+ {
+  "theme": "pawn-chains",
+  "fen": "3rr1k1/3bn1p1/1q2p2p/1p2Pp2/p1pP4/P1N2N2/1PQ2PPP/3RR1K1 w - - 0 29",
+  "answers": [
+   "d4d5"
+  ],
+  "san": "d5",
+  "facts": {
+   "square": "d5",
+   "file": "d",
+   "base": "e6"
+  },
+  "game": {
+   "db": 5,
+   "id": 679544,
+   "white": "Dubov, Daniil",
+   "black": "Niemann, Hans Moke",
+   "year": 2025,
+   "event": "Niemann-Dubov Raketa m",
+   "ply": 56
+  }
+ },
+ {
+  "theme": "pawn-chains",
+  "fen": "r3r1k1/2p1qppp/b1p5/p7/1bpNP3/P3Q1B1/1P3PPP/3R1RK1 b - - 0 22",
+  "answers": [
+   "c4c3"
+  ],
+  "san": "c3",
+  "facts": {
+   "square": "c3",
+   "file": "c",
+   "base": "b2"
+  },
+  "game": {
+   "db": 5,
+   "id": 480935,
+   "white": "Caruana, Fabiano",
+   "black": "Carlsen, Magnus",
+   "year": 2025,
+   "event": "2025 Clutch Chess: Champions Showdown",
+   "ply": 43
+  }
+ },
+ {
+  "theme": "pawn-chains",
+  "fen": "5r2/3bq1pk/4p2p/1p1pPp2/1PrN1R1P/2P1R1Q1/5PP1/6K1 w - f6 0 38",
+  "answers": [
+   "e5f6"
+  ],
+  "san": "exf6",
+  "facts": {
+   "square": "f6",
+   "file": "f",
+   "base": "g7"
+  },
+  "game": {
+   "db": 5,
+   "id": 473621,
+   "white": "Martinez Alcantara, Jose Eduardo",
+   "black": "Ghosh, D",
+   "year": 2025,
+   "event": "Title GCL KO - Men 2025",
+   "ply": 74
+  }
+ },
+ {
+  "theme": "pawn-chains",
+  "fen": "1rbq1rk1/p3b1pp/2n2p2/2n1pP2/1pNpP3/3P2P1/1PP1Q1BP/R1B1NRK1 b - - 1 17",
+  "answers": [
+   "b4b3"
+  ],
+  "san": "b3",
+  "facts": {
+   "square": "b3",
+   "file": "b",
+   "base": "c2"
+  },
+  "game": {
+   "db": 5,
+   "id": 584057,
+   "white": "Adly, Ahmed",
+   "black": "Niemann, Hans Moke",
+   "year": 2025,
+   "event": "Esports World Cup 2025 | Last Chance Qualifier Playoffs",
+   "ply": 33
+  }
+ },
+ {
+  "theme": "pawn-majorities",
+  "fen": "4r1k1/2p4p/3b2n1/3q4/1pR2pQ1/1P1pP1P1/1B1P3P/1N4K1 w - - 0 34",
+  "answers": [
+   "g3f4"
+  ],
+  "san": "gxf4",
+  "facts": {
+   "square": "f4",
+   "file": "f"
+  },
+  "game": {
+   "db": 5,
+   "id": 169957,
+   "white": "Esipenko, Andrey",
+   "black": "Bocharov, Dmitry",
+   "year": 2026,
+   "event": "Aktobe Open 2026 - Vladimir Dvorkovich Memorial | Masters",
+   "ply": 66
+  }
+ },
+ {
+  "theme": "pawn-majorities",
+  "fen": "r5k1/1p3p2/p3p2p/2RR4/8/5PP1/7P/5K2 b - - 0 37",
+  "answers": [
+   "e6d5"
+  ],
+  "san": "exd5",
+  "facts": {
+   "square": "d5",
+   "file": "d"
+  },
+  "game": {
+   "db": 5,
+   "id": 153596,
+   "white": "Martinez Alcantara, Jose Eduardo",
+   "black": "Esipenko, Andrey",
+   "year": 2026,
+   "event": "2026 ASEAN E-Sports Chess Cup | Championship Stage",
+   "ply": 73
+  }
+ },
+ {
+  "theme": "pawn-majorities",
+  "fen": "1kbq4/2p4p/p3r3/1p2pn1P/1P2P1Q1/P2PB3/6P1/5RK1 w - - 0 44",
+  "answers": [
+   "e4f5"
+  ],
+  "san": "exf5",
+  "facts": {
+   "square": "f5",
+   "file": "f"
+  },
+  "game": {
+   "db": 5,
+   "id": 357325,
+   "white": "Abdusattorov, Nodirbek",
+   "black": "Gukesh D",
+   "year": 2026,
+   "event": "Prague International Chess Festival 2026 - Masters",
+   "ply": 86
+  }
+ },
+ {
+  "theme": "pawn-majorities",
+  "fen": "2k2r2/p2n1pp1/Pp4p1/1rb5/1p1p4/2P2B1P/1P3PP1/R2RB1K1 b - - 0 25",
+  "answers": [
+   "b4c3"
+  ],
+  "san": "bxc3",
+  "facts": {
+   "square": "c3",
+   "file": "c"
+  },
+  "game": {
+   "db": 5,
+   "id": 22001,
+   "white": "Martirosyan, Haik M",
+   "black": "Abdusattorov, Nodirbek",
+   "year": 2026,
+   "event": "46th FIDE Chess Olympiad Samarkand 2026 | Open | Matches 1-12",
+   "ply": 49
+  }
+ },
+ {
+  "theme": "pawn-breaks",
+  "fen": "5rk1/p3pp1p/6p1/q3Pn2/2Q5/1P1N4/P4PPP/3R2K1 w - - 5 26",
+  "answers": [
+   "e5e6"
+  ],
+  "san": "e6",
+  "facts": {
+   "square": "e6",
+   "file": "e",
+   "target": "f7"
+  },
+  "game": {
+   "db": 5,
+   "id": 172928,
+   "white": "Nepomniachtchi, Ian",
+   "black": "Erigaisi Arjun",
+   "year": 2026,
+   "event": "3rd Uzchess Cup, Masters",
+   "ply": 50
+  }
+ },
+ {
+  "theme": "pawn-breaks",
+  "fen": "r2qr1k1/p1pn1pb1/3p2pp/Np6/1P1PP3/PQ3N1P/5PP1/R3R1K1 b - - 1 20",
+  "answers": [
+   "c7c5"
+  ],
+  "san": "c5",
+  "facts": {
+   "square": "c5",
+   "file": "c",
+   "target": "d4"
+  },
+  "game": {
+   "db": 5,
+   "id": 62454,
+   "white": "Bortnyk, Olexandr",
+   "black": "Artemiev, Vladislav",
+   "year": 2026,
+   "event": "Esports World Cup 2026 | Last Chance Qualifier Playoff",
+   "ply": 39
+  }
+ },
+ {
+  "theme": "pawn-breaks",
+  "fen": "1r4k1/p3p2p/2p2pp1/8/4P3/3q3P/P3bPP1/B1Q1R1K1 w - - 0 24",
+  "answers": [
+   "e4e5"
+  ],
+  "san": "e5",
+  "facts": {
+   "square": "e5",
+   "file": "e",
+   "target": "f6"
+  },
+  "game": {
+   "db": 5,
+   "id": 28718,
+   "white": "Deac, Bogdan-Daniel",
+   "black": "Mamedyarov, Shakhriyar",
+   "year": 2026,
+   "event": "46th Chess Olympiad Samarkand 2026",
+   "ply": 46
+  }
+ },
+ {
+  "theme": "pawn-breaks",
+  "fen": "5r2/1pprn2k/3p1p1q/p2Pp2p/P1P1P1pQ/1R3P2/1P1R2PP/5N1K b - - 0 32",
+  "answers": [
+   "f6f5"
+  ],
+  "san": "f5",
+  "facts": {
+   "square": "f5",
+   "file": "f",
+   "target": "e4"
+  },
+  "game": {
+   "db": 5,
+   "id": 184124,
+   "white": "Carlsen, Magnus",
+   "black": "So, Wesley",
+   "year": 2026,
+   "event": "Norway Chess 2026 | Open",
+   "ply": 63
+  }
+ },
+ {
+  "theme": "king-attack-sacrifices",
+  "fen": "5qk1/3Q1pp1/3b4/4p1pP/2BpP3/3P2P1/5PK1/8 w - - 0 55",
+  "answers": [
+   "c4f7"
+  ],
+  "san": "Bxf7+",
+  "facts": {
+   "square": "f7",
+   "file": "f",
+   "piece": "bishop"
+  },
+  "game": {
+   "db": 5,
+   "id": 808796,
+   "white": "Keymer, Vincent",
+   "black": "Praggnanandhaa R",
+   "year": 2025,
+   "event": "Tata Steel Chess 2025 | Masters",
+   "ply": 108
+  }
+ },
+ {
+  "theme": "king-attack-sacrifices",
+  "fen": "5bk1/5p1p/2R1p1p1/1q6/2nP1N2/6P1/1rr2PBP/R3Q1K1 b - - 10 34",
+  "answers": [
+   "c2f2"
+  ],
+  "san": "Rxf2",
+  "facts": {
+   "square": "f2",
+   "file": "f",
+   "piece": "rook"
+  },
+  "game": {
+   "db": 5,
+   "id": 1076388,
+   "white": "Karthik Venkataraman",
+   "black": "Abasov, Nijat",
+   "year": 2024,
+   "event": "Türkiye İş Bankası 100th Anniversary Super League",
+   "ply": 67
+  }
+ },
+ {
+  "theme": "king-attack-sacrifices",
+  "fen": "q4rk1/3R1ppp/8/5Q2/8/6P1/1r2PP1P/2R3K1 w - - 2 35",
+  "answers": [
+   "d7f7"
+  ],
+  "san": "Rxf7",
+  "facts": {
+   "square": "f7",
+   "file": "f",
+   "piece": "rook"
+  },
+  "game": {
+   "db": 5,
+   "id": 1207475,
+   "white": "Ding, Liren",
+   "black": "Fridman, Daniel",
+   "year": 2024,
+   "event": "GRENKE Chess Classic 2024",
+   "ply": 68
+  }
+ },
+ {
+  "theme": "king-attack-sacrifices",
+  "fen": "3r2k1/2Rnqppp/B3p3/P3P3/1r1Pb3/Qp6/3N1PPP/5RK1 b - - 3 23",
+  "answers": [
+   "e4g2"
+  ],
+  "san": "Bxg2",
+  "facts": {
+   "square": "g2",
+   "file": "g",
+   "piece": "bishop"
+  },
+  "game": {
+   "db": 5,
+   "id": 1146905,
+   "white": "Harikrishna, Pentala",
+   "black": "Erigaisi Arjun",
+   "year": 2024,
+   "event": "French Top 16 Club Championship 2024 | A1",
+   "ply": 45
+  }
+ },
+ {
+  "theme": "pawn-storm",
+  "fen": "5r1k/1bq1b1pp/pn1pB3/np5P/4P1P1/P1P1BP2/2P1Q3/1K1R3R w - - 1 20",
+  "answers": [
+   "h5h6"
+  ],
+  "san": "h6",
+  "facts": {
+   "square": "h6",
+   "file": "h"
+  },
+  "game": {
+   "db": 5,
+   "id": 1390661,
+   "white": "Matlakov, Maxim",
+   "black": "Rozum, Ivan2",
+   "year": 2023,
+   "event": "76th ch-RUS 2023",
+   "ply": 38
+  }
+ },
+ {
+  "theme": "pawn-storm",
+  "fen": "1k5r/p1rb4/Bp2p3/2qpPnp1/7p/1QP4P/P4PPB/2R2R1K b - - 1 23",
+  "answers": [
+   "g5g4"
+  ],
+  "san": "g4",
+  "facts": {
+   "square": "g4",
+   "file": "g"
+  },
+  "game": {
+   "db": 5,
+   "id": 1574702,
+   "white": "Matlakov, Maxim",
+   "black": "Erigaisi Arjun",
+   "year": 2023,
+   "event": "ChessKid Cup Play-In",
+   "ply": 45
+  }
+ },
+ {
+  "theme": "pawn-storm",
+  "fen": "5rk1/2r2pp1/4p1p1/p2n4/q2P3P/Pp1B1P2/1P1Q2P1/1K1R3R w - - 2 27",
+  "answers": [
+   "h4h5"
+  ],
+  "san": "h5",
+  "facts": {
+   "square": "h5",
+   "file": "h"
+  },
+  "game": {
+   "db": 5,
+   "id": 1659340,
+   "white": "L'Ami, Erwin",
+   "black": "Warmerdam, Max",
+   "year": 2023,
+   "event": "Tata Steel Challengers 2023",
+   "ply": 52
+  }
+ },
+ {
+  "theme": "pawn-storm",
+  "fen": "2kr2r1/pnpbq3/1p1p4/n2Pp1pp/2P1P3/P1PQBNP1/1R4BP/5RK1 b - - 1 25",
+  "answers": [
+   "h5h4"
+  ],
+  "san": "h4",
+  "facts": {
+   "square": "h4",
+   "file": "h"
+  },
+  "game": {
+   "db": 5,
+   "id": 1619218,
+   "white": "Yakubboev, Nodirbek",
+   "black": "Sadhwani, Raunak",
+   "year": 2023,
+   "event": "Chessable Masters Play-In",
+   "ply": 49
+  }
+ },
+ {
+  "theme": "defending",
+  "fen": "4r1k1/6p1/p4pNp/2pP1q2/p6P/1nP5/1P3PP1/1R1Q2K1 w - - 3 28",
+  "answers": [
+   "h4h5"
+  ],
+  "san": "h5",
+  "facts": {
+   "piece": "pawn",
+   "attacked": "no"
+  },
+  "game": {
+   "db": 5,
+   "id": 22050,
+   "white": "Ivanchuk, Vasyl",
+   "black": "Sindarov, Javokhir",
+   "year": 2026,
+   "event": "46th FIDE Chess Olympiad Samarkand 2026 | Open | Matches 1-12",
+   "ply": 54
+  }
+ },
+ {
+  "theme": "defending",
+  "fen": "r4rk1/1p2bppp/pQbp4/3Nq3/2B5/8/PPP3PP/1K1RR3 b - - 5 18",
+  "answers": [
+   "e7d8"
+  ],
+  "san": "Bd8",
+  "facts": {
+   "piece": "bishop",
+   "attacked": "yes"
+  },
+  "game": {
+   "db": 5,
+   "id": 12495,
+   "white": "Saric, Ivan",
+   "black": "Nyback, Tomi",
+   "year": 2026,
+   "event": "46th FIDE Chess Olympiad Samarkand 2026 | Open | Matches 13-37",
+   "ply": 35
+  }
+ },
+ {
+  "theme": "defending",
+  "fen": "1r6/kpr4p/p5p1/3qp3/PQ6/3P3P/5PP1/1R4K1 w - - 0 40",
+  "answers": [
+   "b4b6"
+  ],
+  "san": "Qb6+",
+  "facts": {
+   "piece": "queen",
+   "attacked": "no"
+  },
+  "game": {
+   "db": 5,
+   "id": 27460,
+   "white": "Moroni, Luca Jr",
+   "black": "Erigaisi Arjun",
+   "year": 2026,
+   "event": "46th Chess Olympiad Samarkand 2026",
+   "ply": 78
+  }
+ },
+ {
+  "theme": "defending",
+  "fen": "r1bq2k1/2p2rbp/1pp3p1/p4p2/P2nPN2/2PPB1Q1/1P1N2PP/2R2R1K b - - 0 21",
+  "answers": [
+   "d4e6"
+  ],
+  "san": "Ne6",
+  "facts": {
+   "piece": "knight",
+   "attacked": "yes"
+  },
+  "game": {
+   "db": 5,
+   "id": 22017,
+   "white": "Rapport, Richard",
+   "black": "Anton Guijarro, David",
+   "year": 2026,
+   "event": "46th FIDE Chess Olympiad Samarkand 2026 | Open | Matches 1-12",
+   "ply": 41
+  }
+ },
+ {
+  "theme": "greek-gift",
+  "fen": "r5k1/pp1b2pp/3bpP2/q2pN3/P7/2PBB1n1/1P3P1P/R3K2R w KQ - 0 20",
+  "answers": [
+   "d3h7"
+  ],
+  "san": "Bxh7+",
+  "facts": {
+   "square": "h7",
+   "file": "h"
+  },
+  "game": {
+   "db": 5,
+   "id": 1610493,
+   "white": "Navara, David",
+   "black": "Movsesian, Sergei",
+   "year": 2023,
+   "event": "ECo-C Extraliga 2022-23",
+   "ply": 38
+  }
+ },
+ {
+  "theme": "greek-gift",
+  "fen": "2kr4/p1pr1ppp/1pbb1q2/8/4P3/4BP2/PPNR2PP/2R1Q1K1 b - - 11 19",
+  "answers": [
+   "d6h2"
+  ],
+  "san": "Bxh2+",
+  "facts": {
+   "square": "h2",
+   "file": "h"
+  },
+  "game": {
+   "db": 5,
+   "id": 1319295,
+   "white": "Caruana, Fabiano",
+   "black": "Carlsen, Magnus",
+   "year": 2023,
+   "event": "CCT Final KO 2023",
+   "ply": 37
+  }
+ },
+ {
+  "theme": "making-a-plan",
+  "idea": "open-files",
+  "fen": "3B2k1/1q3pp1/p2p3p/8/2p5/1P1R3P/P4PP1/4N1K1 w - - 0 27",
+  "answers": [
+   "d3e3"
+  ],
+  "san": "Re3",
+  "facts": {
+   "square": "e3",
+   "file": "e"
+  },
+  "game": {
+   "db": 5,
+   "id": 44976,
+   "white": "Keymer, Vincent",
+   "black": "So, Wesley",
+   "year": 2026,
+   "event": "2026 Grand Chess Tour Finals | Finals",
+   "ply": 52
+  }
+ },
+ {
+  "theme": "making-a-plan",
+  "idea": "outposts",
+  "fen": "2rr3k/1b1qb1p1/pp1p1n1p/4p3/PP2P3/2NB2QP/2PB2P1/4RR1K w - - 2 24",
+  "answers": [
+   "c3d5"
+  ],
+  "san": "Nd5",
+  "facts": {
+   "square": "d5",
+   "file": "d",
+   "support": "e4"
+  },
+  "game": {
+   "db": 5,
+   "id": 50522,
+   "white": "Carlsen, Magnus",
+   "black": "Nihal Sarin",
+   "year": 2026,
+   "event": "Esports World Cup 2026 | Playoffs",
+   "ply": 46
+  }
+ },
+ {
+  "theme": "making-a-plan",
+  "idea": "pawn-breaks",
+  "fen": "2r1k2r/qb1nbp2/p3pn1p/P5p1/N1pPP3/1p3NB1/1P3PPP/RB1QR1K1 w k - 2 20",
+  "answers": [
+   "d4d5"
+  ],
+  "san": "d5",
+  "facts": {
+   "square": "d5",
+   "file": "d",
+   "target": "e6"
+  },
+  "game": {
+   "db": 5,
+   "id": 62441,
+   "white": "Dubov, Daniil",
+   "black": "Bortnyk, Olexandr",
+   "year": 2026,
+   "event": "Esports World Cup 2026 | Last Chance Qualifier Playoff",
+   "ply": 38
+  }
+ },
+ {
+  "theme": "making-a-plan",
+  "idea": "pawn-majorities",
+  "fen": "1r3k2/3bbpp1/4p2p/p7/1P2N3/P3P3/4BPPP/2R3K1 w - - 0 23",
+  "answers": [
+   "b4a5"
+  ],
+  "san": "bxa5",
+  "facts": {
+   "square": "a5",
+   "file": "a"
+  },
+  "game": {
+   "db": 5,
+   "id": 336160,
+   "white": "Svane, Rasmus",
+   "black": "Santos Latasa, Jaime",
+   "year": 2026,
+   "event": "German Bundesliga 2025/26",
+   "ply": 44
+  }
+ },
+ {
+  "theme": "greek-gift",
+  "fen": "r1bq1rk1/pp2nppp/2n1p3/2ppP3/3P4/P1PB1N2/2P2PPP/R1BQK2R w KQ - 5 9",
+  "answers": [
+   "d3h7"
+  ],
+  "san": "Bxh7+",
+  "facts": {
+   "square": "h7"
+  }
+ },
+ {
+  "theme": "greek-gift",
+  "fen": "r1b1r1k1/1pb1qppp/p1p2nn1/P1P5/3Pp3/2N1P3/1BQN1PPP/R3RBK1 b - - 1 17",
+  "answers": [
+   "c7h2"
+  ],
+  "san": "Bxh2+",
+  "facts": {
+   "square": "h2"
+  }
+ },
+ {
+  "theme": "greek-gift",
+  "fen": "r1bq1rk1/bp2nppp/p1n1p3/3pP3/1P6/P1NB1N2/2P2PPP/R1BQ1RK1 w - - 1 12",
+  "answers": [
+   "d3h7"
+  ],
+  "san": "Bxh7+",
+  "facts": {
+   "square": "h7"
+  }
+ }
+]

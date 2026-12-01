@@ -1,0 +1,61 @@
+{
+  "name": "bastion",
+  "version": "1.0.0",
+  "description": "Self-hosted open-source chess trainer, game reviewer, opening repertoire builder, and 20M-game database study suite.",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kr40/bastion.git"
+  },
+  "homepage": "https://github.com/kr40/bastion",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "prestart": "node scripts/migrate.mjs",
+    "start": "next start",
+    "start:local": "next start -H 127.0.0.1",
+    "lint": "eslint",
+    "predev": "node scripts/copy-engine.mjs && node scripts/build-engine.mjs && node scripts/migrate.mjs",
+    "prebuild": "node scripts/copy-engine.mjs && node scripts/build-engine.mjs && node scripts/migrate.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/migrate.mjs",
+    "validate:lessons": "node -e \"process.env.VALIDATE='1'; require('child_process').execSync('npx vitest run src/data', {stdio:'inherit', env: process.env})\"",
+    "puzzles:import": "node scripts/import-puzzles.mjs",
+    "tablebases": "node scripts/download-tablebases.mjs",
+    "course:import": "node scripts/courses/import.mjs",
+    "engine:build": "node scripts/build-engine.mjs --strict",
+    "engine:test": "cargo test --release --manifest-path engine/Cargo.toml",
+    "engine:bench": "node scripts/bench-engine.mjs",
+    "setup": "node scripts/setup.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.12.0",
+    "@google/genai": "^3.6.1",
+    "@libsql/client": "^0.18.0",
+    "chessground": "^9.2.1",
+    "chessops": "^0.15.1",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.77.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
+    "stockfish": "^19.0.1",
+    "ts-fsrs": "^6.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.1"
+  }
+}

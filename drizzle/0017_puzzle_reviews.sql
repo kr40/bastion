@@ -1,0 +1,1 @@
+ALTER TABLE `puzzle_attempts` ADD `review` integer DEFAULT false NOT NULL;

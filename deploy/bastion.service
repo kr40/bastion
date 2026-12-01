@@ -1,0 +1,24 @@
+[Unit]
+Description=Bastion Chess Trainer (Next.js + Rust engine)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Replace with your Linux username and checkout path
+User=bastion
+WorkingDirectory=/opt/bastion
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+Environment=BASTION_BRIDGE_PORT=8765
+# Optional: point to an external data directory if kept outside the repo
+# Environment=BASTION_DATA_DIR=/opt/bastion/data
+ExecStartPre=/usr/bin/env node scripts/migrate.mjs
+ExecStart=/usr/bin/env npm run start:local
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

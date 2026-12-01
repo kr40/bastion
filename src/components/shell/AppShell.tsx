@@ -1,0 +1,610 @@
+"use client";
+
+import { TrailKeeper } from "./TrailKeeper";
+import { ChevronRight, Crosshair, GraduationCap, House, Keyboard, LifeBuoy, type LucideIcon, Menu, MessageCircleQuestion, PanelLeftClose, PanelLeftOpen, Search, Settings, SlidersHorizontal, Star, Swords } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { toggleMenuFavorite, useMenuFavorites } from "@/lib/favorites";
+import { useExperience, usePref } from "@/lib/prefs";
+import { useCoachAvailable } from "@/lib/coach/screen";
+import { Figurine } from "@/components/board/MoveText";
+import { AskCoach, AskCoachHeaderButton, AskCoachRailButton } from "@/components/coach/AskCoach";
+import { SoundToggle } from "@/components/ui/SoundToggle";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { CommandPalette } from "./CommandPalette";
+import { AutoSync } from "./AutoSync";
+import { GlobalKeys } from "./GlobalKeys";
+import { openPalette, openShortcuts } from "./events";
+import { FOOTER_ITEMS, MENU, type MenuGroup, type MenuItem, TODAY, activeGroup, activeHref, pinnableByHref, shownItems } from "./nav";
+
+function Wordmark() {
+  return (
+    <Link href="/" className="inline-flex items-center gap-2.5 rounded-control" aria-label="Bastion, go to Home">
+      <span aria-hidden className="grid size-8 place-items-center rounded-[3px] text-[22px] leading-none" style={{ background: "var(--frame)" }}>
+        <Figurine role="knight" color="white" />
+      </span>
+      <span className="rail-wide-inline font-display text-[1.375rem] leading-none tracking-[-0.01em]">Bastion</span>
+    </Link>
+  );
+}
+
+const iconButton = "grid size-9 place-items-center rounded-control text-ink-soft transition-colors hover:bg-surface-sunk hover:text-ink";
+
+const CLOSED_KEY = "outpost.menu.closed";
+const EMPTY_CLOSED: readonly string[] = [];
+const closedListeners = new Set<() => void>();
+let cachedClosedRaw: string | null = null;
+let cachedClosedVal: readonly string[] = EMPTY_CLOSED;
+
+function readClosed(): readonly string[] {
+  try {
+    const raw = localStorage.getItem(CLOSED_KEY);
+    if (raw === cachedClosedRaw) return cachedClosedVal;
+    cachedClosedRaw = raw;
+    if (!raw) {
+      cachedClosedVal = EMPTY_CLOSED;
+      return cachedClosedVal;
+    }
+    const parsed = JSON.parse(raw);
+    cachedClosedVal = Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : EMPTY_CLOSED;
+    return cachedClosedVal;
+  } catch {
+    return EMPTY_CLOSED;
+  }
+}
+
+function subscribeClosed(fn: () => void) {
+  closedListeners.add(fn);
+  const onStorage = (e: StorageEvent) => e.key === CLOSED_KEY && fn();
+  window.addEventListener("storage", onStorage);
+  return () => {
+    closedListeners.delete(fn);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function useOpenGroups(current: MenuGroup | null) {
+  // Synchronous read via useSyncExternalStore eliminates post-paint snap-shut flashes.
+  const closedList = useSyncExternalStore(subscribeClosed, readClosed, () => EMPTY_CLOSED);
+  const closed = new Set(closedList);
+  const toggle = (id: string) => {
+    const next = new Set(readClosed());
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    try {
+      const raw = JSON.stringify([...next]);
+      localStorage.setItem(CLOSED_KEY, raw);
+      cachedClosedRaw = raw;
+      cachedClosedVal = [...next];
+    } catch {}
+    closedListeners.forEach((l) => l());
+  };
+  return { isOpen: (id: string) => !closed.has(id) || id === current?.id, toggle };
+}
+
+function MenuLink({
+  item,
+  active,
+  Icon,
+  indent = true,
+  pinned,
+  onTogglePin,
+}: {
+  item: Pick<MenuItem, "href" | "label">;
+  active: boolean;
+  Icon?: LucideIcon;
+  indent?: boolean;
+  pinned?: boolean;
+  onTogglePin?: () => void;
+}) {
+  const link = (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      // With an icon, the label is hidden when the menu is a narrow rail: the title names it then.
+      title={Icon ? item.label : undefined}
+      className={`rail-row relative flex min-h-8 items-center gap-3 rounded-control py-1 text-small leading-tight transition-colors ${onTogglePin ? "min-w-0 flex-1" : ""} ${indent ? (onTogglePin ? "pl-9 pr-8" : "pl-9 pr-2") : "min-h-10 px-3 text-body"} ${
+        active ? "border border-line/80 bg-surface font-semibold text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:bg-surface-sunk hover:text-ink"
+      }`}
+    >
+      {active && <span aria-hidden className="absolute bottom-1.5 left-[calc(var(--rail-px)*-1)] top-1.5 w-[3px] rounded-r bg-brass" />}
+      {Icon && <Icon aria-hidden className={`size-[18px] shrink-0 ${active ? "text-brass-text" : ""}`} strokeWidth={2} />}
+      <span className={`${Icon ? "rail-wide-inline" : ""} ${!indent && onTogglePin ? "pr-5" : ""} truncate`}>{item.label}</span>
+    </Link>
+  );
+  if (!onTogglePin) return link;
+  return (
+    <div className="group/item relative flex items-center">
+      {link}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onTogglePin();
+        }}
+        aria-label={pinned ? `Remove ${item.label} from Favorites` : `Pin ${item.label} to Favorites`}
+        title={pinned ? "Remove from Favorites" : "Pin to Favorites"}
+        className={`rail-wide absolute right-1 size-6 items-center justify-center rounded-[4px] transition-opacity ${
+          pinned
+            ? "text-brass-text opacity-85 hover:bg-surface-sunk hover:opacity-100"
+            : "text-ink-faint opacity-0 hover:bg-surface-sunk hover:text-brass-text focus-visible:opacity-100 group-hover/item:opacity-100"
+        }`}
+      >
+        <Star aria-hidden className={`size-3.5 ${pinned ? "fill-current" : ""}`} strokeWidth={2} />
+      </button>
+    </div>
+  );
+}
+
+function Rail() {
+  const pathname = usePathname();
+  const current = activeHref(pathname);
+  const { isOpen, toggle } = useOpenGroups(activeGroup(pathname));
+  // The page you're on stays in view when the menu is longer than the window.
+  useEffect(() => {
+    document.querySelector('nav[aria-label="Main"] a[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
+  const aside = useRef<HTMLElement>(null);
+  // Learner (<1200 ELO) vs Advanced (1200+ ELO): synced pre-paint across the whole app.
+  const { isAdvanced, setMode } = useExperience();
+  const [showFavorites] = usePref("menuFavorites");
+  const favorites = useMenuFavorites();
+  const favoriteSet = new Set(favorites);
+  const favoriteItems = showFavorites ? favorites.map((h) => pinnableByHref(h)).filter((x): x is NonNullable<typeof x> => Boolean(x)) : [];
+  const coachAvailable = useCoachAvailable();
+  const all = isAdvanced;
+  // The narrow rail (under 1280 pixels, or chosen): a group's screens open beside its icon.
+  const [flyout, setFlyout] = useState<{ id: string; top: number } | null>(null);
+  const [flyoutFor, setFlyoutFor] = useState(pathname);
+  if (flyoutFor !== pathname) {
+    setFlyoutFor(pathname);
+    setFlyout(null);
+  }
+  const narrow = () => (aside.current?.offsetWidth ?? 240) < 120;
+  useEffect(() => {
+    if (!flyout) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !(e.target as Element).closest?.("[data-rail-flyout], [data-rail-group]")) setFlyout(null);
+    };
+    window.addEventListener("mousedown", close);
+    window.addEventListener("keydown", close);
+    return () => {
+      window.removeEventListener("mousedown", close);
+      window.removeEventListener("keydown", close);
+    };
+  }, [flyout]);
+  return (
+    // z-30: a sticky element is its own layer, so without this a group opened from the narrow rail would sit under the board.
+    <>
+    {/* Keeps the page where it is while the full menu is open over it on a narrow window. */}
+    <div aria-hidden className="app-rail-spacer" />
+    <div aria-hidden className="app-rail-scrim" />
+    <aside ref={aside} className="app-rail sticky top-0 z-30 hidden h-dvh shrink-0 flex-col border-r border-line/60 py-6 lg:flex">
+      <div className="rail-row flex px-1">
+        <Wordmark />
+      </div>
+      <button
+        type="button"
+        onClick={openPalette}
+        aria-label="Search"
+        title="Search (Ctrl K)"
+        className="rail-row mt-5 flex h-10 shrink-0 items-center gap-2.5 rounded-control border border-line bg-surface px-3 text-small text-ink-soft transition-colors hover:border-line-strong hover:text-ink"
+      >
+        <Search aria-hidden className="size-4 shrink-0" />
+        <span className="rail-wide-inline flex-1 text-left">Search</span>
+        <kbd className="rail-wide-inline font-sans text-caption text-ink-faint">Ctrl K</kbd>
+      </button>
+      <nav aria-label="Main" className="-mr-2 mt-3 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto pb-4 pr-2 [scrollbar-width:thin]">
+        <MenuLink item={TODAY} active={current === TODAY.href} Icon={TODAY.Icon} indent={false} />
+        {favoriteItems.length > 0 && (() => {
+          const favOpen = isOpen("favorites");
+          const favHere = favoriteItems.some((i) => i.href === current);
+          return (
+            <div className="mt-1 border-b border-line/70 pb-1.5">
+              <button
+                type="button"
+                data-rail-group
+                aria-expanded={favOpen || flyout?.id === "favorites"}
+                aria-controls="menu-favorites"
+                title="Favorites"
+                onClick={(e) => {
+                  if (!narrow()) return toggle("favorites");
+                  const top = Math.min(e.currentTarget.getBoundingClientRect().top, window.innerHeight - 40 * (favoriteItems.length + 2));
+                  setFlyout(flyout?.id === "favorites" ? null : { id: "favorites", top: Math.max(8, top) });
+                }}
+                className={`rail-row relative flex h-10 w-full items-center gap-3 rounded-control px-3 text-left text-body transition-colors hover:bg-surface-sunk hover:text-ink ${favHere ? "text-ink" : "text-ink-soft"} ${flyout?.id === "favorites" ? "bg-surface-sunk" : ""}`}
+              >
+                {favHere && <span aria-hidden className="rail-narrow absolute bottom-1.5 left-[calc(var(--rail-px)*-1)] top-1.5 w-[3px] rounded-r bg-brass" />}
+                <Star aria-hidden className={`size-[18px] shrink-0 text-brass-text ${favHere ? "fill-current" : ""}`} strokeWidth={2} />
+                <span className={`rail-wide-inline flex-1 ${favHere ? "font-semibold" : ""}`}>Favorites</span>
+                <ChevronRight aria-hidden className={`rail-wide-inline size-4 shrink-0 text-ink-faint transition-transform duration-150 ${favOpen ? "rotate-90" : ""}`} />
+              </button>
+              {flyout?.id === "favorites" && (
+                <div
+                  data-rail-flyout
+                  role="group"
+                  aria-label="Favorites"
+                  style={{ top: flyout.top }}
+                  className="rail-narrow animate-pop fixed left-[4.25rem] z-[70] max-h-[calc(100dvh-1rem)] w-60 flex-col overflow-y-auto rounded-panel border border-line-strong bg-paper p-2 shadow-[var(--shadow-popover)]"
+                >
+                  <p className="px-2 pb-1 pt-0.5 font-display text-h3">Favorites</p>
+                  <ul className="flex flex-col gap-px">
+                    {favoriteItems.map((i) => (
+                      <li key={i.href} className="group/item flex items-center gap-1">
+                        <Link href={i.href} aria-current={current === i.href ? "page" : undefined} className={`flex min-h-9 flex-1 items-center rounded-control px-2 text-small transition-colors ${current === i.href ? "bg-surface font-semibold text-ink" : "text-ink-soft hover:bg-surface-sunk hover:text-ink"}`}>
+                          {i.label}
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => toggleMenuFavorite(i.href)}
+                          aria-label={`Remove ${i.label} from Favorites`}
+                          title="Remove from Favorites"
+                          className="grid size-7 shrink-0 place-items-center rounded-[4px] text-brass-text hover:bg-surface-sunk"
+                        >
+                          <Star aria-hidden className="size-3.5 fill-current" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {favOpen && (
+                <ul id="menu-favorites" className="rail-wide flex-col gap-px pb-0.5">
+                  {favoriteItems.map((i) => (
+                    <li key={i.href}>
+                      <MenuLink item={i} active={current === i.href} pinned onTogglePin={() => toggleMenuFavorite(i.href)} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })()}
+        {MENU.map((g) => {
+          const open = isOpen(g.id);
+          const here = g.items.some((i) => i.href === current);
+          const items = shownItems(g, all, current);
+          if (items.length === 0) return null;
+          // A group with a single top-level page (like Watch, whose sub-pages live in SectionTabs) renders directly as one clean link.
+          if (g.items.length === 1) {
+            return (
+              <div key={g.id} className="mt-1">
+                <MenuLink
+                  item={{ ...items[0], label: g.label }}
+                  active={current === items[0].href}
+                  Icon={g.Icon}
+                  indent={false}
+                  pinned={showFavorites ? favoriteSet.has(items[0].href) : undefined}
+                  onTogglePin={showFavorites ? () => toggleMenuFavorite(items[0].href) : undefined}
+                />
+              </div>
+            );
+          }
+          return (
+            <div key={g.id} className="mt-1">
+              <button
+                type="button"
+                data-rail-group
+                aria-expanded={open || flyout?.id === g.id}
+                aria-controls={`menu-${g.id}`}
+                title={g.label}
+                onClick={(e) => {
+                  if (!narrow()) return toggle(g.id);
+                  const top = Math.min(e.currentTarget.getBoundingClientRect().top, window.innerHeight - 40 * (items.length + 2));
+                  setFlyout(flyout?.id === g.id ? null : { id: g.id, top: Math.max(8, top) });
+                }}
+                className={`rail-row relative flex h-10 w-full items-center gap-3 rounded-control px-3 text-left text-body transition-colors hover:bg-surface-sunk hover:text-ink ${here ? "text-ink" : "text-ink-soft"} ${flyout?.id === g.id ? "bg-surface-sunk" : ""}`}
+              >
+                {here && <span aria-hidden className="rail-narrow absolute bottom-1.5 left-[calc(var(--rail-px)*-1)] top-1.5 w-[3px] rounded-r bg-brass" />}
+                <g.Icon aria-hidden className={`size-[18px] shrink-0 ${here ? "text-brass-text" : ""}`} strokeWidth={2} />
+                <span className={`rail-wide-inline flex-1 ${here ? "font-semibold" : ""}`}>{g.label}</span>
+                <ChevronRight aria-hidden className={`rail-wide-inline size-4 shrink-0 text-ink-faint transition-transform duration-150 ${open ? "rotate-90" : ""}`} />
+              </button>
+              {flyout?.id === g.id && (
+                <div
+                  data-rail-flyout
+                  role="group"
+                  aria-label={g.label}
+                  style={{ top: flyout.top }}
+                  className="rail-narrow animate-pop fixed left-[4.25rem] z-[70] max-h-[calc(100dvh-1rem)] w-60 flex-col overflow-y-auto rounded-panel border border-line-strong bg-paper p-2 shadow-[var(--shadow-popover)]"
+                >
+                  <p className="px-2 pb-1 pt-0.5 font-display text-h3">{g.label}</p>
+                  <ul className="flex flex-col gap-px">
+                    {items.map((i) => {
+                      const pinned = favoriteSet.has(i.href);
+                      return (
+                        <li key={i.href} className="group/item flex items-center gap-1">
+                          <Link href={i.href} aria-current={current === i.href ? "page" : undefined} className={`flex min-h-9 flex-1 items-center rounded-control px-2 text-small transition-colors ${current === i.href ? "bg-surface font-semibold text-ink" : "text-ink-soft hover:bg-surface-sunk hover:text-ink"}`}>
+                            {i.label}
+                          </Link>
+                          {showFavorites && (
+                            <button
+                              type="button"
+                              onClick={() => toggleMenuFavorite(i.href)}
+                              aria-label={pinned ? `Remove ${i.label} from Favorites` : `Pin ${i.label} to Favorites`}
+                              title={pinned ? "Remove from Favorites" : "Pin to Favorites"}
+                              className={`grid size-7 shrink-0 place-items-center rounded-[4px] transition-opacity hover:bg-surface-sunk ${pinned ? "text-brass-text" : "text-ink-faint opacity-0 hover:text-brass-text focus-visible:opacity-100 group-hover/item:opacity-100"}`}
+                            >
+                              <Star aria-hidden className={`size-3.5 ${pinned ? "fill-current" : ""}`} />
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+              {open && (
+                <ul id={`menu-${g.id}`} className="rail-wide flex-col gap-px pb-1">
+                  {items.map((i) => (
+                    <li key={i.href}>
+                      <MenuLink
+                        item={i}
+                        active={current === i.href}
+                        pinned={showFavorites ? favoriteSet.has(i.href) : undefined}
+                        onTogglePin={showFavorites ? () => toggleMenuFavorite(i.href) : undefined}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+        <div className="mt-2 border-t border-line pt-2">
+          {FOOTER_ITEMS.filter((i) => i.href !== "/settings" && (i.href !== "/coach" || !coachAvailable)).map((i) => (
+            <MenuLink key={i.href} item={i} active={current === i.href} Icon={i.href === "/coach" ? MessageCircleQuestion : LifeBuoy} indent={false} />
+          ))}
+        </div>
+      </nav>
+
+      <div className="mt-3 flex shrink-0 flex-col gap-2.5">
+        {/* Experience mode switcher: Learner (<1200 ELO) vs Advanced (1200+ ELO). */}
+        <div className="rail-wide flex-col gap-1" role="group" aria-label="Experience mode">
+          <div className="grid grid-cols-2 rounded-control border border-line bg-surface-sunk p-0.5">
+            <button
+              type="button"
+              aria-pressed={!isAdvanced}
+              onClick={() => {
+                setFlyout(null);
+                setMode("learner");
+              }}
+              title="Learner mode (up to 1200 ELO): calm menus, plain-English reviews, core training"
+              className={`h-7 rounded-[4px] text-caption font-semibold transition-colors ${!isAdvanced ? "border border-line-strong/70 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
+            >
+              Learner
+            </button>
+            <button
+              type="button"
+              aria-pressed={isAdvanced}
+              onClick={() => {
+                setFlyout(null);
+                setMode("advanced");
+              }}
+              title="Advanced mode (1200+ ELO): full repertoire, databases, deep analysis and all tools"
+              className={`h-7 rounded-[4px] text-caption font-semibold transition-colors ${isAdvanced ? "border border-line-strong/70 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
+            >
+              1200+
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          aria-pressed={isAdvanced}
+          onClick={() => {
+            setFlyout(null);
+            setMode(isAdvanced ? "learner" : "advanced");
+          }}
+          aria-label={isAdvanced ? "Switch to Learner mode (under 1200)" : "Switch to Advanced mode (1200+)"}
+          title={isAdvanced ? "Advanced (1200+) — click for Learner mode" : "Learner (<1200) — click for Advanced (1200+) tools"}
+          className="rail-narrow mx-auto grid size-9 place-items-center rounded-control text-ink-soft transition-colors hover:bg-surface-sunk hover:text-ink"
+        >
+          <SlidersHorizontal aria-hidden className={`size-4 ${isAdvanced ? "text-brass-text" : ""}`} />
+        </button>
+        <AskCoachRailButton />
+        <div className="rail-row flex flex-wrap items-center gap-0.5">
+          <ThemeToggle />
+          <span className="rail-wide flex-1" />
+          <span className="rail-wide items-center gap-0.5">
+            <SoundToggle />
+            <button type="button" onClick={openShortcuts} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" className={iconButton}>
+              <Keyboard aria-hidden className="size-4" />
+            </button>
+          </span>
+          <Link href="/settings" aria-label="Settings" title="Settings" aria-current={pathname === "/settings" ? "page" : undefined} className={`${iconButton} ${pathname === "/settings" ? "bg-surface text-ink" : ""}`}>
+            <Settings aria-hidden className="size-4" />
+          </Link>
+          {/* Narrow or full: remembered on this device. Both icons are drawn; the stylesheet shows the one that applies. */}
+          {/* The switch itself is made by the small script in the layout (data-rail-toggle), so the first press works while the page is still loading. */}
+          <button
+            type="button"
+            data-rail-toggle
+            onClick={() => setFlyout(null)}
+            aria-label="Make the menu narrower or wider"
+            title="Narrow or full menu"
+            className={iconButton}
+          >
+            <PanelLeftClose aria-hidden className="rail-wide size-4" />
+            <PanelLeftOpen aria-hidden className="rail-narrow size-4" />
+          </button>
+        </div>
+      </div>
+    </aside>
+    </>
+  );
+}
+
+function MobileHeader() {
+  return (
+    <header className="app-mobile-header flex items-center justify-between px-4 pt-4 lg:hidden">
+      <Wordmark />
+      <div className="flex items-center">
+        <button type="button" onClick={openPalette} aria-label="Search" className={iconButton}>
+          <Search aria-hidden className="size-4" />
+        </button>
+        <AskCoachHeaderButton className={iconButton} />
+        <ThemeToggle />
+        <SoundToggle />
+        <Link href="/settings" aria-label="Settings" className={iconButton}>
+          <Settings aria-hidden className="size-4" />
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+/**
+ * Phone tabs: Today, Learn, My games, Train, and More — fixed across both Learner and Advanced modes
+ * so muscle memory never shifts when switching modes. More holds Watch, plus Repertoire & Reference in 1200+ mode.
+ */
+interface Tab {
+  id: string;
+  label: string;
+  Icon: LucideIcon;
+  groups: MenuGroup[];
+  extra?: MenuItem[];
+}
+const group = (...ids: MenuGroup["id"][]) => MENU.filter((g) => ids.includes(g.id));
+const TABS: Tab[] = [
+  { id: "learn", label: "Learn", Icon: GraduationCap, groups: group("learn") },
+  { id: "games", label: "My games", Icon: Swords, groups: group("games") },
+  { id: "play", label: "Train", Icon: Crosshair, groups: group("play") },
+  { id: "more", label: "More", Icon: Menu, groups: group("watch", "repertoire", "reference"), extra: FOOTER_ITEMS },
+];
+
+function TabBar() {
+  const pathname = usePathname();
+  const current = activeHref(pathname);
+  const [sheet, setSheet] = useState<string | null>(null);
+  const [shownFor, setShownFor] = useState(pathname);
+  // Going to a page closes the sheet.
+  if (shownFor !== pathname) {
+    setShownFor(pathname);
+    setSheet(null);
+  }
+  const { isAdvanced, setMode } = useExperience();
+  const all = isAdvanced;
+  const here = activeGroup(pathname);
+  const activeTab = current === "/" ? "today" : (TABS.find((t) => (here && t.groups.includes(here)) || t.extra?.some((i) => i.href === current))?.id ?? null);
+  const open = TABS.find((t) => t.id === sheet);
+  return (
+    <>
+      {open && (
+        <div className="animate-fade fixed inset-x-0 top-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[60] bg-[var(--scrim)] lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && setSheet(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={open.label}
+            onKeyDown={(e) => e.key === "Escape" && setSheet(null)}
+            className="animate-sheet-up absolute inset-x-0 bottom-0 max-h-[75dvh] overflow-y-auto rounded-t-panel border-t border-line-strong bg-surface px-4 pb-4 pt-3 shadow-[var(--shadow-dialog)]"
+          >
+            <h2 className="px-2 pt-1 font-display text-h3">{open.label}</h2>
+            {open.groups.map((g) => {
+              const items = shownItems(g, all, current);
+              if (items.length === 0) return null;
+              return (
+              <section key={g.id} aria-label={g.label} className="mt-2">
+                {open.groups.length > 1 && <h3 className="px-2 pb-1 font-sans text-caption font-semibold text-ink-soft">{g.label}</h3>}
+                <ul>
+                  {items.map((i) => (
+                    <li key={i.href}>
+                      <Link href={i.href} aria-current={current === i.href ? "page" : undefined} className={`flex h-11 items-center rounded-control px-3 text-body transition-colors ${current === i.href ? "bg-surface-sunk font-semibold text-ink" : "text-ink"}`}>
+                        {g.items.length === 1 ? g.label : i.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              );
+            })}
+            {open.id === "more" && (
+              <div className="mt-3 border-t border-line pt-3">
+                <p className="px-2 pb-1.5 text-caption font-semibold text-ink-soft">Mode</p>
+                <div className="grid grid-cols-2 rounded-control border border-line bg-surface-sunk p-0.5">
+                  <button
+                    type="button"
+                    aria-pressed={!isAdvanced}
+                    onClick={() => setMode("learner")}
+                    className={`h-9 rounded-[4px] text-small font-semibold transition-colors ${!isAdvanced ? "border border-line-strong/70 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft"}`}
+                  >
+                    Learner (&lt;1200)
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={isAdvanced}
+                    onClick={() => setMode("advanced")}
+                    className={`h-9 rounded-[4px] text-small font-semibold transition-colors ${isAdvanced ? "border border-line-strong/70 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft"}`}
+                  >
+                    Advanced (1200+)
+                  </button>
+                </div>
+              </div>
+            )}
+            {open.extra && (
+              <ul className="mt-2 border-t border-line pt-2">
+                {open.extra.map((i) => (
+                  <li key={i.href}>
+                    <Link href={i.href} aria-current={current === i.href ? "page" : undefined} className={`flex h-11 items-center rounded-control px-3 text-body ${current === i.href ? "bg-surface font-semibold text-ink" : "text-ink"}`}>
+                      {i.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+      <nav aria-label="Main" className="app-tab-bar fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+        <ul className="mx-auto grid max-w-lg grid-cols-5">
+          <li>
+            <Link href="/" aria-current={activeTab === "today" ? "page" : undefined} className={`flex h-16 flex-col items-center justify-center gap-1 text-[0.75rem] ${activeTab === "today" ? "font-semibold text-ink" : "text-ink-soft"}`}>
+              <House aria-hidden className={`size-5 ${activeTab === "today" ? "text-brass-text" : ""}`} strokeWidth={2} />
+              Today
+            </Link>
+          </li>
+          {TABS.map((t) => {
+            const here = activeTab === t.id;
+            return (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  aria-expanded={sheet === t.id}
+                  aria-haspopup="dialog"
+                  onClick={() => setSheet(sheet === t.id ? null : t.id)}
+                  className={`flex h-16 w-full flex-col items-center justify-center gap-1 text-[0.75rem] ${here || sheet === t.id ? "font-semibold text-ink" : "text-ink-soft"}`}
+                >
+                  <t.Icon aria-hidden className={`size-5 ${here ? "text-brass-text" : ""}`} strokeWidth={2} />
+                  {t.label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  // First-launch setup gets the whole screen.
+  // First-launch setup and the second-screen glance view get the whole screen.
+  if (pathname.startsWith("/welcome") || pathname.startsWith("/glance")) return <main>{children}</main>;
+  return (
+    <div className="flex min-h-dvh">
+      <Rail />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileHeader />
+        <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-8 lg:pt-6">{children}</main>
+      </div>
+      <TabBar />
+      <AskCoach />
+      <CommandPalette />
+      <GlobalKeys />
+      <TrailKeeper />
+      <AutoSync />
+    </div>
+  );
+}

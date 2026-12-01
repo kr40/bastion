@@ -1,0 +1,1 @@
+ALTER TABLE `coach_threads` ADD `provider` text DEFAULT 'claude' NOT NULL;

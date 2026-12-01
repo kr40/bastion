@@ -1,0 +1,1 @@
+ALTER TABLE `coach_threads` ADD `known` text DEFAULT '{"sans":[],"positions":[]}' NOT NULL;

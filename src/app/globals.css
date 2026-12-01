@@ -1,0 +1,1049 @@
+@import "tailwindcss" source("..");
+@import "chessground/assets/chessground.base.css";
+@import "chessground/assets/chessground.cburnett.css";
+@import "../styles/figurines.css";
+@import "../styles/pieces.css";
+
+/* ------------------------------------------------------------------ */
+/* Tokens. See docs/DESIGN.md for where each one comes from.           */
+/* ------------------------------------------------------------------ */
+
+:root {
+  color-scheme: light;
+  --paper: #edf0ec;
+  --surface: #f8faf7;
+  --surface-sunk: #e3e8e3;
+  --ink: #1c3327;
+  --ink-soft: #4d6357;
+  --ink-faint: #566a5f; /* 4.5:1 or better on paper, surface and sunk */
+  --line: #d2dad3;
+  --line-strong: #b5c2b8;
+  --brass: #b9861f;
+  --brass-ink: #1c2a14;
+  --brass-wash: #f1e4c2;
+  --brass-text: #7f5b0d;
+  /* Chart line, checked for contrast and lightness against the surface (dataviz validator). */
+  --chart-line: #9a6e15;
+
+  --square-light: #e5dfc6;
+  --square-dark: #5f8b72;
+  --frame: #1f4232;
+  --frame-text: #d9d2b4;
+
+  --good: #367050;
+  --good-wash: #dcebe1;
+  --inaccuracy: #8a640d;
+  --inaccuracy-wash: #f2ead2;
+  --mistake: #c4502a;
+  --mistake-wash: #f5e0d6;
+  --blunder: #8f2148;
+  /* A draw: a plain grey with as much weight as the green and the red beside it. Its own colour, so the interface's tint doesn't wash it out. */
+  --draw: #5a636b;
+  --blunder-wash: #f3dbe0;
+
+  --eval-white: #f4f1e4;
+  --eval-black: #213a2e;
+
+  --focus: #b9861f;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --scrim: rgb(0 0 0 / 0.38);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.08);
+  --shadow-board: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 18px 40px -24px rgb(0 0 0 / 0.45);
+  --shadow-popover: 0 12px 30px -12px rgb(0 0 0 / 0.28);
+  --shadow-dialog: 0 24px 60px -20px rgb(0 0 0 / 0.42);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0e1c15;
+    --surface: #182d23;
+    --surface-sunk: #09130f;
+    --ink: #e4ece6;
+    --ink-soft: #a3b9ac;
+    --ink-faint: #849d90;
+    --line: #2b4839;
+    --line-strong: #3d6150;
+    --brass: #d7a646;
+    --brass-ink: #1a1405;
+    --brass-wash: #3a2f15;
+    --brass-text: #e3bb67;
+    /* Chart line, checked for contrast and lightness against the surface (dataviz validator). */
+    --chart-line: #b98a30;
+    --square-light: #c3bea4;
+    --square-dark: #4c7860;
+    --frame: #1c3a2b;
+    --frame-text: #b8b293;
+    --good: #6fbf8e;
+    --good-wash: #183a28;
+    --inaccuracy: #e0b84c;
+    --inaccuracy-wash: #383016;
+    --mistake: #f29a4a;
+    --mistake-wash: #42261c;
+    --blunder: #e2678a;
+    --draw: #c3cad1;
+    --blunder-wash: #43202a;
+    --eval-white: #e9e5d3;
+    --eval-black: #0a1711;
+    --scrim: rgb(0 0 0 / 0.64);
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-board: 0 18px 40px -22px rgb(0 0 0 / 0.8);
+    --shadow-popover: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 14px 32px -10px rgb(0 0 0 / 0.72);
+    --shadow-dialog: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 24px 60px -16px rgb(0 0 0 / 0.82);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e1c15;
+  --surface: #182d23;
+  --surface-sunk: #09130f;
+  --ink: #e4ece6;
+  --ink-soft: #a3b9ac;
+  --ink-faint: #849d90;
+  --line: #2b4839;
+  --line-strong: #3d6150;
+  --brass: #d7a646;
+  --brass-ink: #1a1405;
+  --brass-wash: #3a2f15;
+  --brass-text: #e3bb67;
+  /* Chart line, checked for contrast and lightness against the surface (dataviz validator). */
+  --chart-line: #b98a30;
+  --square-light: #c3bea4;
+  --square-dark: #4c7860;
+  --frame: #1c3a2b;
+  --frame-text: #b8b293;
+  --good: #6fbf8e;
+  --good-wash: #183a28;
+  --inaccuracy: #e0b84c;
+  --inaccuracy-wash: #383016;
+  --mistake: #f29a4a;
+  --mistake-wash: #42261c;
+  --blunder: #e2678a;
+  --draw: #c3cad1;
+  --blunder-wash: #43202a;
+  --eval-white: #e9e5d3;
+  --eval-black: #0a1711;
+  --scrim: rgb(0 0 0 / 0.64);
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-board: 0 18px 40px -22px rgb(0 0 0 / 0.8);
+  --shadow-popover: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 14px 32px -10px rgb(0 0 0 / 0.72);
+  --shadow-dialog: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 24px 60px -16px rgb(0 0 0 / 0.82);
+}
+
+/* The interface's colour family (Settings; PLAN-6, item 15). Green is the app's own and needs no rules. Each of
+   the others gives the page, the surfaces, the text and the lines in its own hue, for light and for dark at once:
+   light-dark() takes the first value where the scheme is light and the second where it is dark. The brass accent,
+   the board and the colours of good and bad moves are the same in every family. Text is 4.5:1 or better on every
+   surface in each (checked when they were made). */
+/* The text face chosen in Settings. Each has clear, open letters at small sizes; numbers stay in tabular figures. */
+html:root[data-font="atkinson"] {
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+}
+html:root[data-font="inter"] {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+html:root[data-font="plex"] {
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+}
+html:root[data-font="source"] {
+  --font-sans: var(--font-source), system-ui, sans-serif;
+}
+html:root[data-font="system"] {
+  --font-sans: system-ui, "Segoe UI", sans-serif;
+}
+/* Headings and big numbers are in the text face unless the serif is chosen. */
+html:root {
+  --font-display: var(--font-sans);
+}
+html:root[data-headings="serif"] {
+  --font-display: var(--font-young-serif), Georgia, serif;
+}
+/* The class is written out, so that it follows the two choices above wherever it is used. */
+.font-display {
+  font-family: var(--font-display);
+}
+@layer base {
+  /* In a sans face a heading and a big number are semibold and a little tighter; the serif keeps its one weight. */
+  html:not([data-headings="serif"]) :is(h1, h2, h3, .font-display) {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* What is read as chess: moves, clocks, evaluations, ratings beside a name, the board's letters and
+   numbers. Digits and letters of one width, so a running clock and a column of moves don't shift;
+   no ligatures, so "0-0" and "->" stay as typed; and sized by its small letters, so that it sits level
+   with the text face beside it (it is drawn a little taller). */
+.chess-mono,
+.board-coord,
+.cg-wrap coords {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  font-size-adjust: 0.53;
+}
+
+html:root[data-tint="slate"] {
+  --paper: light-dark(#eceff3, #0f1720);
+  --surface: light-dark(#f8fafc, #17222e);
+  --surface-sunk: light-dark(#e0e6ec, #0a1017);
+  --ink: light-dark(#1b2a3a, #e3e9f0);
+  --ink-soft: light-dark(#4a5b6e, #9cacbe);
+  --ink-faint: light-dark(#536478, #8394a8);
+  --line: light-dark(#d0d8e0, #263647);
+  --line-strong: light-dark(#b1bdca, #384b60);
+}
+html:root[data-tint="graphite"] {
+  --paper: light-dark(#eeeeec, #1b1a18);
+  --surface: light-dark(#f9f9f8, #262522);
+  --surface-sunk: light-dark(#e3e3e0, #131210);
+  --ink: light-dark(#262624, #eceae6);
+  --ink-soft: light-dark(#565653, #aeaba4);
+  --ink-faint: light-dark(#5f5f5b, #96938c);
+  --line: light-dark(#d6d6d2, #3a3835);
+  --line-strong: light-dark(#b9b9b4, #504d49);
+}
+html:root[data-tint="walnut"] {
+  --paper: light-dark(#f1ede6, #1e1712);
+  --surface: light-dark(#fbf8f3, #2a211a);
+  --surface-sunk: light-dark(#e7e0d5, #150f0b);
+  --ink: light-dark(#33261a, #eee6dc);
+  --ink-soft: light-dark(#64564a, #b8aa9b);
+  --ink-faint: light-dark(#6b5d50, #a09283);
+  --line: light-dark(#dcd3c6, #3f3228);
+  --line-strong: light-dark(#c2b5a4, #58483b);
+}
+html:root[data-tint="plum"] {
+  --paper: light-dark(#f0edf2, #18131e);
+  --surface: light-dark(#faf8fb, #221b2a);
+  --surface-sunk: light-dark(#e5e0e9, #100c15);
+  --ink: light-dark(#2c2236, #ebe5f0);
+  --ink-soft: light-dark(#5b5066, #b0a5bb);
+  --ink-faint: light-dark(#63586f, #978ba3);
+  --line: light-dark(#d9d2df, #372d42);
+  --line-strong: light-dark(#bdb3c6, #4d415a);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-sunk: var(--surface-sunk);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brass: var(--brass);
+  --color-brass-ink: var(--brass-ink);
+  --color-brass-wash: var(--brass-wash);
+  --color-brass-text: var(--brass-text);
+  --color-frame: var(--frame);
+  --color-good: var(--good);
+  --color-good-wash: var(--good-wash);
+  --color-inaccuracy: var(--inaccuracy);
+  --color-inaccuracy-wash: var(--inaccuracy-wash);
+  --color-mistake: var(--mistake);
+  --color-mistake-wash: var(--mistake-wash);
+  --color-blunder: var(--blunder);
+  --color-draw: var(--draw);
+  --color-blunder-wash: var(--blunder-wash);
+
+  --font-display: var(--font-geist), system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+}
+
+@theme {
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.55;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.45;
+  --text-h3: 1.5625rem;
+  --text-h3--line-height: 1.2;
+  --text-h2: 2rem;
+  --text-h2--line-height: 1.15;
+  --text-h1: 2.75rem;
+  --text-h1--line-height: 1.08;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    background: var(--paper);
+    -webkit-text-size-adjust: 100%;
+    /* Keep the scrollbar's space on short pages too, so nothing shifts sideways between a long page and a short one. */
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--brass-wash);
+    color: var(--ink);
+  }
+
+  /* Standardise native selects: crisp vertical alignment, readable ink, and a centred neutral caret that works with every tint. */
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    color: var(--ink);
+    line-height: 1.25;
+    padding-right: 2rem !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+    background-size: 1rem 1rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+  }
+  :root[data-theme="dark"] select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Board: the roll-up tournament board                                 */
+/* ------------------------------------------------------------------ */
+
+.board-frame {
+  container-type: inline-size;
+  background: var(--frame);
+  border-radius: 3px;
+  box-shadow: var(--shadow-board);
+  color: var(--frame-text);
+}
+
+.board-coord {
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+/* The live board covers the plain picture of the position drawn under it for the first paint. The
+   board itself is sized to a whole number of pixels a square, so it can be a few pixels smaller than
+   its box: without this the picture's last file and rank showed in that strip. */
+.board-frame .cg-wrap {
+  background-color: var(--frame);
+}
+/* That board is placed in the middle of its box, so the few spare pixels are shared by all four sides
+   and the frame is the same width all round (they used to gather on the right and at the bottom). */
+.board-frame .cg-wrap cg-container {
+  inset: 0;
+  margin: auto;
+}
+.cg-wrap cg-board {
+  background-color: var(--square-light);
+}
+/* Exact 8x8 SVG checkerboard mask scaled 100% to cg-board: avoids repeating-conic-gradient subpixel seams and drift at 125%/150%/175% Windows DPI. */
+.cg-wrap cg-board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--square-dark);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23000' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Blindfold (the board's tools menu): the pieces are not drawn; the squares, the last move and the arrows are. */
+html.blindfold .board-frame .cg-wrap piece {
+  opacity: 0;
+}
+
+/* Arrows get their strength from brush opacity, not the layer, and sit above piece layers so 1-square pawn arrows stay legible. */
+.cg-wrap .cg-shapes {
+  opacity: 1;
+  z-index: 5;
+}
+
+/* A warmer, lighter brass than the UI accent, so it stays golden on green squares; calmed slightly in dark mode. */
+cg-board square.last-move {
+  background-color: rgb(240 194 70 / 0.58);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) cg-board square.last-move {
+    background-color: rgb(228 184 68 / 0.45);
+  }
+}
+:root[data-theme="dark"] cg-board square.last-move {
+  background-color: rgb(228 184 68 / 0.45);
+}
+
+cg-board square.selected {
+  background-color: color-mix(in srgb, var(--brass) 55%, transparent);
+}
+
+cg-board square.move-dest {
+  background: radial-gradient(circle, rgb(12 28 20 / 0.36) 19%, transparent 21%);
+}
+
+cg-board square.move-dest:hover {
+  background: color-mix(in srgb, var(--brass) 35%, transparent);
+}
+
+cg-board square.move-dest.oc {
+  background: radial-gradient(circle, transparent 72%, rgb(12 28 20 / 0.38) 74%);
+}
+
+cg-board square.check {
+  background: radial-gradient(circle, rgb(196 48 70 / 0.9) 0%, rgb(196 48 70 / 0.45) 38%, transparent 72%);
+}
+
+cg-board square.mark-bad {
+  background-color: color-mix(in srgb, var(--blunder) 38%, transparent);
+}
+
+cg-board square.mark-good {
+  background-color: color-mix(in srgb, #2f7350 36%, transparent);
+}
+
+cg-board square.mark-focus {
+  box-shadow: inset 0 0 0 3px var(--brass);
+}
+
+/* Feedback flash after a move in drills. */
+cg-board square.flash-good {
+  animation: flash-good 700ms ease-out;
+}
+
+@keyframes flash-good {
+  0% {
+    background-color: color-mix(in srgb, #2f7350 60%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Figurine notation                                                   */
+/* ------------------------------------------------------------------ */
+
+.figurine {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  background-size: contain;
+  background-repeat: no-repeat;
+  vertical-align: -0.17em;
+  margin-right: 0.04em;
+}
+
+/* Notation figurines: a silhouette in the text colour, legible in both themes. */
+.figurine-text {
+  display: inline-block;
+  width: 1.08em;
+  height: 1.08em;
+  background-color: currentColor;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  vertical-align: -0.19em;
+  margin-right: 0.02em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Skeletons                                                           */
+/* ------------------------------------------------------------------ */
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-sunk) 0%, var(--line) 50%, var(--surface-sunk) 100%);
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+@keyframes skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+/* Server-rendered progressive disclosure: hidden before first paint in Learner (<1200) mode, zero hydration flicker. */
+html[data-experience="learner"] .advanced-only {
+  display: none !important;
+}
+
+/* Calm, GPU-only micro-transitions for modals, drawers, sheets, and popovers. */
+@keyframes ui-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes ui-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes ui-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes ui-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade {
+  animation: ui-fade var(--dur-fast) var(--ease-out) both;
+}
+.animate-dialog-in {
+  animation: ui-dialog-in var(--dur-base) var(--ease-out) both;
+}
+.animate-pop {
+  animation: ui-pop var(--dur-fast) var(--ease-out) both;
+}
+.animate-drawer-in {
+  animation: ui-drawer-in var(--dur-base) var(--ease-out) both;
+}
+.animate-sheet-up {
+  animation: ui-sheet-up var(--dur-base) var(--ease-out) both;
+}
+
+/* ------------------------------------------------------------------ */
+/* Board appearance, chosen in Settings (data attributes on <html>)     */
+/* ------------------------------------------------------------------ */
+
+/* Board colours. html:root outranks the light and dark token blocks, so a chosen board looks the same in both. */
+html:root[data-board="walnut"] {
+  --square-light: #ead9b8;
+  --square-dark: #b08560;
+  --frame: #4a3221;
+  --frame-text: #e6d6b8;
+}
+html:root[data-board="slate"] {
+  --square-light: #dfe5ea;
+  --square-dark: #7f98ab;
+  --frame: #2c3e4c;
+  --frame-text: #d5dde3;
+}
+html:root[data-board="marble"] {
+  --square-light: #e6e6e1;
+  --square-dark: #8f9590;
+  --frame: #3a3d3b;
+  --frame-text: #dadbd6;
+}
+html:root[data-board="plum"] {
+  --square-light: #ebe2ee;
+  --square-dark: #8d6f9f;
+  --frame: #3c2a47;
+  --frame-text: #e1d6e6;
+}
+html:root[data-board="tournament"] {
+  --square-light: #f3f0d5;
+  --square-dark: #6f9a54;
+  --frame: #2f4a22;
+  --frame-text: #e6e3c2;
+}
+html:root[data-board="midnight"] {
+  --square-light: #9fb0bf;
+  --square-dark: #35485a;
+  --frame: #17222c;
+  --frame-text: #b8c5d0;
+}
+/* Added for PLAN-6, Part B2: made here, not taken from any site. */
+html:root[data-board="wood"] {
+  --square-light: #e9cfa3;
+  --square-dark: #a8693a;
+  --frame: #4b2c17;
+  --frame-text: #ecd7b2;
+}
+html:root[data-board="clay"] {
+  --square-light: #f1dcb9;
+  --square-dark: #c2703f;
+  --frame: #5a2f18;
+  --frame-text: #f0dcbd;
+}
+html:root[data-board="sand"] {
+  --square-light: #f2e6cd;
+  --square-dark: #c9a676;
+  --frame: #5c4526;
+  --frame-text: #efe3c8;
+}
+html:root[data-board="ice"] {
+  --square-light: #e7f0f4;
+  --square-dark: #8db4c8;
+  --frame: #2a4756;
+  --frame-text: #dbe8ee;
+}
+html:root[data-board="newsprint"] {
+  --square-light: #ecebe6;
+  --square-dark: #a3a39d;
+  --frame: #46463f;
+  --frame-text: #e2e1da;
+}
+html:root[data-board="contrast"] {
+  --square-light: #ffffff;
+  --square-dark: #4a7a9c;
+  --frame: #14222d;
+  --frame-text: #f1f5f8;
+}
+/* Your own two colours, chosen in Settings and kept on this device; the frame is the dark square, darkened. */
+html:root[data-board="custom"] {
+  --square-light: var(--board-own-light, #efe6d2);
+  --square-dark: var(--board-own-dark, #7a9a6a);
+  --frame: color-mix(in srgb, var(--board-own-dark, #7a9a6a) 42%, #0c0f0d);
+  --frame-text: var(--board-own-light, #efe6d2);
+}
+
+/* Soften glare on bright non-default board themes in dark mode so night study stays easy on the eyes. */
+@media (prefers-color-scheme: dark) {
+  html:root:not([data-theme="light"]):is([data-board="tournament"], [data-board="contrast"], [data-board="sand"], [data-board="ice"], [data-board="newsprint"], [data-board="marble"], [data-board="clay"]) .cg-board {
+    filter: brightness(0.9) saturate(0.95);
+  }
+}
+html:root[data-theme="dark"]:is([data-board="tournament"], [data-board="contrast"], [data-board="sand"], [data-board="ice"], [data-board="newsprint"], [data-board="marble"], [data-board="clay"]) .cg-board {
+  filter: brightness(0.9) saturate(0.95);
+}
+
+/* Board size. "Fit" follows the window's height, so the whole board is always in view.
+   Saved desktop sizes (large, medium, custom) also cap to the viewport fit so moving to a shorter laptop screen never clips the board. */
+:root {
+  /* The board frame adds about 7% to the squares; the row of controls under it takes 3rem. */
+  --board-fit: clamp(320px, calc((100dvh - 7rem) / 1.04), 960px);
+  --board-max: var(--board-fit);
+}
+.workspace.has-bars {
+  /* Player strips above and below the board take ~7rem; leave room for them on laptops too. */
+  --board-fit: clamp(300px, calc((100dvh - 13rem) / 1.04), 960px);
+}
+html[data-board-size="large"] {
+  --board-max: min(760px, var(--board-fit));
+}
+html[data-board-size="medium"] {
+  --board-max: min(600px, var(--board-fit));
+}
+html[data-board-size="small"] {
+  --board-max: min(480px, var(--board-fit));
+}
+/* Dragged to a size with the handle at the board's corner. */
+html[data-board-size="custom"] {
+  --board-max: min(var(--board-user, 640px), var(--board-fit));
+}
+html:not([data-board-size]) .workspace.has-bars,
+html[data-board-size="fit"] .workspace.has-bars {
+  --board-max: var(--board-fit);
+}
+/* The menu at the side: full on a wide window; a narrow rail of icons under 1280 pixels, or when you
+   choose it with the button at its foot (data-rail on <html>, set before first paint). The switch is
+   made with variables so that one set of rules serves both cases. */
+:root {
+  --rail-w: 15rem;
+  --rail-px: 1rem;
+  --rail-wide: flex;
+  --rail-wide-inline: inline;
+  --rail-narrow: none;
+  --rail-justify: flex-start;
+}
+@media (max-width: 1359.98px) {
+  html:not([data-rail="wide"]) {
+    --rail-w: 4rem;
+    --rail-px: 0.5rem;
+    --rail-wide: none;
+    --rail-wide-inline: none;
+    --rail-narrow: flex;
+    --rail-justify: center;
+  }
+}
+html[data-rail="narrow"] {
+  --rail-w: 4rem;
+  --rail-px: 0.5rem;
+  --rail-wide: none;
+  --rail-wide-inline: none;
+  --rail-narrow: flex;
+  --rail-justify: center;
+}
+/* Under 1120 pixels the menu stays a narrow rail in flow; expanding opens it as a drawer over a dim scrim. */
+.app-rail-spacer {
+  display: none;
+  width: 4rem;
+  flex-shrink: 0;
+}
+.app-rail-scrim {
+  display: none;
+}
+@media (max-width: 1119.98px) {
+  html:root {
+    --rail-w: 4rem;
+    --rail-px: 0.5rem;
+    --rail-wide: none;
+    --rail-wide-inline: none;
+    --rail-narrow: flex;
+    --rail-justify: center;
+  }
+  html.rail-peek .app-rail {
+    --rail-w: 15rem;
+    --rail-px: 1rem;
+    --rail-wide: flex;
+    --rail-wide-inline: inline;
+    --rail-narrow: none;
+    --rail-justify: flex-start;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 50;
+    background: var(--paper);
+    box-shadow:
+      1px 0 0 var(--line-strong),
+      12px 0 32px rgb(0 0 0 / 0.25);
+  }
+  html.rail-peek .app-rail-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgb(0 0 0 / 0.28);
+  }
+  @media (min-width: 1024px) {
+    html.rail-peek .app-rail-spacer {
+      display: block;
+    }
+  }
+}
+.app-rail {
+  width: var(--rail-w);
+  padding-inline: var(--rail-px);
+}
+.app-rail .rail-wide {
+  display: var(--rail-wide);
+}
+.app-rail .rail-wide-inline {
+  display: var(--rail-wide-inline);
+}
+.app-rail .rail-narrow {
+  display: var(--rail-narrow);
+}
+.app-rail .rail-row {
+  justify-content: var(--rail-justify);
+}
+
+/* Focus mode (Z): only the board and the panel, no navigation. */
+html.focus-mode .app-rail,
+html.focus-mode .app-mobile-header,
+html.focus-mode .app-tab-bar {
+  display: none !important;
+}
+
+/* Screens built around a board: the board takes the size chosen, the panel beside it takes the rest. */
+.board-page {
+  margin-inline: auto;
+  max-width: calc(var(--board-max) + 44rem);
+}
+.board-box {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--board-max);
+}
+/* The board's column never grows to fit what is beside the board (a long name in a player bar): the name is cut short instead. */
+.workspace-board {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .board-grid {
+    grid-template-columns: minmax(0, var(--board-max)) minmax(22rem, 1fr);
+  }
+}
+
+/* The workspace: board on the left, a panel on the right that fills the window and scrolls inside. */
+/* Every page that is not built around a board starts at the same left edge: one box, 1280 pixels at
+   most, centred in the window. A page of lists or of text keeps its content narrower inside that box
+   (page-std, page-read) instead of centring a narrower box, so a title is in the same place whichever
+   page you are on.
+   In the components layer, so a width set on a child with a utility class still wins. */
+/* The size of the interface (Settings, Board and sound). Text and spacing are set in rem, so the whole
+   interface follows the root size without the browser's zoom. On a very wide screen (a 1440p or 4K
+   monitor at 100%) "auto" is a step larger, which is where the default was found too small. */
+html[data-scale="90"] {
+  font-size: 90%;
+}
+html[data-scale="100"] {
+  font-size: 100%;
+}
+html[data-scale="110"] {
+  font-size: 110%;
+}
+html[data-scale="125"] {
+  font-size: 125%;
+}
+@media (min-width: 2200px) {
+  html:not([data-scale]),
+  html[data-scale="auto"] {
+    font-size: 110%;
+  }
+}
+
+/* Scrollbars in the app's own colours, thin inside panels. */
+html {
+  scrollbar-color: var(--line-strong) var(--paper);
+}
+body * {
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+@layer components {
+  .page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 1280px;
+  }
+  .page-std > * {
+    max-width: 1100px;
+  }
+  .page-read > * {
+    max-width: 880px;
+  }
+}
+
+.workspace {
+  display: grid;
+  gap: 1.25rem;
+  margin-inline: auto;
+  max-width: calc(var(--board-max) + 48rem);
+}
+.workspace-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.workspace-body {
+  min-height: 0;
+}
+.workspace-footer {
+  margin-top: 1rem;
+}
+@media (min-width: 1024px) {
+  .workspace {
+    /* Under 1280 pixels the panel gives up a little width so the board stays a usable size: with the
+       menu narrow, a window 1024 wide has a board of 440 pixels or more, also where it has an evaluation bar. */
+    grid-template-columns: minmax(0, var(--board-max)) minmax(20rem, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .workspace-board,
+  .workspace-panel {
+    position: sticky;
+    top: 1.5rem;
+  }
+  .workspace-panel {
+    height: calc(100dvh - 3.5rem);
+  }
+  .workspace-body {
+    flex: 1 1 0;
+    min-height: 11rem;
+    overflow-y: auto;
+    /* Room for focus rings and the scrollbar. */
+    padding: 0 6px 0.5rem 2px;
+    margin-inline: -2px -6px;
+  }
+  /* On shorter laptop screens (1280x720 / 1366x768), allow the whole panel to scroll rather than crushing the tab body to 0px. */
+  @media (max-height: 780px) {
+    .workspace-board,
+    .workspace-panel {
+      top: 1rem;
+    }
+    .workspace-panel {
+      height: calc(100dvh - 2.25rem);
+      overflow-y: auto;
+    }
+    .workspace-body {
+      flex: 1 0 auto;
+      overflow-y: visible;
+    }
+  }
+  .workspace-footer {
+    flex-shrink: 0;
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+  }
+}
+
+/* Between 1024 and 1280 pixels the gap between board and panel is a little smaller, for the board's sake. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .workspace {
+    gap: 1.5rem;
+  }
+}
+
+/* Reading a book: the text is the main thing, so on a wide window it keeps a readable column and the board gives way. */
+@media (min-width: 1280px) {
+  .workspace {
+    grid-template-columns: minmax(0, var(--board-max)) minmax(24rem, 1fr);
+  }
+  .workspace.reading {
+    grid-template-columns: minmax(0, var(--board-max)) minmax(34rem, 1fr);
+  }
+}
+
+/* Move notation: letters by default, figurines when chosen in Settings. */
+html:not([data-notation="figurine"]) .san-fig {
+  display: none;
+}
+/* The letter stays in the page for screen readers; it is only clipped out of sight. */
+html[data-notation="figurine"] .san-letter {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+/* Captured pieces beside the board: a faint outline keeps dark pieces visible on a dark page and light ones on a light page. */
+/* Pieces on the board are drawn afresh where they stand, not as a layer the browser scales and moves:
+   on a display set to 125% or 150% the moved layer landed between pixels and the edges looked jagged. */
+.cg-wrap piece:not(.dragging) {
+  will-change: auto !important;
+}
+
+/* A link inside running text is underlined, not told apart by colour alone. In the base layer, so utilities (no-underline, button-style links) still win. */
+@layer base {
+  p a:not(.inline-flex) {
+    text-decoration-line: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+/* On a phone, a button with a long label (a player's name, a lesson's title) wraps onto a second line
+   instead of pushing the page sideways. Short labels look the same as before. */
+@media (max-width: 520px) {
+  .btn {
+    white-space: normal;
+    height: auto;
+    min-height: 2.5rem;
+    padding-block: 0.375rem;
+    text-align: left;
+  }
+  .btn.btn-lg {
+    min-height: 3rem;
+  }
+}
+
+/* Printing a game score: only the sheet, in black on white. */
+@media print {
+  .app-rail,
+  .app-mobile-header,
+  .app-tab-bar,
+  .print-hide,
+  nextjs-portal {
+    display: none !important;
+  }
+  html,
+  body,
+  main,
+  .print-sheet {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .print-sheet {
+    max-width: none;
+  }
+}
+
+/* Pictures from other sites (event banners, news): in the dark theme a banner on pure white or pure
+   black is turned down a little, so it sits in the page instead of glaring out of it. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .thumb-img {
+    filter: brightness(0.86) contrast(0.94);
+  }
+}
+:root[data-theme="dark"] .thumb-img {
+  filter: brightness(0.86) contrast(0.94);
+}

@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+
+export interface SegmentedOption<T extends string = string> {
+  value: T;
+  label: ReactNode;
+  title?: string;
+  href?: string;
+}
+
+const TRACK = "inline-flex items-center rounded-control border border-line bg-surface-sunk p-0.5";
+const ITEM_BASE = "inline-flex items-center justify-center rounded-[5px] font-semibold transition-colors";
+const ITEM_ACTIVE = "border border-line bg-surface text-ink shadow-[var(--shadow-xs)]";
+const ITEM_IDLE = "border border-transparent text-ink-soft hover:text-ink";
+
+/**
+ * Shared segmented pill track used for 2–5 mutually exclusive modes or filters.
+ * Pass `onChange` for an interactive radiogroup, or `href` on each option for link navigation.
+ */
+export function SegmentedControl<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  size = "sm",
+  fullWidth = false,
+  className = "",
+}: {
+  label: string;
+  options: readonly SegmentedOption<T>[];
+  value: T;
+  onChange?: (value: T) => void;
+  size?: "xs" | "sm";
+  fullWidth?: boolean;
+  className?: string;
+}) {
+  const pad = size === "xs" ? "px-2 py-0.5 text-caption" : "px-2.5 py-1 text-small";
+  const grow = fullWidth ? "flex-1 text-center" : "";
+  const isLinks = !onChange && options.some((o) => o.href);
+
+  if (isLinks) {
+    return (
+      <nav aria-label={label} className={`${TRACK} ${fullWidth ? "flex w-full" : ""} ${className}`}>
+        {options.map((o) => {
+          const active = o.value === value;
+          return (
+            <Link
+              key={o.value}
+              href={o.href ?? "#"}
+              title={o.title}
+              aria-current={active ? "page" : undefined}
+              className={`${ITEM_BASE} ${pad} ${grow} ${active ? ITEM_ACTIVE : ITEM_IDLE}`}
+            >
+              {o.label}
+            </Link>
+          );
+        })}
+      </nav>
+    );
+  }
+
+  return (
+    <div role="radiogroup" aria-label={label} className={`${TRACK} ${fullWidth ? "flex w-full" : ""} ${className}`}>
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            title={o.title}
+            onClick={() => onChange?.(o.value)}
+            className={`${ITEM_BASE} ${pad} ${grow} ${active ? ITEM_ACTIVE : ITEM_IDLE}`}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

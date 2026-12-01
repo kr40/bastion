@@ -1,0 +1,632 @@
+# The lines the app is measured against (PLAN-10). One line each: kind|name|moves in SAN.
+# Kinds: O an opening system, G a gambit, W a gambit on Wikipedia's "List of chess gambits" (read 27 November 2026), T a trap.
+# Run: COVER=1 npx vitest run src/data/openings/coverage.test.ts --disable-console-intercept
+# Openings: main systems that the measure of 27 November 2026 tried or that PLAN-10 names
+O|Torre Attack against ...e6|d4 Nf6 Nf3 e6 Bg5
+O|Torre Attack against ...g6|d4 Nf6 Nf3 g6 Bg5
+O|Barry Attack|d4 Nf6 Nf3 g6 Nc3 d5 Bf4
+O|Three Knights with 3...g6|e4 e5 Nf3 Nc6 Nc3 g6
+O|Ruy Lopez, Smyslov 3...g6|e4 e5 Nf3 Nc6 Bb5 g6
+O|Two Knights, Ulvestad 5...b5|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 b5
+O|Two Knights, Fritz 5...Nd4|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nd4
+O|Lion by 1...d6 with ...e5|e4 d6 d4 Nf6 Nc3 e5
+O|Lion with ...Nbd7|e4 d6 d4 Nf6 Nc3 Nbd7
+O|Czech (Pribyl) Defence|e4 d6 d4 Nf6 Nc3 c6
+O|Sicilian 2.Bc4 (Bowdler)|e4 c5 Bc4
+O|Sicilian 2.f4 (McDonnell)|e4 c5 f4
+O|Sicilian 2.c4|e4 c5 c4
+O|Sicilian 2.b3|e4 c5 b3
+O|Sicilian 2.g3|e4 c5 g3
+O|Sicilian 2.Ne2 (Keres)|e4 c5 Ne2
+O|Sicilian 2.a3 (Mengarini)|e4 c5 a3
+O|Sicilian 2.d3|e4 c5 d3
+O|Sicilian, O'Kelly 2...a6|e4 c5 Nf3 a6
+O|Sicilian, Nimzowitsch 2...Nf6|e4 c5 Nf3 Nf6
+O|Sicilian, Hyperaccelerated Dragon|e4 c5 Nf3 g6
+O|Sicilian 4.Qxd4 (Chekhover)|e4 c5 Nf3 d6 d4 cxd4 Qxd4
+O|Sicilian, Four Knights|e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6
+O|Sicilian, Pin Variation|e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nf6 Nc3 Bb4
+O|Sicilian, Lowenthal|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 e5
+O|Sicilian, Richter-Rauzer|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 Bg5
+O|Sicilian, Sozin|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 Bc4
+O|Sicilian, English Attack|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3
+O|Sicilian, Keres Attack|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 g4
+O|Sicilian, Kupreichik 5...Bd7|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Bd7
+O|Sicilian, Prins 5.f3|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 f3
+O|Caro-Kann, Gurgenidze 3...g6|e4 c6 d4 d5 Nc3 g6
+O|Caro-Kann, Bronstein-Larsen|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ gxf6
+O|Caro-Kann, Tartakower ...exf6|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ exf6
+O|Caro-Kann, Accelerated Panov 2.c4|e4 c6 c4
+O|French, Chigorin 2.Qe2|e4 e6 Qe2
+O|French, Two Knights|e4 e6 Nf3 d5 Nc3
+O|French, King's Indian Attack|e4 e6 d3 d5 Nd2
+O|French, Rubinstein|e4 e6 d4 d5 Nc3 dxe4
+O|French, MacCutcheon|e4 e6 d4 d5 Nc3 Nf6 Bg5 Bb4
+O|French, Guimard|e4 e6 d4 d5 Nd2 Nc6
+O|French, Fort Knox|e4 e6 d4 d5 Nc3 dxe4 Nxe4 Bd7
+O|Scandinavian 3...Qd6|e4 d5 exd5 Qxd5 Nc3 Qd6
+O|Scandinavian 3...Qd8|e4 d5 exd5 Qxd5 Nc3 Qd8
+O|Alekhine, Four Pawns|e4 Nf6 e5 Nd5 d4 d6 c4 Nb6 f4
+O|Alekhine, Exchange|e4 Nf6 e5 Nd5 d4 d6 c4 Nb6 exd6
+O|Pirc, Austrian Attack|e4 d6 d4 Nf6 Nc3 g6 f4
+O|Pirc, 150 Attack|e4 d6 d4 Nf6 Nc3 g6 Be3
+O|Pirc, Byrne 4.Bg5|e4 d6 d4 Nf6 Nc3 g6 Bg5
+O|Modern, Averbakh system|e4 g6 d4 Bg7 c4
+O|Modern with ...c6 and ...d5 (Gurgenidze)|e4 g6 d4 Bg7 Nc3 c6
+O|St George|e4 a6
+O|Owen's|e4 b6
+O|Borg (1.e4 g5)|e4 g5
+O|Barnes Defence (1.e4 f6)|e4 f6
+O|Ware Defence (1.e4 a5)|e4 a5
+O|Carr Defence (1.e4 h6)|e4 h6
+O|Goldsmith Defence (1.e4 h5)|e4 h5
+O|Lemming Defence (1.e4 Na6)|e4 Na6
+O|Hippopotamus (1.e4 Nh6)|e4 Nh6
+O|Polish Defence (1.d4 b5)|d4 b5
+O|English Defence (1.d4 e6 2.c4 b6)|d4 e6 c4 b6
+O|Kangaroo (Keres) Defence|d4 e6 c4 Bb4+
+O|Wade Defence|d4 d6 Nf3 Bg4
+O|Rat / Old Indian by 1...d6|d4 d6 c4 e5
+O|Modern against 1.d4|d4 g6 c4 Bg7
+O|Englund (1.d4 e5)|d4 e5
+O|Dutch 2.Bg5|d4 f5 Bg5
+O|Dutch 2.Nc3|d4 f5 Nc3
+O|Dutch, Hopton / 2.Bf4|d4 f5 Bf4
+O|Mexican (Black Knights' Tango)|d4 Nf6 c4 Nc6
+O|Budapest|d4 Nf6 c4 e5
+O|Old Benoni|d4 c5
+O|Czech Benoni|d4 Nf6 c4 c5 d5 e5
+O|Snake Benoni|d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 Bd6
+O|Benko declined 4.Nf3|d4 Nf6 c4 c5 d5 b5 Nf3
+O|Queen's Indian, Petrosian 4.a3|d4 Nf6 c4 e6 Nf3 b6 a3
+O|Queen's Indian 4.g3 Ba6|d4 Nf6 c4 e6 Nf3 b6 g3 Ba6
+O|Nimzo-Indian, Rubinstein 4.e3|d4 Nf6 c4 e6 Nc3 Bb4 e3
+O|Nimzo-Indian, Classical 4.Qc2|d4 Nf6 c4 e6 Nc3 Bb4 Qc2
+O|Nimzo-Indian, Samisch 4.a3|d4 Nf6 c4 e6 Nc3 Bb4 a3
+O|Nimzo-Indian, Leningrad 4.Bg5|d4 Nf6 c4 e6 Nc3 Bb4 Bg5
+O|Nimzo-Indian, Kasparov 4.Nf3|d4 Nf6 c4 e6 Nc3 Bb4 Nf3
+O|Nimzo-Indian 4.f3|d4 Nf6 c4 e6 Nc3 Bb4 f3
+O|Nimzo-Indian, Hubner|d4 Nf6 c4 e6 Nc3 Bb4 e3 c5 Bd3 Nc6 Nf3 Bxc3+ bxc3 d6
+O|King's Indian, Classical|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5
+O|King's Indian, Samisch|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3
+O|King's Indian, Four Pawns|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4
+O|King's Indian, Averbakh|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be2 O-O Bg5
+O|King's Indian, Makogonov 5.h3|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 h3
+O|King's Indian, Fianchetto|d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 d6
+O|King's Indian, Petrosian 7.d5|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 d5
+O|King's Indian, Bayonet 9.b4|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 b4
+O|Grunfeld, Exchange|d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4
+O|Grunfeld, Russian System|d4 Nf6 c4 g6 Nc3 d5 Nf3 Bg7 Qb3
+O|Grunfeld 4.Bf4|d4 Nf6 c4 g6 Nc3 d5 Bf4
+O|Grunfeld 4.Bg5|d4 Nf6 c4 g6 Nc3 d5 Bg5
+O|Neo-Grunfeld (g3)|d4 Nf6 c4 g6 g3 d5
+O|Grunfeld against 3.f3|d4 Nf6 c4 g6 f3 d5
+O|Slav, Schlechter ...g6|d4 d5 c4 c6 Nf3 Nf6 e3 g6
+O|Slav, Chebanenko 4...a6|d4 d5 c4 c6 Nf3 Nf6 Nc3 a6
+O|Slav, Exchange|d4 d5 c4 c6 cxd5 cxd5
+O|Semi-Slav, Noteboom|d4 d5 c4 e6 Nc3 c6 Nf3 dxc4
+O|Semi-Slav, Botvinnik|d4 d5 c4 e6 Nc3 Nf6 Nf3 c6 Bg5 dxc4
+O|Semi-Slav, Moscow|d4 d5 c4 e6 Nc3 Nf6 Nf3 c6 Bg5 h6
+O|Semi-Slav, Meran|d4 d5 c4 e6 Nc3 Nf6 Nf3 c6 e3 Nbd7 Bd3 dxc4 Bxc4 b5
+O|Queen's Gambit Declined, Exchange|d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5
+O|Queen's Gambit Declined, Lasker|d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 Ne4
+O|Queen's Gambit Declined, Tartakower|d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6
+O|Queen's Gambit Declined, Ragozin|d4 d5 c4 e6 Nc3 Nf6 Nf3 Bb4
+O|Queen's Gambit Declined, Vienna|d4 d5 c4 e6 Nc3 Nf6 Nf3 dxc4
+O|Queen's Gambit Declined 5.Bf4|d4 d5 c4 e6 Nc3 Nf6 Nf3 Be7 Bf4
+O|Queen's Gambit, Baltic 2...Bf5|d4 d5 c4 Bf5
+O|Queen's Gambit, Marshall 2...Nf6|d4 d5 c4 Nf6
+O|Queen's Gambit, Symmetrical 2...c5|d4 d5 c4 c5
+O|Queen's Gambit Accepted 3.e4|d4 d5 c4 dxc4 e4
+O|Queen's Gambit Accepted, Classical|d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5
+O|Catalan, Open|d4 Nf6 c4 e6 g3 d5 Bg2 dxc4
+O|Catalan, Closed|d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O c6
+O|Veresov|d4 d5 Nc3 Nf6 Bg5
+O|Levitsky (1.d4 d5 2.Bg5)|d4 d5 Bg5
+O|London against ...g6|d4 Nf6 Bf4 g6
+O|Colle-Zukertort|d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 b3
+O|Trompowsky 2...Ne4|d4 Nf6 Bg5 Ne4
+O|Trompowsky 2...e6|d4 Nf6 Bg5 e6
+O|Trompowsky, Vaganian Gambit|d4 Nf6 Bg5 c5 d5 Qb6 Nc3
+O|Ruy Lopez, Berlin|e4 e5 Nf3 Nc6 Bb5 Nf6
+O|Ruy Lopez, Exchange|e4 e5 Nf3 Nc6 Bb5 a6 Bxc6
+O|Ruy Lopez, Steinitz Deferred|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6
+O|Ruy Lopez, Norwegian 5...Na5|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 b5 Bb3 Na5
+O|Ruy Lopez, Arkhangelsk|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O b5 Bb3 Bb7
+O|Ruy Lopez, Worrall 6.Qe2|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Qe2
+O|Ruy Lopez, Bird 3...Nd4|e4 e5 Nf3 Nc6 Bb5 Nd4
+O|Ruy Lopez, Cozio 3...Nge7|e4 e5 Nf3 Nc6 Bb5 Nge7
+O|Ruy Lopez, Classical 3...Bc5|e4 e5 Nf3 Nc6 Bb5 Bc5
+O|Italian, Hungarian 3...Be7|e4 e5 Nf3 Nc6 Bc4 Be7
+O|Italian, Giuoco Pianissimo|e4 e5 Nf3 Nc6 Bc4 Bc5 d3
+O|Italian, Canal 4.d3 Nf6 5.Nc3 d6 6.Bg5|e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 Nc3 d6 Bg5
+O|Two Knights 4.d4|e4 e5 Nf3 Nc6 Bc4 Nf6 d4
+O|Two Knights 4.d3|e4 e5 Nf3 Nc6 Bc4 Nf6 d3
+O|Scotch, Mieses|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5
+O|Scotch, Classical 4...Bc5|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5
+O|Four Knights, Spanish|e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5
+O|Four Knights, Glek 4.g3|e4 e5 Nf3 Nc6 Nc3 Nf6 g3
+O|Petroff 3.d4 (Steinitz)|e4 e5 Nf3 Nf6 d4
+O|Petroff, Classical|e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4
+O|Philidor, Hanham|e4 e5 Nf3 d6 d4 Nd7
+O|Philidor, Exchange|e4 e5 Nf3 d6 d4 exd4
+O|Latvian|e4 e5 Nf3 f5
+O|Elephant|e4 e5 Nf3 d5
+O|Damiano Defence|e4 e5 Nf3 f6
+O|Gunderam Defence|e4 e5 Nf3 Qe7
+O|Portuguese Opening|e4 e5 Bb5
+O|Alapin's Opening|e4 e5 Ne2
+O|Centre Game|e4 e5 d4 exd4 Qxd4
+O|King's Gambit Declined, Classical|e4 e5 f4 Bc5
+O|King's Gambit, Fischer Defence|e4 e5 f4 exf4 Nf3 d6
+O|King's Gambit, Cunningham|e4 e5 f4 exf4 Nf3 Be7
+O|King's Gambit, Modern 3...d5|e4 e5 f4 exf4 Nf3 d5
+O|King's Gambit, Schallopp 3...Nf6|e4 e5 f4 exf4 Nf3 Nf6
+O|King's Gambit, Becker 3...h6|e4 e5 f4 exf4 Nf3 h6
+O|Vienna, Frankenstein-Dracula|e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nd6 Bb3 Nc6 Nb5
+O|English, Botvinnik set-up|c4 e5 Nc3 Nc6 g3 g6 Bg2 Bg7 e4
+O|English, Four Knights 4.g3|c4 e5 Nc3 Nf6 Nf3 Nc6 g3
+O|English, Reversed Dragon|c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5
+O|English, Symmetrical|c4 c5 Nc3 Nc6 g3 g6
+O|English, Hedgehog|c4 c5 Nf3 Nf6 Nc3 e6 g3 b6
+O|English, Mikenas 3.e4|c4 Nf6 Nc3 e6 e4
+O|English, Anglo-Indian 1...Nf6 2.Nc3 g6|c4 Nf6 Nc3 g6
+O|English 1...e6|c4 e6
+O|English 1...c6|c4 c6
+O|English, Anglo-Dutch|c4 f5
+O|Reti, 2.c4|Nf3 d5 c4
+O|Reti, King's Indian Attack|Nf3 d5 g3
+O|Zukertort 1.Nf3 Nf6 2.g3 d5|Nf3 Nf6 g3 d5
+O|Bird 1...d5|f4 d5
+O|Nimzo-Larsen 1...e5|b3 e5
+O|Nimzo-Larsen 1...d5|b3 d5
+O|Polish (Sokolsky) 1...e5|b4 e5
+O|Grob 1...d5|g4 d5
+O|Van Geet (1.Nc3)|Nc3
+O|Benko's Opening (1.g3)|g3
+O|Anderssen's Opening (1.a3)|a3
+O|Clemenz (1.h3)|h3
+O|Sodium Attack (1.Na3)|Na3
+O|Amar (1.Nh3)|Nh3
+O|Saragossa (1.c3)|c3
+O|Ware (1.a4)|a4
+O|Kadas (1.h4)|h4
+O|Barnes (1.f3)|f3
+O|Van't Kruijs (1.e3)|e3
+O|Mieses (1.d3)|d3
+O|Bongcloud|e4 e5 Ke2
+O|Napoleon (2.Qf3)|e4 e5 Qf3
+O|Danvers / Parham (2.Qh5)|e4 e5 Qh5
+O|Nimzowitsch Defence 2.d4 d5|e4 Nc6 d4 d5
+O|Nimzowitsch Defence 2.d4 e5|e4 Nc6 d4 e5
+# Gambits that Wikipedia's list does not carry (other openings), and well-known lines
+G|Staunton Gambit (Dutch)|d4 f5 e4
+G|Krejcik Gambit (Dutch)|d4 f5 g4
+G|Korchnoi Attack (Dutch 2.h3)|d4 f5 h3
+G|Hubsch Gambit|d4 Nf6 Nc3 d5 e4 Nxe4
+G|Soller Gambit|d4 e5 dxe5 Nc6 Nf3 f6
+G|Hartlaub-Charlick Gambit|d4 e5 dxe5 d6
+G|Englund Gambit main line|d4 e5 dxe5 Nc6 Nf3 Qe7
+G|Icelandic Gambit|e4 d5 exd5 Nf6 c4 e6
+G|Portuguese Gambit|e4 d5 exd5 Nf6 d4 Bg4
+G|Scandinavian Gambit 2...c6|e4 d5 exd5 c6
+G|Scandinavian, Kiel / 3.c4 c6|e4 d5 exd5 Nf6 c4 c6
+G|Cochrane Gambit (Petroff)|e4 e5 Nf3 Nf6 Nxe5 d6 Nxf7
+G|Stafford Gambit|e4 e5 Nf3 Nf6 Nxe5 Nc6
+G|Boden-Kieseritzky by the Petroff|e4 e5 Nf3 Nf6 Bc4 Nxe4 Nc3
+G|Latvian Gambit|e4 e5 Nf3 f5
+G|Elephant Gambit|e4 e5 Nf3 d5
+G|Belgrade Gambit|e4 e5 Nf3 Nc6 Nc3 Nf6 d4 exd4 Nd5
+G|Halloween Gambit|e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5
+G|Ponziani Countergambit 3...f5|e4 e5 Nf3 Nc6 c3 f5
+G|Max Lange Attack|e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Bc5 e5
+G|Marshall Attack|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5
+G|Schliemann 4.Nc3|e4 e5 Nf3 Nc6 Bb5 f5 Nc3
+G|Evans Gambit accepted 5.c3 Ba5|e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5
+G|King's Gambit, Kieseritzky|e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5
+G|King's Gambit, Muzio|e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O
+G|King's Gambit, Bishop's Gambit|e4 e5 f4 exf4 Bc4
+G|Danish Gambit accepted twice|e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2
+G|Smith-Morra accepted|e4 c5 d4 cxd4 c3 dxc3 Nxc3
+G|Sicilian Wing Gambit with a3|e4 c5 b4 cxb4 a3
+G|French Wing Gambit|e4 e6 Nf3 d5 e5 c5 b4
+G|Winawer Poisoned Pawn|e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 Qg4
+G|Fantasy Variation gambit line|e4 c6 d4 d5 f3 dxe4 fxe4 e5
+G|Benko Gambit accepted|d4 Nf6 c4 c5 d5 b5 cxb5 a6
+G|Blumenfeld accepted|d4 Nf6 c4 e6 Nf3 c5 d5 b5 dxe6 fxe6 cxb5 d5
+G|Budapest, Fajarowicz|d4 Nf6 c4 e5 dxe5 Ne4
+G|Budapest, Alekhine 4.e4|d4 Nf6 c4 e5 dxe5 Ng4 e4
+G|Albin, main line|d4 d5 c4 e5 dxe5 d4 Nf3 Nc6
+G|Hennig-Schara|d4 d5 c4 e6 Nc3 c5 cxd5 cxd4
+G|Slav, Marshall Gambit 4.e4 dxe4 5.Nxe4 Bb4+ 6.Bd2|d4 d5 c4 e6 Nc3 c6 e4 dxe4 Nxe4 Bb4+ Bd2 Qxd4
+G|Catalan gambit line ...b5|d4 Nf6 c4 e6 g3 d5 Bg2 dxc4 Nf3 b5
+G|Queen's Gambit Accepted 3.e4 b5|d4 d5 c4 dxc4 e4 b5
+G|Queen's Gambit Accepted 3.e4 e5|d4 d5 c4 dxc4 e4 e5
+G|Blackmar-Diemer accepted 5.Nxf3|d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3
+G|Polish Gambit (Sokolsky)|b4 e5 Bb2 f6 e4 Bxb4
+G|Sokolsky, exchange 2...Bxb4|b4 e5 Bb2 Bxb4 Bxe5
+G|Grob Gambit|g4 d5 Bg2 Bxg4 c4
+G|Tennison Gambit accepted|Nf3 d5 e4 dxe4 Ng5
+G|Lisitsin accepted|Nf3 f5 e4 fxe4 Ng5
+G|Englund, Zilbermints|d4 e5 dxe5 Nc6 Nf3 Nge7
+G|Rousseau accepted|e4 e5 Nf3 Nc6 Bc4 f5 d3
+G|Jerome main line|e4 e5 Nf3 Nc6 Bc4 Bc5 Bxf7+ Kxf7 Nxe5+ Nxe5 Qh5+
+G|Italian, Koltanowski / Scotch Gambit Dubois-Reti|e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6
+G|Goring accepted twice|e4 e5 Nf3 Nc6 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2
+G|Urusov accepted|e4 e5 Bc4 Nf6 d4 exd4 Nf3 Nxe4 Qxd4
+G|Vienna Gambit main line|e4 e5 Nc3 Nf6 f4 d5 fxe5 Nxe4
+G|Falkbeer main line|e4 e5 f4 d5 exd5 e4
+G|Wing Gambit against the French Advance|e4 e6 d4 d5 e5 c5 b4
+G|Milner-Barry accepted|e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Bd7 O-O Nxd4
+G|Traxler 5.Bxf7+|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Bxf7+
+G|Traxler 5.Nxf7|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7
+G|Evans declined 4...Bb6|e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bb6
+G|Sicilian, Morra declined 3...Nf6|e4 c5 d4 cxd4 c3 Nf6
+G|Sicilian, Morra declined 3...d5|e4 c5 d4 cxd4 c3 d5
+G|Vaganian Gambit|d4 Nf6 Bg5 c5 d5 Qb6 Nc3 Qxb2 Bd2
+G|Trompowsky, Raptor h4|d4 Nf6 Bg5 Ne4 h4
+G|Marshall Gambit in the Scandinavian|e4 d5 exd5 Nf6 d4 Nxd5
+G|Nimzowitsch Gambit, French Advance 4.Qg4|e4 e6 d4 d5 e5 c5 Qg4
+G|Elephant, main 3.exd5 e4|e4 e5 Nf3 d5 exd5 e4
+G|Latvian 3.Nxe5 Qf6|e4 e5 Nf3 f5 Nxe5 Qf6
+G|Staunton accepted|d4 f5 e4 fxe4 Nc3 Nf6 Bg5
+G|Dutch, Balogh / 1.e4 d6 2.d4 f5|e4 d6 d4 f5
+G|Duras Gambit (Fred)|e4 f5
+G|Irish (Chicago) Gambit|e4 e5 Nf3 Nc6 Nxe5
+G|Dresden / Konstantinopolsky|e4 e5 Nf3 Nc6 g3
+G|Caro-Kann, Fantasy 3.f3|e4 c6 d4 d5 f3
+G|Caro-Kann, Advance Bayonet 4.g4|e4 c6 d4 d5 e5 Bf5 g4
+G|Caro-Kann, Advance 4.Nc3 e6 5.g4|e4 c6 d4 d5 e5 Bf5 Nc3 e6 g4
+G|Caro-Kann, Advance Botvinnik-Carls 3...c5|e4 c6 d4 d5 e5 c5
+G|Pirc, Austrian with 5...c5|e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 c5
+G|Alekhine, Two Pawns (Lasker) 4.c5|e4 Nf6 e5 Nd5 c4 Nb6 c5
+G|Budapest, Rubinstein 4.Bf4|d4 Nf6 c4 e5 dxe5 Ng4 Bf4
+G|Queen's Indian, Polugaevsky Gambit|d4 Nf6 c4 e6 Nf3 b6 g3 Bb7 Bg2 c5 d5 exd5 Nh4
+G|Bogo-Indian 4.Bd2|d4 Nf6 c4 e6 Nf3 Bb4+ Bd2
+G|Benoni, Taimanov (Flick-Knife)|d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 e4 g6 f4 Bg7 Bb5+
+G|Grunfeld Gambit (4.Bf4 Bg7 5.e3 O-O)|d4 Nf6 c4 g6 Nc3 d5 Bf4 Bg7 e3 O-O
+G|King's Indian, Samisch Gambit 6...c5|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 O-O Be3 c5
+G|Slav, Geller Gambit|d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4
+G|Semi-Slav, Anti-Moscow Gambit|d4 d5 c4 e6 Nc3 Nf6 Nf3 c6 Bg5 h6 Bh4 dxc4 e4
+G|Queen's Gambit, Chigorin|d4 d5 c4 Nc6
+G|Reti Gambit accepted|Nf3 d5 c4 dxc4
+G|English, Halibut 1.c4 b5|c4 b5
+G|Bird, From's main line|f4 e5 fxe5 d6 exd6 Bxd6 Nf3 g5
+G|Bird, From's with 4...Nf6|f4 e5 fxe5 d6 exd6 Bxd6 Nf3 Nf6
+G|Ruy Lopez, Schliemann deferred|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 f5
+G|Ruy Lopez, Gajewski|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 d5
+G|Scotch, Steinitz 4...Qh4|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Qh4
+G|Four Knights, Rubinstein 4...Nd4|e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Nd4
+G|Philidor, Hanham Lion's Claw|e4 d6 d4 Nf6 Nc3 Nbd7 f4 e5
+G|Italian, Dubois 4.O-O Nf6 5.d3|e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3
+G|Two Knights, Colman / Bogoljubov lines 8.Qf3|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Qf3
+G|Two Knights, main 8.Be2|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6 Be2
+# Wikipedia, "List of chess gambits": all 293 entries, in the page's order
+W|Alekhine Gambit (Alekhine)|e4 Nf6 e5 Nd5 c4 Nb6 d4 d6 Nf3 Bg4 Be2 dxe5 Nxe5
+W|John Tracy Gambit (Alekhine)|e4 Nf6 Nf3
+W|Krejcik Gambit (Alekhine)|e4 Nf6 Bc4 Nxe4 Bxf7+
+W|Buntin Gambit (Alekhine)|e4 Nf6 e5 Nd5 e6
+W|Geschev Gambit (Alekhine)|e4 Nf6 Nc3 d5 exd5 c6
+W|O'Sullivan Gambit (Alekhine)|e4 Nf6 e5 Nd5 d4 b5
+W|Myers Gambit (Alekhine)|e4 Nf6 Nc3 d5 d3 dxe4 Bg5
+W|Spielmann Gambit (Alekhine)|e4 Nf6 Nc3 d5 e5 Nfd7 e6
+W|Cambridge Gambit (Alekhine)|e4 Nf6 e5 Nd5 d4 d6 c4 Nb6 f4 g5
+W|Lasker Simul Gambit (Alekhine)|e4 Nf6 e5 Nd5 c4 Nb6 c5 Nd5 Nc3 e6 Bc4
+W|Matsukevich Gambit (Alekhine)|e4 Nf6 e5 Nd5 c4 Nb6 c5 Nd5 Nc3 Nxc3 dxc3 d6 Bg5
+W|Mikenas Gambit (Alekhine)|e4 Nf6 e5 Nd5 c4 Nb6 c5 Nd5 Bc4 e6 Nc3 d6 Nxd5 exd5 Bxd5
+W|From's Gambit (Bird)|f4 e5
+W|Swiss Gambit (Bird)|f4 f5 e4 fxe4 Nc3 Nf6 g4
+W|Williams Gambit (Bird)|f4 d5 e4
+W|Hobbs Gambit (Bird)|f4 g5
+W|Bahr Gambit (Bird)|f4 e5 Nc3
+W|Sturm Gambit (Bird)|f4 d5 c4
+W|Lasker Gambit (Bird)|f4 e5 fxe5 f6
+W|Platz Gambit (Bird)|f4 e5 fxe5 Ne7
+W|Schlechter Gambit (Bird)|f4 e5 fxe5 Nc6
+W|Batavo Gambit (Bird)|f4 d5 Nf3 c5 e4 dxe4
+W|Langheld Gambit (Bird)|f4 e5 fxe5 d6 exd6 Nf6
+W|Siegener Gambit (Bird)|f4 e5 d4 exd4 Nf3 c5 c3
+W|Thomas Gambit (Bird)|f4 d5 b3 Nf6 Bb2 d4 Nf3 c5 e3
+W|Prokofiev Gambit (Bird)|f4 d5 e4 dxe4 d3
+W|Calabrian Countergambit (Bishop's Opening)|e4 e5 Bc4 f5
+W|Boden-Kieseritzky Gambit (Bishop's Opening)|e4 e5 Bc4 Nf6 Nf3 Nxe4 Nc3
+W|Greco Gambit (Bishop's Opening)|e4 e5 Bc4 Nf6 f4
+W|Ponziani Gambit (Bishop's Opening)|e4 e5 Bc4 Nf6 d4
+W|Urusov Gambit (Bishop's Opening)|e4 e5 Bc4 Nf6 d4 exd4 Nf3
+W|Khan Gambit (Bishop's Opening)|e4 e5 Bc4 d5
+W|Keidansky Gambit (Bishop's Opening)|e4 e5 Bc4 Nf6 d4 exd4 Nf3 Nxe4 Qxd4
+W|Lewis Gambit (Bishop's Opening)|e4 e5 Bc4 Bc5 d4
+W|Stein Gambit (Bishop's Opening)|e4 e5 Bc4 Bc5 f4
+W|Anderssen Gambit (Bishop's Opening)|e4 e5 Bc4 b5 Bxb5 c6
+W|Thorold Gambit (Bishop's Opening)|e4 e5 Bc4 b5 Bxb5 f5
+W|Wing Gambit (Bishop's Opening)|e4 e5 Bc4 Bc5 b4
+W|Four Pawns Gambit (Bishop's Opening)|e4 e5 Bc4 Bc5 b4 Bxb4 f4 exf4 Nf3 Be7 d4 Bh4+ g3 fxg3 O-O gxh2+ Kh1
+W|Lewis Countergambit (Bishop's Opening)|e4 e5 Bc4 Bc5 c3 d5
+W|McDonnell Double Gambit (Bishop's Opening)|e4 e5 Bc4 Bc5 b4 Bxb4 f4
+W|La Bourdonnais-Denker Gambit (Bishop's Opening)|e4 e5 Bc4 Bc5 b4 Bxb4 c3
+W|Lopez Gambit (Bishop's Opening)|e4 e5 Bc4 Bc5 Qe2 Nf6 f4
+W|Blackmar Gambit (Blackmar-Diemer)|d4 d5 e4 dxe4 f3
+W|Blackmar-Diemer Gambit (Blackmar-Diemer)|d4 d5 e4 dxe4 Nc3 Nf6 f3
+W|Lemberger Countergambit (Blackmar-Diemer)|d4 d5 e4 dxe4 Nc3 e5
+W|Rasa-Studier Gambit (Blackmar-Diemer)|d4 d5 e4 dxe4 Nc3 Nf6 Be3
+W|Von Popiel Gambit (Blackmar-Diemer)|d4 d5 e4 dxe4 Nc3 Nf6 Bg5
+W|Brombacher Countergambit (Blackmar-Diemer)|d4 d5 e4 dxe4 Nc3 Nf6 f3 c5
+W|Elbert Countergambit (Blackmar-Diemer)|d4 d5 e4 dxe4 Nc3 Nf6 f3 e5
+W|Ryder Gambit (Blackmar-Diemer)|d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Qxf3
+W|Pfrang Gambit (Blackmar-Diemer)|d4 d5 e4 dxe4 Nc3 Nf6 f3 e6 fxe4
+W|Duthilleul Gambit (Blackmar-Diemer)|d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 e6 Bd3
+W|Tejler Gambit (Blackmar-Diemer)|d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Qxf3 Qxd4 Be3 Qg4
+W|Mieses Gambit (Caro-Kann)|e4 c6 d4 d5 Be3
+W|Alien Gambit (Caro-Kann)|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7
+W|Martian Gambit (Caro-Kann)|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 Bg6 N1f3 h6 Ne6
+W|Hector Gambit (Caro-Kann)|e4 c6 Nc3 d5 Nf3 dxe4 Ng5
+W|Schaeffer Gambit (Caro-Kann)|e4 c6 Bc4 d5 Bb3 dxe4 Qh5
+W|Ulysses Gambit (Caro-Kann)|e4 c6 d4 d5 Nf3 dxe4 Ng5
+W|Von Hennig Gambit (Caro-Kann)|e4 c6 d4 d5 Nc3 dxe4 Bc4
+W|Alekhine Gambit (Caro-Kann)|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Bd3
+W|Maroczy Gambit (Caro-Kann)|e4 c6 d4 d5 f3 dxe4 fxe4 e5 Nf3 exd4 Bc4
+W|Fianchetto Gambit (Caro-Kann)|e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3 g6 cxd5 Bg7
+W|Rasa-Studier Gambit (Caro-Kann)|e4 c6 d4 d5 Nc3 dxe4 f3
+W|Danish Gambit (Center Game)|e4 e5 d4 exd4 c3
+W|Jaenisch Gambit (English)|c4 b5
+W|Achilles-Omega Gambit (English)|c4 Nf6 e4
+W|Hickmann Gambit (English)|c4 f5 e4
+W|Wade Gambit (English)|c4 f5 g4
+W|Wing Gambit (English)|c4 c5 b4
+W|Loehn Gambit (English)|c4 d5 cxd5 e6
+W|Schulz Gambit (English)|c4 d5 cxd5 Nf6
+W|Chabanon Gambit (English)|c4 f5 Nf3 d6 e4
+W|Ferenc Gambit (English)|c4 f5 Nc3 Nf6 e4
+W|Napolitano Gambit (English)|c4 c5 Nf3 Nf6 b4
+W|Kahiko-Hula Gambit (English)|c4 e5 e3 Nf6 f4 exf4 Nf3
+W|Nei Gambit (English)|c4 Nf6 Nc3 e6 e4 c5 e5 Ng8
+W|Romanishin Gambit (English)|c4 Nf6 Nf3 e6 g3 a6 Bg2 b5
+W|Bellon Gambit (English)|c4 e5 Nc3 Nf6 Nf3 e4 Ng5 b5
+W|Bauerle Gambit (French)|e4 e6 d4 b5
+W|Alapin Gambit (French)|e4 e6 d4 d5 Be3
+W|Papa-Ticulat Gambit (French)|e4 e6 b3 d5 Bb2
+W|Perseus Gambit (French)|e4 e6 d4 d5 Nf3
+W|Diemer-Duhm Gambit (French)|e4 e6 d4 d5 c4
+W|Frenkel Gambit (French)|e4 e6 d4 d5 e5 c5 b4
+W|Orthoschnapp Gambit (French)|e4 e6 c4 d5 cxd5 exd5 Qb3
+W|Alekhine-Maroczy Gambit (French)|e4 e6 d4 d5 Nc3 Bb4 Ne2
+W|Winckelmann-Riemer Gambit (French)|e4 e6 d4 d5 Nc3 Bb4 a3
+W|Wing Gambit (French)|e4 e6 Nf3 d5 e5 c5 b4
+W|Ellis Gambit (French)|e4 e6 d4 d5 Nc3 dxe4 Nxe4 e5
+W|Shaposhnikov Gambit (French)|e4 e6 d4 d5 Nd2 c5 exd5 Nf6
+W|Nimzowitsch Gambit (French)|e4 e6 d4 d5 e5 c5 Qg4
+W|Ruisdonk Gambit (French)|e4 e6 d4 d5 e5 c5 Nf3 cxd4 Bd3
+W|Wolf Gambit (French)|e4 e6 d4 d5 Nc3 Nf6 Bg5 Bb4 Ne2
+W|Kunin Double Gambit (French)|e4 e6 d4 d5 Nc3 Bb4 Bd2 dxe4 Qg4 Qxd4
+W|Milner-Barry Gambit (French)|e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3
+W|Albin-Chatard Gambit (French)|e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7 h4 Bxg5 hxg5 Qxg5
+W|Basman Gambit (Grob)|g4 d5 Bg2 h5 gxh5
+W|Fritz Gambit (Grob)|g4 d5 Bg2 Bxg4 c4
+W|Romford Countergambit (Grob)|g4 d5 Bg2 Bxg4 c4 d4
+W|Benko Gambit (Indian)|d4 Nf6 c4 c5 d5 b5
+W|Hjoerring Countergambit (Indian)|d4 Nf6 c4 c5 d5 b5 e4
+W|Mutkin Countergambit (Indian)|d4 Nf6 c4 c5 d5 b5 g4
+W|Blumenfeld Countergambit (Indian)|d4 Nf6 c4 e6 Nf3 c5 d5 b5
+W|Devin Gambit (Indian)|d4 Nf6 c4 e6 g4
+W|Omega Gambit (Indian)|d4 Nf6 e4
+W|Budapest Gambit (Indian)|d4 Nf6 c4 e5
+W|Lazard Gambit (Indian)|d4 Nf6 Nd2 e5
+W|Maddigan Gambit (Indian)|d4 Nf6 Nc3 e5
+W|Medusa Gambit (Indian)|d4 Nf6 c4 g5
+W|Pyrenees Gambit (Indian)|d4 Nf6 c4 b5
+W|Adorjan Gambit (Indian)|d4 Nf6 c4 g6 d5 b5
+W|Leko Gambit (Indian)|d4 Nf6 c4 g6 f3 e5
+W|Schnepper Gambit (Indian)|d4 Nf6 Nf3 b6 c3 e5
+W|Arafat Gambit (Indian)|d4 Nf6 e4 Nxe4 Bd3 Nf6 Bg5
+W|Stummer Gambit (Indian)|d4 Nf6 g4 Nxg4 e4 d6 Be2 Nf6 Nc3
+W|Lucchini Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Bc5 d3 f5
+W|Nakhmanson Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Nxe4 Nc3
+W|Evans Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Bc5 b4
+W|Fried Liver Attack (Italian)|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7
+W|Rousseau Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 f5
+W|Blackburne Shilling Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Nd4
+W|Jerome Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Bc5 Bxf7+
+W|Italian Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Bc5 d4
+W|Neumann Gambit (Italian)|e4 e5 Nf3 Nc6 c3 Nf6 Bc4
+W|Alexandre Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 f5
+W|Hein Countergambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Bc5 b4 d5
+W|Ponziani-Steinitz Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Nxe4
+W|Traxler Counterattack (Italian)|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5
+W|Albin Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 O-O
+W|Deutz Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d4
+W|Kloss Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nb4
+W|Walbrodt-Baird Gambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 O-O
+W|Leonhardt Countergambit (Italian)|e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 b5
+W|Falkbeer Countergambit (King's Gambit)|e4 e5 f4 d5
+W|Panteldakis Countergambit (King's Gambit)|e4 e5 f4 f5
+W|Basman Gambit (King's Gambit)|e4 e5 f4 exf4 Qe2
+W|Bishop's Gambit (King's Gambit)|e4 e5 f4 exf4 Bc4
+W|Breyer Gambit (King's Gambit)|e4 e5 f4 exf4 Qf3
+W|Gama Gambit (King's Gambit)|e4 e5 f4 exf4 g3
+W|King's Knight Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3
+W|Mason-Keres Gambit (King's Gambit)|e4 e5 f4 exf4 Nc3
+W|Orsini Gambit (King's Gambit)|e4 e5 f4 exf4 b3
+W|Paris Gambit (King's Gambit)|e4 e5 f4 exf4 Ne2
+W|Villemson Gambit (King's Gambit)|e4 e5 f4 exf4 d4
+W|Schurig Gambit (King's Gambit)|e4 e5 f4 exf4 Bb5
+W|Stamma Gambit (King's Gambit)|e4 e5 f4 exf4 h4
+W|Tartakower Gambit (King's Gambit)|e4 e5 f4 exf4 Be2
+W|Hinrichsen Gambit (King's Gambit)|e4 e5 f4 d5 d4
+W|Gianutio Gambit (King's Gambit)|e4 e5 f4 exf4 Bc4 f5
+W|Bishop's Gambit, Kieseritzky Gambit (King's Gambit)|e4 e5 f4 exf4 Bc4 b5
+W|Gianutio Countergambit (King's Gambit)|e4 e5 f4 exf4 Nf3 f5
+W|Miles Gambit (King's Gambit)|e4 e5 f4 d5 exd5 Bc5
+W|Nimzowitsch-Marshall Countergambit (King's Gambit)|e4 e5 f4 d5 exd5 c6
+W|Quaade Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Nc3
+W|Rosentreter Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 d4 g4
+W|Rotlewi Countergambit (King's Gambit)|e4 e5 f4 Bc5 Nf3 d6 b4
+W|Charousek Gambit (King's Gambit)|e4 e5 f4 d5 exd5 e4 d3
+W|Bledow Countergambit (King's Gambit)|e4 e5 f4 exf4 Bc4 d5 Bxd5 Nf6
+W|Bryan Countergambit (King's Gambit)|e4 e5 f4 exf4 Bc4 Qh4+ Kf1 b5
+W|Blachly Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 Nc6
+W|Pickler Gambit (King's Gambit)|e4 e5 f4 d5 exd5 c6 dxc6 Bc5
+W|Allgaier Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 h4 g4 Ng5
+W|Hanstein Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 Bg7 O-O
+W|Lolli Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 g4 Bxf7+
+W|McDonnell Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 g4 Nc3
+W|Muzio Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O
+W|Philidor Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 Bg7 h4
+W|Sorensen Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 d4 g4 Nc3
+W|Salvio Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 g4 Ne5
+W|Bertin Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 Be7 Bc4 Bh4+ g3
+W|Ghulam Kassim Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 g4 d4
+W|Kieseritzky Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5
+W|Greco Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 Bg7 h4 h6 d4 d6
+W|Rice Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 Nf6 Bc4 d5 exd5 Bd6 O-O
+W|Silberschmidt Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 g4 Ne5 Qh4+ Kf1 Nh6 d4 f3
+W|Blackburne Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 h4 g4 Ng5 h6 Nxf7 Kxf7 Nc3
+W|Bello Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O gxf3 Qxf3 Qf6 Nc3
+W|Cochrane Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 g4 Ne5 Qh4+ Kf1 f3
+W|Bird Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 d4 g4 Ne5 Qh4+ g3
+W|Mayet Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 Bc4 Bg7 d4 d6 c3
+W|Cotter Gambit (King's Gambit)|e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5 h6 Nxf7
+W|Lopez Countergambit (Philidor)|e4 e5 Nf3 d6 Bc4 f5
+W|Philidor Countergambit (Philidor)|e4 e5 Nf3 d6 d4 f5
+W|Bird Gambit (Philidor)|e4 e5 Nf3 d6 d4 exd4 c3
+W|Morphy Gambit (Philidor)|e4 e5 Nf3 d6 d4 exd4 Bc4
+W|Albin-Blackburne Gambit (Philidor)|e4 e5 Nf3 d6 d4 Bg4 dxe5 Nd7
+W|Shirov Gambit (Philidor)|e4 e5 Nf3 d6 d4 Nd7 Nc3 Ngf6 g4
+W|Albin Countergambit (Queen's Gambit)|d4 d5 c4 e5
+W|Diemer Gambit (Queen's Gambit)|d4 d5 c4 c6 e4
+W|Slav Gambit (Queen's Gambit)|d4 d5 c4 dxc4 Nf3 b5
+W|Salvio Countergambit (Queen's Gambit)|d4 d5 c4 c5 dxc5 d4
+W|Lazard Gambit (Queen's Gambit)|d4 d5 c4 Nc6 Nf3 e5
+W|Tartakower Gambit (Queen's Gambit)|d4 d5 c4 Nc6 Nc3 e5
+W|Tan Gambit (Queen's Gambit)|d4 d5 c4 Nf6 cxd5 c6
+W|Winawer Countergambit (Queen's Gambit)|d4 d5 c4 c6 Nc3 e5
+W|Somov Gambit (Queen's Gambit)|d4 d5 c4 dxc4 e4 e5 Bxc4
+W|Semi-Slav Marshall Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 c6 e4
+W|Bonet Gambit (Queen's Gambit)|d4 d5 c4 c6 Nf3 Nf6 Bg5
+W|Schara Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 c5 cxd5 cxd4
+W|Miladinovic Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 Be7 e4 dxe4 f3
+W|Portisch Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 c6 e3 f5 g4
+W|Geller Gambit (Queen's Gambit)|d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4
+W|Tarrasch Defense Marshall Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 c5 cxd5 exd5 e4
+W|Argentinian Gambit (Queen's Gambit)|d4 d5 c4 Bf5 cxd5 Bxb1 Qa4+ c6 dxc6 Nxc6
+W|Billinger Gambit (Queen's Gambit)|d4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Qb3 Qe7 a3
+W|Christensen Gambit (Queen's Gambit)|d4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Qb3 Qe7 Nf3
+W|Korchnoi Gambit (Queen's Gambit)|d4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Qb3 Qe7 Kf1
+W|Novikov Gambit (Queen's Gambit)|d4 d5 c4 dxc4 e3 e5 Bxc4 exd4 Qb3 Qe7 Nd2
+W|Alekhine Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 Nf3 h6 Bh4 dxc4
+W|Tarrasch Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 c5 cxd5 exd5 dxc5 d4 Na4 b5
+W|Fazekas Gambit (Queen's Gambit)|d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5 Ne5 Na6 e4
+W|Grunfeld Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 dxc5 d4 Na4 b5
+W|Von Hennig Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 c5 cxd5 cxd4 Qxd4 Nc6 Qd1 exd5 Qxd5 Be6
+W|Classical Tarrasch Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 c5 cxd5 exd5 Nf3 Nc6 g3 Nf6 Bg2 Be7 O-O O-O dxc5 d4
+W|Mar Del Plata Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 Ne4 Bxe7 Qxe7 cxd5 Nxc3 bxc3 exd5 Qb3 Rd8 c4 Be6
+W|Kaidanov Gambit (Queen's Gambit)|d4 d5 c4 e6 Nc3 Nf6 Nf3 c6 e3 Nbd7 Bd3 dxc4 Bxc4 b5 Bd3 Bb7 e4 b4 Na4 c5 e5 Nd5 O-O cxd4 Nxd4
+W|Brentano Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 g5
+W|Rotary-Albany Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 b6
+W|Jaenisch Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 f5
+W|Spanish Countergambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 d5
+W|Spanish Wing Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 Bc5 b4
+W|Cordel Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 Bc5 c3 f5
+W|Konikowski Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 Bc5 c3 d5
+W|Zukertort Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 Bc5 O-O Nf6 c3
+W|Deferred Jaenisch Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 f5 exf5
+W|Nightingale Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 b5 Bb3 Na5 Bxf7+
+W|Alapin Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O Bg4 h3 h5
+W|Harksen Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 c4
+W|Basque Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 d4 exd4 e5 Ne4 c3
+W|Tartakower Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 Nge7 d4 exd4 Nxd4 g6 Nc3 Bg7 Be3 O-O Qd2 d5
+W|Karpov Gambit (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6 Nbd2 Nc5 c3 d4 Ng5
+W|Goring Gambit (Scotch)|e4 e5 Nf3 Nc6 d4 exd4 c3
+W|Scotch Gambit (Scotch)|e4 e5 Nf3 Nc6 d4 exd4 Bc4
+W|Relfsson Gambit (Scotch)|e4 e5 Nf3 Nc6 d4 exd4 Bb5
+W|Alekhine Gambit (Scotch)|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 e5
+W|Napoleon Gambit (Scotch)|e4 e5 Nf3 Nc6 d4 Nxd4 Nxd4 exd4 Bc4
+W|Wing Gambit (Sicilian)|e4 c5 b4
+W|Brussels Gambit (Sicilian)|e4 c5 Nf3 f5
+W|Halasz Gambit (Sicilian)|e4 c5 d4 cxd4 f4
+W|Morphy Gambit (Sicilian)|e4 c5 d4 cxd4 Nf3
+W|O'Kelly Wing Gambit (Sicilian)|e4 c5 Nf3 a6 b4
+W|Smith-Morra Gambit (Sicilian)|e4 c5 d4 cxd4 c3
+W|Deferred Wing Gambit (e6) (Sicilian)|e4 c5 Nf3 e6 b4
+W|Deferred Wing Gambit (d6) (Sicilian)|e4 c5 Nf3 d6 b4
+W|Double-Dutch Gambit (Sicilian)|e4 c5 Nf3 f5 exf5 Nh6
+W|Tal Gambit (Sicilian)|e4 c5 f4 d5 exd5 Nf6
+W|Andreaschek Gambit (Sicilian)|e4 c5 d4 cxd4 Nf3 e5 c3
+W|San Francisco Gambit (Sicilian)|e4 c5 Nf3 Nc6 Bb5 Na5 b4
+W|Deferred Smith-Morra Gambit (Sicilian)|e4 c5 Nf3 e6 d4 cxd4 c3
+W|Coles Sicilian Gambit (Sicilian)|e4 c5 Nf3 a6 d4 cxd4 Bc4
+W|Dorfman Gambit (Sicilian)|e4 c5 Nf3 d6 Bb5+ Nc6 O-O Bd7 Qe2 g6 e5
+W|Dekker Gambit (Sicilian)|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 g4
+W|Lutikov Gambit (Sicilian)|e4 c5 Nf3 Nc6 Bb5 g6 O-O Bg7 c3 Nf6 d4
+W|Gufeld Gambit (Sicilian)|e4 c5 Nf3 Nc6 Bb5 g6 O-O Bg7 c3 e5 d4
+W|Haag Gambit (Sicilian)|e4 c5 Nf3 d6 Bb5+ Bd7 Bxd7+ Qxd7 O-O Nc6 c3 Nf6 d4
+W|Nanu Gambit (Sicilian)|e4 c5 b4 cxb4 a3 d5 exd5 Qxd5 Nf3 e5 c4 Qe6 Bd3
+W|Ponomariov Gambit (Sicilian)|e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nc3 Qc7 Ndb5 Qb8 Be3 a6 Bb6
+W|Kasparov Gambit (Sicilian)|e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 Nb5 d6 c4 Nf6 N1c3 a6 Na3 d5
+W|Moscow Gambit (Sicilian)|e4 c5 Nf3 d6 Bb5+ Nc6 O-O Bd7 c3 a6 Bxc6 Bxc6 Re1 Nf6 d4 Bxe4 Bg5
+W|Basman-Palatnik Gambit (Sicilian)|e4 c5 Nf3 d6 c3 Nf6 Be2 Nc6 d4 cxd4 cxd4 Nxe4
+W|Basman-Palatnik Double Gambit (Sicilian)|e4 c5 Nf3 d6 c3 Nf6 Be2 Nc6 d4 cxd4 cxd4 Nxe4 d5 Qa5+ Nc3 Nxc3 bxc3
+W|Perenyi Gambit (Sicilian)|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 Be3 a6 g4 e5 Nf5 g6 g5
+W|Peresypkin's Sacrifice (Sicilian)|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6 Bg5 a6 Na3 b5 Bxf6 gxf6 Nd5 f5 Bxb5
+W|Vienna Gambit (2...Nc6) (Vienna)|e4 e5 Nc3 Nc6 f4
+W|Vienna Gambit (Vienna)|e4 e5 Nc3 Nf6 f4
+W|Omaha Gambit (Vienna)|e4 e5 Nc3 d6 f4
+W|Zhuravlev Countergambit (Vienna)|e4 e5 Nc3 Bb4 Qg4 Nf6
+W|Steinitz Gambit (Vienna)|e4 e5 Nc3 Nc6 f4 exf4 d4
+W|Erben Gambit (Vienna)|e4 e5 Nc3 Nf6 g3 d5 exd5 c6
+W|Quelle Gambit (Vienna)|e4 e5 Nc3 Nc6 f4 Bc5 fxe5 d6
+W|Bronstein Gambit (Vienna)|e4 e5 Nc3 Nc6 Bc4 Nf6 f4 Nxe4 Nf3
+W|Meitner-Mieses Gambit (Vienna)|e4 e5 Nc3 Nc6 Bc4 Bc5 Qg4 Qf6 Nd5
+W|Mariotti Gambit (Vienna)|e4 e5 Nc3 Nc6 g3 Bc5 Bg2 h5 Nf3 h4
+W|Hamppe-Allgaier Gambit (Vienna)|e4 e5 Nc3 Nc6 f4 exf4 Nf3 g5 h4 g4 Ng5
+W|Pierce Gambit (Vienna)|e4 e5 Nc3 Nc6 f4 exf4 Nf3 g5 d4
+W|Hamppe-Muzio Gambit (Vienna)|e4 e5 Nc3 Nc6 f4 exf4 Nf3 g5 Bc4 g4 O-O
+W|Herrstrom Gambit (Zukertort)|Nf3 g5
+W|Ross Gambit (Zukertort)|Nf3 e5
+W|Lisitsin Gambit (Zukertort)|Nf3 f5 e4
+W|Deferred Lisitsin Gambit (Zukertort)|Nf3 f5 d3 Nf6 e4
+W|Vos Gambit (Zukertort)|d4 d6 Nf3 e5
+W|Speelsmet Gambit (Zukertort)|Nf3 c5 d4 cxd4 e3
+W|Pachman Gambit (Zukertort)|Nf3 d5 b3 c5 c4 dxc4 e3
+W|Regina-Nu Gambit (Zukertort)|Nf3 d5 b3 c5 c4 dxc4 Nc3
+W|Shabalov Gambit (Zukertort)|c4 e6 Nf3 a6 Nc3 c5 g3 b5
+W|Tennison Gambit (Zukertort)|Nf3 d5 e4
+W|Reti Gambit (Zukertort)|Nf3 d5 c4
+# Traps: the well-known trap lines tried on 27 November 2026
+T|Fork trick (…Nxe4 and …d5)|e4 e5 Nf3 Nc6 Nc3 Nf6 Bc4 Nxe4 Nxe4 d5
+T|Italian: the pin Bg5 with Nd5|e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 Nc3 O-O Bg5
+T|Italian: h4 after …h6 (hxg5 opens the h-file)|e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 Nc3 O-O Bg5 h6 h4
+T|Philidor Hanham: …Be7 and Qd5|e4 e5 Nf3 d6 d4 Nd7 Bc4 Be7 dxe5 dxe5 Qd5
+T|Caro-Kann: …h6 and Nxe6 (Deep Blue)|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Ng5 Ngf6 Bd3 e6 N1f3 h6 Nxe6
+T|Caro-Kann Advance: …e6 and the trapped bishop|e4 c6 d4 d5 e5 Bf5 h4 e6 g4
+T|Dutch 2.Bg5: …h6 …g5 and Qh5 mate|d4 f5 Bg5 h6 Bh4 g5 e3
+T|Dutch 2.Bg5: Bg3 f4 e3|d4 f5 Bg5 h6 Bh4 g5 Bg3 f4 e3
+T|King's Gambit Declined: fxe5 Qh4+|e4 e5 f4 Bc5 fxe5 Qh4+
+# Struck off: "London: ...Qxb2 and Nb5" (d4 d5 Bf4 c5 e3 Qb6 Nc3 Qxb2 Nb5). The lesson "The Poisoned b2 Pawn" teaches the same capture, punished by Nxd5.
+T|London: …Qxb2, the poisoned pawn|d4 d5 Bf4 c5 e3 Qb6 Nc3 Qxb2 Nxd5
+T|Ruy Lopez Exchange: …Bg4 h3 h5|e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O Bg4 h3 h5
+T|Four Knights Rubinstein: …Nd4 Nxe5 Qe7|e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Nd4 Nxe5 Qe7
+T|From's Gambit mate|f4 e5 fxe5 d6 exd6 Bxd6 Nc3 Qh4+ g3 Bxg3+ hxg3 Qxg3#
+T|Scotch: Steinitz …Qh4|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Qh4
+T|Budapest: the Rubinstein-line smothered mate|d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4 Nd3#
+T|Albin: Lasker trap|d4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3
+T|Queen's Gambit Declined: Elephant|d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5 Nxd5 Bxd8 Bb4+
+# Struck off as a trap: "Sicilian: O'Kelly trick 4...e5" (e4 c5 Nf3 a6 d4 cxd4 Nxd4 e5). On the engine White stays better after 5.Nf3; the O'Kelly chapter gives it as the reason for 3.c3.
+T|Italian: …Nxe4 with Re1 (Greco/Moller)|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O
+T|Two Knights: 5…Nxd5 6.d4 (Lolli)|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 d4
+T|Alekhine: the chase and c5|e4 Nf6 e5 Nd5 c4 Nb6 c5 Nd5
+T|Englund: Qb4+ and the mate on c1|d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4
+T|Stafford: the queen sacrifice|e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5 Nxe4
+T|Sicilian Dragon: …Ng4 hitting e3 (Bb5+)|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Ng4 Bb5+
+T|Grunfeld: …Nxd5 early (Bd2 and e4)|d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7 Bc4
+T|Semi-Slav / QGD: Cambridge Springs trap|d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 e3 c6 Nf3 Qa5 Bd3 Ne4
+T|Bird: Hobbs / …g5|f4 g5
+T|Vienna: …Nxe4 trick 3.Bc4 Nxe4|e4 e5 Nc3 Nf6 Bc4 Nxe4
+T|Queen's pawn: Colle …c5 Bxh7+|d4 d5 Nf3 Nf6 e3 e6 Bd3 c5 c3 Nc6 Nbd2 Bd6 O-O O-O dxc5 Bxc5 e4
+T|Petroff: the Damiano 2…f6|e4 e5 Nf3 f6 Nxe5
+T|Scandinavian: …Qa5 and the trapped queen (Bd2, Nd5)|e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 Bg4 h3 Bh5 g4 Bg6 Ne5
+T|Danish: the two bishops mate|e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2
+T|Benko: Nb5 trap|d4 Nf6 c4 c5 d5 b5 cxb5 a6 Nc3 axb5 e4 b4 Nb5
+T|Ruy Lopez: …Bxh3 in the Marshall or Closed|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5
+T|Halloween: main trap|e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Ng6 e5 Ng8 Bc4
+T|Smith-Morra: …Nf6 and e5 / Bxf7+|e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 d6 Bc4 Nf6 e5
+# Left out at the owner's word (27 November 2026): the Monticelli Trap (d4 Nf6 c4 e6 Nf3 Bb4+ Bd2 Bxd2+ Qxd2 b6 g3 Bb7 Bg2 O-O Nc3 Ne4 Qc2 Nxc3 Ng5).
