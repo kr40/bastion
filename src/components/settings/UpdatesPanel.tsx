@@ -256,7 +256,7 @@ export function UpdatesPanel() {
           {report.items.map((item) => {
             const isUpdatingThis = running && job?.current === item.id;
             const canAuto = Boolean(item.autoUpdatable);
-            const showPrimaryUpdate = canAuto && (item.status === "update-available" || item.status === "not-installed");
+            const showAutoButton = canAuto && (isUpdatingThis || item.status === "update-available" || item.status === "not-installed");
             return (
               <li key={item.id} className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 <div className="min-w-0 flex-1">
@@ -283,9 +283,9 @@ export function UpdatesPanel() {
                   )}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2 pt-0.5">
-                  {canAuto && (
+                  {showAutoButton && (
                     <Button
-                      variant={showPrimaryUpdate ? "primary" : "quiet"}
+                      variant="primary"
                       disabled={running}
                       onClick={() => void triggerUpdate(item.id)}
                       icon={<Download aria-hidden className="size-3.5" />}
