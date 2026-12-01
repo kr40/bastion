@@ -51,12 +51,12 @@ Bastion ships with browser Stockfish (depth 18), starter puzzles, and online 7-p
 
 | Add-on | Capability | Setup |
 |---|---|---|
-| **Native Stockfish** | Multi-core local or remote UCI analysis & faster background game reviews | Install from [stockfishchess.org/download](https://stockfishchess.org/download/) and select in **Settings → Engine** (or run `npm run setup -- --stockfish`). |
+| **Native Stockfish** | Multi-core local or remote UCI analysis & faster background game reviews | Install or update in 1 click via **Settings → Updates** (or `npm run updates -- update stockfish`), or point **Settings → Engine** to any UCI binary. |
 | **Syzygy Tablebases** | Sub-millisecond offline 3–5 piece endgame verdicts (plus optional remote 6-piece server) | Run `npm run tablebases -- --small` (3–4 pieces, ~4 MB) or `npm run tablebases` (3–5 pieces, ~940 MB), or trigger in `/welcome?step=tools`. |
-| **Lichess 6.2M Puzzles** | Full offline puzzle bank indexed across 73 themes & opening tags | Download `lichess_db_puzzle.csv.zst` (~310 MB) from [database.lichess.org/#puzzles](https://database.lichess.org/#puzzles) into `data-src/puzzles/` and run `npm run puzzles:import`. |
-| **Reference Databases** | Sub-second search across 20M+ master games, opening trees, player pages & Guess the Move | Download PGNs from [Lumbra's Gigabase](https://lumbrasgigabase.com/) or [Lichess Database](https://database.lichess.org/) and import via **Databases → Add a database**. |
+| **Lichess 6.2M Puzzles** | Full offline puzzle bank indexed across 73 themes & opening tags | Import or refresh in 1 click via **Settings → Updates** (or `npm run updates -- update puzzles`), or manually run `npm run puzzles:import`. |
+| **Reference Databases** | Sub-second search across 20M+ master games, opening trees, player pages & Guess the Move | Import PGNs from [Lumbra's Gigabase](https://lumbrasgigabase.com/) or [Lichess Database](https://database.lichess.org/) via **Databases**. Includes a built-in **Lumbra's Gigabase Update Assistant** (detects new releases, extracts `.7z` archives, imports safely, and asks before deleting old databases/files). |
 | **Polyglot Books (`.bin`)** | Instant book moves on the analysis board & realistic practice opponents | Download free `.bin` books from [ChrisWhittington/polyglot-books](https://github.com/ChrisWhittington/polyglot-books) and link in **Settings → Opening books**. |
-| **Maia-3 Opponent** | Rating-calibrated human move predictions & sparring opponents | Install [CSSLab/maia-chess](https://github.com/CSSLab/maia-chess) locally (CPU works for `5M`/`23M`) or serve `scripts/maia-server.py --http` on a GPU PC over Tailscale with automatic local fallback. |
+| **Maia-3 Opponent** | Rating-calibrated human move predictions & sparring opponents | Install [CSSLab/maia3](https://github.com/CSSLab/maia3) locally (CPU works for `5M`/`23M`; 1-click updates in **Settings → Updates**) or serve `scripts/maia-server.py --http` on a GPU PC over Tailscale with automatic local fallback. |
 | **AI Coach & APIs** | Board-aware AI coach, rating-filtered Lichess Explorer, Watch streams | Bring your own keys in **Settings**: [Gemini](https://aistudio.google.com/apikey), [Claude](https://console.anthropic.com/), [Lichess personal token](https://lichess.org/account/oauth/token), YouTube/Twitch. |
 
 ---
@@ -71,6 +71,7 @@ Bastion ships with browser Stockfish (depth 18), starter puzzles, and online 7-p
 ### Data Layout (`data/`, git-ignored)
 
 - `data/bastion.db` — SQLite database (games, reviews, FSRS cards, repertoire, puzzle bank, settings)
+- `data/engines/` — Auto-managed native Stockfish binaries installed via **Settings → Updates**
 - `data/refdb/` — Indexed reference databases built by `bastion-engine`
 - `data/syzygy/` — Local Syzygy `.rtbw`/`.rtbz` endgame tables
 - `data/courses/` — User-imported PGN/book courses (`npm run course:import`)
@@ -85,7 +86,7 @@ Bastion ships with browser Stockfish (depth 18), starter puzzles, and online 7-p
 | `npm run setup` | Check Node/Rust prerequisites, install deps, build `bastion-engine`, and initialize SQLite |
 | `npm run build` / `npm start` | Production build & start (use `npm run start:local` to bind `127.0.0.1` only) |
 | `npm run dev` | Local development server with hot reload |
-| `npm test` | Run the Vitest suite (`1,000` tests across chess logic, lessons, bridge, and SQLite) |
+| `npm test` | Run the Vitest suite (`1,009` tests across chess logic, lessons, bridge, updates, and SQLite) |
 | `npm run lint` | Run ESLint across `src/` |
 | `npm run engine:build` / `npm run engine:test` | Build or test the Rust reference-database engine |
 | `npm run validate:lessons` | Validate every lesson and endgame against Stockfish and tablebases |
@@ -107,7 +108,7 @@ Optional environment variables (see [.env.example](.env.example)):
 
 Bastion is designed to run 24/7 on a spare Linux machine behind **Tailscale Serve**, giving you private automatic HTTPS/WSS across phone and desktop with installable PWA support (`src/app/manifest.ts`) and optional desktop GPU/Stockfish offloading:
 
-- **24/7 Linux + `systemd` + Tailscale Serve + PWA Guide:** [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md) (`deploy/bastion.service`)
+- **24/7 Linux + `systemd` + Tailscale Serve + Automated GitHub Updates Guide:** [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md) (`deploy/bastion.service`, `deploy/auto-update.sh`, `deploy/bastion-update.timer`)
 - **Standalone Remote UCI Engine Bridge (`engine-bridge/`):** [docs/ENGINE-SERVER.md](docs/ENGINE-SERVER.md)
 - **Design Principles:** [docs/DESIGN.md](docs/DESIGN.md)
 
