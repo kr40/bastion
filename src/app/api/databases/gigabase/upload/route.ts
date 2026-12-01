@@ -7,9 +7,6 @@ import { type NextRequest, NextResponse } from "next/server";
 import { downloadsDir } from "@/server/gigabase";
 import { fromAnotherSite } from "@/server/same-origin";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-
 /**
  * POST /api/databases/gigabase/upload?filename=...
  * Streams a multi-GB .7z, .zip, or .pgn archive directly to data/refdb/.downloads/
