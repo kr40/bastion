@@ -57,6 +57,15 @@ describe("local engines", () => {
     await expect(connectRemoteEngine({ name: "Test", url: a.url, token: "x".repeat(32) }, { timeoutMs: 3000 })).rejects.toThrow(/refused/);
   });
 
+  it("binds 127.0.0.1 and returns wss:// when behind an HTTPS reverse proxy", async () => {
+    const e = { id: "loc-test", name: "Test", path: STOCKFISH, depth: 10 };
+    const a = await ensureLocalBridge(e, "anon.tailb57eb6.ts.net", { secure: true });
+    expect(a.url).toMatch(/^wss:\/\/anon\.tailb57eb6\.ts\.net:\d+$/);
+    // Reusing the same bridge works across HTTPS and localhost without EADDRINUSE.
+    expect(await ensureLocalBridge(e, "anon.tailb57eb6.ts.net", { secure: true })).toEqual(a);
+    await stopLocalBridge("loc-test");
+  });
+
   it("stops promptly even while a board is still connected", async () => {
     const e = { id: "loc-test", name: "Test", path: STOCKFISH, depth: 10 };
     const a = await ensureLocalBridge(e, "localhost:3000");

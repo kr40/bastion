@@ -260,7 +260,7 @@ export function SetupChecklist() {
           <input
             value={bookPath}
             onChange={(e) => setBookPath(e.target.value)}
-            placeholder="Full path to a .bin book file on this computer"
+            placeholder="Full path to a .bin book file on the Bastion host"
             spellCheck={false}
             className="h-9 min-w-0 flex-1 rounded-control border border-line bg-paper px-3 font-mono text-caption outline-none focus:border-brass"
           />

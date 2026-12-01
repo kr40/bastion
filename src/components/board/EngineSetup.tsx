@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { type AnalysisMode, ModeSelect } from "@/components/analysis/EngineExtras";
 import { type EngineChoice, invalidateEngineSettings, listEngines, loadEngineSettings } from "@/lib/engine/active";
 import type { EngineSettings } from "@/lib/engine/config";
+import { hostLabel, useHostInfo } from "@/lib/host";
 
 /** How the engine works on a game screen: how long it thinks and how many lines it shows. Kept on this device. */
 export interface EngineSetupState {
@@ -50,15 +51,19 @@ export function useEngineSetup() {
   return { ...setup, change, again, engineChanged: () => setAgain((n) => n + 1) };
 }
 
-const WHERE: Record<EngineChoice["kind"], string> = { browser: "In the browser", local: "On this computer", remote: "On another computer" };
-
 /**
  * The gear beside the engine's line on a game screen: which engine is working (the one built into
- * the browser, a program on this computer, or a server), how long it thinks, and how many lines it
- * shows. It opens over the page, so nothing under it moves. The engine chosen here is the app's
- * engine everywhere, the same choice as in Settings.
+ * the browser, a program on the Bastion host, or a remote bridge), how long it thinks, and how many
+ * lines it shows. It opens over the page, so nothing under it moves. The engine chosen here is the
+ * app's engine everywhere, the same choice as in Settings.
  */
 export function EngineSetup({ mode, lines, onChange, onEngine, disabled }: { mode: AnalysisMode; lines: number; onChange: (next: Partial<EngineSetupState>) => void; /** Another engine was chosen. */ onEngine: () => void; disabled?: boolean }) {
+  const host = hostLabel(useHostInfo());
+  const whereLabel: Record<EngineChoice["kind"], string> = {
+    browser: "In this browser",
+    local: `On ${host}`,
+    remote: "Remote bridge",
+  };
   const [open, setOpen] = useState(false);
   const [choices, setChoices] = useState<EngineChoice[]>([]);
   const [settings, setSettings] = useState<EngineSettings | null>(null);
@@ -123,7 +128,7 @@ export function EngineSetup({ mode, lines, onChange, onEngine, disabled }: { mod
                   <button type="button" role="radio" aria-checked={on} onClick={() => void choose(c.id)} className={`flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left text-small hover:bg-surface-sunk ${on ? "font-semibold" : ""}`}>
                     <span aria-hidden className={`size-2.5 shrink-0 rounded-full border ${on ? "border-brass bg-brass" : "border-line-strong"}`} />
                     <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                    <span className="shrink-0 text-caption font-normal text-ink-soft">{WHERE[c.kind]}</span>
+                    <span className="shrink-0 text-caption font-normal text-ink-soft">{whereLabel[c.kind]}</span>
                   </button>
                 </li>
               );

@@ -211,7 +211,7 @@ export function Tablebase({ fen, onPlay }: { fen: string; onPlay: (uci: string) 
         mine.data && (
           <div>
             <p className="text-small">
-              <b title={mine.data.source === "local" ? "From the tablebase files on this computer" : "From the online tablebase"}>Tablebase{mine.data.source === "local" ? " (on this computer)" : mine.data.source === "online" ? " (online)" : ""}:</b> {mover}{" "}
+              <b title={mine.data.source === "local" ? "From the local tablebase files on the Bastion host" : "From the online tablebase"}>Tablebase{mine.data.source === "local" ? " (local)" : mine.data.source === "online" ? " (online)" : ""}:</b> {mover}{" "}
               {TB_VERDICT[mine.data.category] ?? mine.data.category}
               {mine.data.dtm !== null && mine.data.category !== "draw" ? `, mate in ${Math.ceil(Math.abs(mine.data.dtm) / 2)}` : ""}.
             </p>

@@ -70,12 +70,15 @@ function connectServer(server: EngineServer): Promise<Engine> {
   return reuse(["server", server.id, server.url, server.token, server.threads ?? "", server.hashMb ?? ""].join("|"), () => connectRemoteEngine(server));
 }
 
-/** Asks the app to start a program on this computer behind a bridge, then connects to it. */
+const localHosts = new Map<string, string>();
+
+/** Asks the app to start a program on the Bastion host behind a bridge, then connects to it. */
 function connectLocal(local: LocalEngine): Promise<Engine> {
   return reuse(["local", local.id, local.path, local.syzygy ?? "", local.threads ?? "", local.hashMb ?? ""].join("|"), async () => {
     const res = await fetch("/api/engines/local", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "start", id: local.id }) });
-    const data = (await res.json().catch(() => ({}))) as { url?: string; token?: string; error?: string };
+    const data = (await res.json().catch(() => ({}))) as { url?: string; token?: string; host?: string; error?: string };
     if (!res.ok || !data.url || !data.token) throw new Error(`${local.name} couldn't be started: ${data.error ?? "unknown problem"}.`);
+    if (data.host) localHosts.set(local.id, data.host);
     return connectRemoteEngine({ name: local.name, url: data.url, token: data.token, threads: local.threads, hashMb: local.hashMb });
   });
 }
@@ -99,8 +102,15 @@ export async function getEngine(id: string): Promise<ActiveEngine> {
   const local = settings.locals.find((l) => l.id === id);
   if (local) {
     const engine = await connectLocal(local);
-    return { engine, kind: "local", id, // "on this computer" tells it from the engine built into the browser, which can have the same name.
-      label: `${local.name}${engine.name && engine.name !== local.name ? ` (${engine.name})` : ""}, on this computer`, depth: local.depth, movetime: 60_000 };
+    const host = localHosts.get(local.id);
+    return {
+      engine,
+      kind: "local",
+      id,
+      label: `${local.name}${engine.name && engine.name !== local.name ? ` (${engine.name})` : ""}${host ? ` · ${host}` : " · Bastion host"}`,
+      depth: local.depth,
+      movetime: 60_000,
+    };
   }
   const server = settings.servers.find((s) => s.id === id);
   if (!server) throw new Error("That engine isn't in your settings any more.");

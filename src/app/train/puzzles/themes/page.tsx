@@ -35,7 +35,7 @@ async function Themes() {
   return (
     <>
       <p className="mt-3 max-w-[70ch] text-small text-ink-soft">
-        <span className="tabular font-semibold text-ink">{stats.available.toLocaleString("en-US")}</span> puzzles from real games: the whole Lichess puzzle database, kept on this computer.
+        <span className="tabular font-semibold text-ink">{stats.available.toLocaleString("en-US")}</span> puzzles from real games: the whole Lichess puzzle database, stored locally on the Bastion host.
         {stats.played > 0 && (
           <>
             {" "}

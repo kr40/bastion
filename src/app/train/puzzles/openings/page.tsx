@@ -21,7 +21,7 @@ async function Openings() {
   if (openings.length === 0) {
     return (
       <div className="mt-8">
-        <EmptyState title="No puzzles yet" body="The puzzle collection hasn't been imported on this computer. Run npm run puzzles:import, then come back." />
+        <EmptyState title="No puzzles yet" body="The puzzle collection hasn't been imported yet. Import it from Settings -> Updates or run npm run puzzles:import." />
       </div>
     );
   }

@@ -67,6 +67,11 @@ export function EngineLines({
           </button>
         )}
       </div>
+      {on && state?.notice && state.status !== "unavailable" && (
+        <p role="status" className="mt-1 text-caption text-inaccuracy">
+          {state.notice}
+        </p>
+      )}
       {on && (
         // The rows asked for are kept whether or not that many lines have arrived, so what is below doesn't move.
         <ol className="mt-1.5" style={{ minHeight: `${(rows * 6.25) / 3}rem` }}>

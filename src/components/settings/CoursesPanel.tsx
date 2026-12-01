@@ -37,7 +37,7 @@ async function List() {
         <div>
           <dt className="text-ink-soft">Where they are kept</dt>
           <dd className="mt-0.5 break-all font-mono text-caption">{info.folder}</dd>
-          <dd className="mt-0.5 max-w-[65ch] text-ink-soft">On this computer only, and never sent anywhere. Not in a backup file; your progress is.</dd>
+          <dd className="mt-0.5 max-w-[65ch] text-ink-soft">Kept on the Bastion host only, and never sent anywhere. Not in a backup file; your progress is.</dd>
           {info.workMegabytes > 0 && (
             <dd className="mt-0.5">
               <More label={`The unpacked pages: ${info.workMegabytes} MB`}>The pages used to build the courses are in the .work folder there. It can be deleted; a book is unpacked again if you re-import it.</More>

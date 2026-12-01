@@ -71,7 +71,7 @@ export function CourseList({ courses, country = "ZZ" }: { courses: { course: Cou
             {c.covers} {c.why}
             {!c.app && c.local && (
               <span className="mt-1 block">
-                On this computer: <span className="font-mono text-caption">{c.local}</span>
+                On Bastion host: <span className="font-mono text-caption">{c.local}</span>
               </span>
             )}
           </Why>

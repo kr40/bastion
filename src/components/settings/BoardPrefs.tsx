@@ -181,7 +181,7 @@ function OwnFiles() {
   }, []);
   return (
     <p className="-mt-3 max-w-[70ch] text-small text-ink-soft">
-      Your own pieces and sounds are read from a folder on this computer{found ? <span className="break-all font-semibold text-ink"> {found.folder}</span> : ""}. Pieces go in <span className="font-semibold text-ink">pieces</span> as wK, wQ, wR, wB, wN, wP and bK to bP (.svg, .png or .webp); sounds go
+      Your own pieces and sounds are read from a folder on the Bastion host{found ? <span className="break-all font-semibold text-ink"> {found.folder}</span> : ""}. Pieces go in <span className="font-semibold text-ink">pieces</span> as wK, wQ, wR, wB, wN, wP and bK to bP (.svg, .png or .webp); sounds go
       in <span className="font-semibold text-ink">sounds</span> as move, capture and check (.mp3, .ogg or .wav).
       {found && ` Found now: ${found.pieces.length} of 12 pieces, ${found.sounds.length} of 3 sounds.`} A piece with no file keeps the classic picture; a missing sound is the soft tap.
     </p>

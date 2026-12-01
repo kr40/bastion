@@ -60,8 +60,9 @@ export async function ensureLocalBridge(e: LocalEngine, requestHost: string, opt
   const proto = !loopback && opts?.secure ? "wss" : "ws";
   const publicOverride = !loopback ? (process.env.BASTION_BRIDGE_PUBLIC_URL ?? process.env.OUTPOST_BRIDGE_PUBLIC_URL)?.trim().replace(/\/+$/, "") : undefined;
   const formatUrl = (port: number) => publicOverride || `${proto}://${urlHost}:${port}`;
+  const bind = loopback || opts?.secure ? "127.0.0.1" : "0.0.0.0";
   const baseSig = [e.path, e.syzygy ?? ""].join("|");
-  const canReuse = (b: { signature: string; host: string }) => b.signature === baseSig && (loopback || b.host === "0.0.0.0");
+  const canReuse = (b: { signature: string; host: string }) => b.signature === baseSig && (bind === "127.0.0.1" || b.host === "0.0.0.0");
   const have = running.get(e.id);
   if (have && canReuse(have)) return { url: formatUrl(have.port), token: have.token };
   // Deduplicate concurrent start calls for the same engine so we never leak an extra bridge server.
@@ -76,10 +77,18 @@ export async function ensureLocalBridge(e: LocalEngine, requestHost: string, opt
       running.delete(e.id);
       await existing.close().catch(() => {});
     }
-    const bind = loopback ? "127.0.0.1" : "0.0.0.0";
     const envPort = Number(process.env.BASTION_BRIDGE_PORT ?? process.env.OUTPOST_BRIDGE_PORT) || 0;
-    const portInUse = envPort > 0 && [...running.values()].some((b) => b.port === envPort);
-    const fixedPort = portInUse ? 0 : envPort;
+    // If a pinned bridge port (e.g. 8765 behind Tailscale Serve) is held by a previously active
+    // local engine, stop that bridge so the newly selected engine cleanly takes over the proxied port.
+    if (envPort > 0) {
+      for (const [otherId, other] of [...running.entries()]) {
+        if (otherId !== e.id && other.port === envPort) {
+          running.delete(otherId);
+          await other.close().catch(() => {});
+        }
+      }
+    }
+    const fixedPort = envPort;
     const token = randomBytes(24).toString("hex");
     const initCommands = e.syzygy && existsSync(e.syzygy) ? [`setoption name SyzygyPath value ${e.syzygy}`] : [];
     const bridge = await startBridge({

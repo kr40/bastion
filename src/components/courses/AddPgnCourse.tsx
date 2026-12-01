@@ -62,7 +62,7 @@ export function AddPgnCourse() {
     >
       <h2 className="text-h3">A course from a PGN</h2>
       <p className="mt-1 max-w-[65ch] text-small text-ink-soft">
-        An annotated PGN (a study you exported, a book sold as PGN, your own analysis) becomes a course: each game is a section, with its comments as text and every move selectable so the board follows. The file is kept on this computer only.
+        An annotated PGN (a study you exported, a book sold as PGN, your own analysis) becomes a course: each game is a section, with its comments as text and every move selectable so the board follows. The file is kept on the Bastion host only.
       </p>
       <label className="mt-4 block max-w-md text-small">
         <span className="text-ink-soft">The PGN file</span>

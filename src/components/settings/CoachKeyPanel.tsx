@@ -88,7 +88,7 @@ function KeyForm({ p, status, onStatus }: { p: (typeof PROVIDERS)[number]; statu
           Create a key in {p.site}
           <ExternalLink aria-hidden className="size-3.5" />
         </a>
-        , then paste it here. It stays on this computer; use is billed to that account.
+        , then paste it here. It stays on the Bastion host; use is billed to that account.
       </p>
       <label htmlFor={id} className={`mt-3 block ${FIELD_LABEL}`}>
         {p.keyName}

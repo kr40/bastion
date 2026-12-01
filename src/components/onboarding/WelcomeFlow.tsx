@@ -224,7 +224,7 @@ export function WelcomeFlow({ initialStep = 0 }: { initialStep?: number }) {
             </fieldset>
             <div className="mt-8">
               <h2 className="text-body font-semibold">Where are you?</h2>
-              <p className="mt-1 text-small text-ink-soft">Sets local date/time formatting and your daily streak clock. Stays on this computer.</p>
+              <p className="mt-1 text-small text-ink-soft">Sets local date/time formatting and your daily streak clock. Stays on the Bastion host.</p>
               <div className="mt-3">
                 <RegionPanel compact />
               </div>

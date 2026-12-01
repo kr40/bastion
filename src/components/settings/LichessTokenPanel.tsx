@@ -31,7 +31,7 @@ export function LichessTokenPanel() {
             </a>{" "}
             (sign in if asked). Leave every permission box unticked: none are needed.
           </li>
-          <li>Paste it below. It stays on this computer and is only sent to Lichess.</li>
+          <li>Paste it below. It stays on the Bastion host and is only sent to Lichess.</li>
         </ol>
       }
     />

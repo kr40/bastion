@@ -218,9 +218,11 @@ async function updateStockfish(rt: GlobalUpdateRuntime): Promise<string> {
   const syzygy = prevStockfish?.syzygy ?? (existsSync(dataPath("syzygy")) ? dataPath("syzygy") : undefined);
   const depth = prevStockfish?.depth ?? 22;
 
-  // Reuse managed Stockfish slot if one exists, otherwise add a new local engine entry and make it active.
+  // Update the existing Stockfish entry in place so upgrades never leave duplicate Stockfish rows behind.
   const managedId = "loc-stockfish-managed";
-  const existingIdx = cur.locals.findIndex((l) => l.id === managedId || l.path === binPath);
+  const existingIdx = cur.locals.findIndex(
+    (l) => l.id === managedId || l.path === binPath || (prevStockfish && l.id === prevStockfish.id),
+  );
   const entry = {
     id: existingIdx >= 0 ? cur.locals[existingIdx].id : managedId,
     name: displayName,

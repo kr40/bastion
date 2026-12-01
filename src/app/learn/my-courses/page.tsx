@@ -17,7 +17,7 @@ async function Body() {
   if (courses.length === 0) {
     return (
       <p className="mt-6 max-w-[65ch] text-body text-ink-soft">
-        Nothing here yet. A course appears once it has been read from your own copy into <span className="font-mono text-caption">data/courses</span> on this computer (see the README, &ldquo;My courses&rdquo;).
+        Nothing here yet. A course appears once it has been read from your own copy into <span className="font-mono text-caption">data/courses</span> on the Bastion host (see the README, &ldquo;My courses&rdquo;).
       </p>
     );
   }
@@ -53,7 +53,7 @@ export default function Page() {
         meta={
           <span className="flex flex-wrap items-center gap-2">
             Books and courses you own, as exercises to solve on the board.
-            <Why label="About these courses">Each one was read from your own copy and is kept on this computer only. Every answer was checked by the engine, and a chapter opens with a short lesson where the book has one.</Why>
+            <Why label="About these courses">Each one was read from your own copy and is kept on the Bastion host only. Every answer was checked by the engine, and a chapter opens with a short lesson where the book has one.</Why>
           </span>
         }
       />

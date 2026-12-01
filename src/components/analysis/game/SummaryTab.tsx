@@ -120,7 +120,7 @@ export function SummaryTab({
         <div>
           <h2 className="flex flex-wrap items-center gap-2 text-small font-semibold text-ink-soft">
             The quick look{graded < total && total > 0 ? `, ${graded} of ${total} moves so far` : ""}
-            <Why label="What the quick look is">The signs are worked out on this computer a few moves at a time, and not as deep as a review, so a move can be graded a little differently once the game has its full review.</Why>
+            <Why label="What the quick look is">The signs are worked out locally a few moves at a time, and not as deep as a review, so a move can be graded a little differently once the game has its full review.</Why>
           </h2>
           <div className="mt-2">
             <KindTally

@@ -1,3 +1,4 @@
+import os from "node:os";
 import { eq } from "drizzle-orm";
 import { connection, type NextRequest, NextResponse } from "next/server";
 import { db } from "@/db/client";
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
       if (!engine) return NextResponse.json({ error: "That engine isn't in your settings." }, { status: 404 });
       const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "localhost";
       const secure = (request.headers.get("x-forwarded-proto") ?? "").split(",")[0].trim() === "https";
-      return NextResponse.json(await ensureLocalBridge(engine, host, { secure }));
+      return NextResponse.json({ ...(await ensureLocalBridge(engine, host, { secure })), host: os.hostname() });
     }
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 400 });

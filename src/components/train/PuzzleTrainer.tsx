@@ -287,7 +287,7 @@ export function PuzzleTrainer({
         <div className="mt-8">
           <EmptyState
             title={error.includes("import") ? "No puzzles yet" : "Nothing to show here"}
-            body={error.includes("import") ? "The puzzle collection hasn't been imported on this computer. Run npm run puzzles:import, then come back." : error}
+            body={error.includes("import") ? "The puzzle collection hasn't been imported yet. Import it from Settings -> Updates or run npm run puzzles:import." : error}
           />
         </div>
       </Frame>

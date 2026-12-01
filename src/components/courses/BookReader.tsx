@@ -88,7 +88,7 @@ export function BookReader({ view }: { view: SectionView }) {
             return (
               <figure key={i} className="my-4">
                 <LessonVideo src={`/api/courses/video?id=${encodeURIComponent(course.id)}&lesson=${encodeURIComponent(b.lesson)}`} />
-                <figcaption className="mt-1 text-caption text-ink-soft">{b.title}. Played from the course&apos;s folder on this computer.</figcaption>
+                <figcaption className="mt-1 text-caption text-ink-soft">{b.title}. Streamed from the course&apos;s folder on the Bastion host.</figcaption>
               </figure>
             );
           }
