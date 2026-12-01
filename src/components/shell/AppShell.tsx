@@ -399,7 +399,7 @@ function Rail() {
           }}
           aria-label={isAdvanced ? "Switch to Learner mode (under 1200)" : "Switch to Advanced mode (1200+)"}
           title={isAdvanced ? "Advanced (1200+) — click for Learner mode" : "Learner (<1200) — click for Advanced (1200+) tools"}
-          className="rail-narrow mx-auto grid size-9 place-items-center rounded-control text-ink-soft transition-colors hover:bg-surface-sunk hover:text-ink"
+          className="rail-narrow mx-auto size-9 items-center justify-center rounded-control text-ink-soft transition-colors hover:bg-surface-sunk hover:text-ink"
         >
           <SlidersHorizontal aria-hidden className={`size-4 ${isAdvanced ? "text-brass-text" : ""}`} />
         </button>
