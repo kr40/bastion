@@ -64,7 +64,7 @@ function subscribeClosed(fn: () => void) {
   };
 }
 
-function useOpenGroups(current: MenuGroup | null) {
+function useOpenGroups(activeId: string | null) {
   // Synchronous read via useSyncExternalStore eliminates post-paint snap-shut flashes.
   const closedList = useSyncExternalStore(subscribeClosed, readClosed, () => EMPTY_CLOSED);
   const closed = new Set(closedList);
@@ -80,7 +80,7 @@ function useOpenGroups(current: MenuGroup | null) {
     } catch {}
     closedListeners.forEach((l) => l());
   };
-  return { isOpen: (id: string) => !closed.has(id) || id === current?.id, toggle };
+  return { isOpen: (id: string) => !closed.has(id) || id === activeId, toggle };
 }
 
 function MenuLink({
@@ -141,7 +141,13 @@ function MenuLink({
 function Rail() {
   const pathname = usePathname();
   const current = activeHref(pathname);
-  const { isOpen, toggle } = useOpenGroups(activeGroup(pathname));
+  const [showFavorites] = usePref("menuFavorites");
+  const favorites = useMenuFavorites();
+  const favoriteSet = new Set(favorites);
+  const favoriteItems = showFavorites ? favorites.map((h) => pinnableByHref(h)).filter((x): x is NonNullable<typeof x> => Boolean(x)) : [];
+  const inFavorites = favoriteItems.some((i) => i.href === current);
+  // If the current page is pinned in Favorites, keep Favorites active without force-expanding its original group below.
+  const { isOpen, toggle } = useOpenGroups(inFavorites ? "favorites" : (activeGroup(pathname)?.id ?? null));
   // The page you're on stays in view when the menu is longer than the window.
   useEffect(() => {
     document.querySelector('nav[aria-label="Main"] a[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
@@ -149,10 +155,6 @@ function Rail() {
   const aside = useRef<HTMLElement>(null);
   // Learner (<1200 ELO) vs Advanced (1200+ ELO): synced pre-paint across the whole app.
   const { isAdvanced, setMode } = useExperience();
-  const [showFavorites] = usePref("menuFavorites");
-  const favorites = useMenuFavorites();
-  const favoriteSet = new Set(favorites);
-  const favoriteItems = showFavorites ? favorites.map((h) => pinnableByHref(h)).filter((x): x is NonNullable<typeof x> => Boolean(x)) : [];
   const coachAvailable = useCoachAvailable();
   const all = isAdvanced;
   // The narrow rail (under 1280 pixels, or chosen): a group's screens open beside its icon.
@@ -264,7 +266,7 @@ function Rail() {
         })()}
         {MENU.map((g) => {
           const open = isOpen(g.id);
-          const here = g.items.some((i) => i.href === current);
+          const here = !inFavorites && g.items.some((i) => i.href === current);
           const items = shownItems(g, all, current);
           if (items.length === 0) return null;
           // A group with a single top-level page (like Watch, whose sub-pages live in SectionTabs) renders directly as one clean link.

@@ -2,7 +2,7 @@
 
 import { RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { inMedia, typingInto } from "@/components/shell/events";
+import { dialogOpen, inMedia, typingInto } from "@/components/shell/events";
 import { START_FEN, playUci, uciSquares } from "@/lib/chess/position";
 
 /** A clickable position in a course lesson or book (either a diagram or a linked move). */
@@ -209,50 +209,79 @@ export function LessonVideo({ src, courseId, lessonId }: { src: string; courseId
     };
   }, [savePosition]);
 
-  const seekBy = (delta: number) => {
-    const v = ref.current;
-    if (!v || !Number.isFinite(v.duration)) return;
-    const next = Math.max(0, Math.min(v.duration, v.currentTime + delta));
-    v.currentTime = next;
-    setResumedAt(null);
-    savePosition(next, v.duration, true);
-  };
+  const seekBy = useCallback(
+    (delta: number) => {
+      const v = ref.current;
+      if (!v || !Number.isFinite(v.duration)) return;
+      const next = Math.max(0, Math.min(v.duration, v.currentTime + delta));
+      v.currentTime = next;
+      setResumedAt(null);
+      savePosition(next, v.duration, true);
+    },
+    [savePosition],
+  );
 
-  const onKeyDown = (e: React.KeyboardEvent<HTMLVideoElement>) => {
-    const v = ref.current;
-    if (!v) return;
-    if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      e.stopPropagation();
-      seekBy(-5);
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault();
-      e.stopPropagation();
-      seekBy(5);
-    } else if (e.key.toLowerCase() === "j") {
-      e.preventDefault();
-      e.stopPropagation();
-      seekBy(-10);
-    } else if (e.key.toLowerCase() === "l") {
-      e.preventDefault();
-      e.stopPropagation();
-      seekBy(10);
-    } else if (e.key.toLowerCase() === "k" || e.key === " ") {
-      e.preventDefault();
-      e.stopPropagation();
-      if (v.paused) void v.play().catch(() => {});
-      else v.pause();
-    } else if (e.key.toLowerCase() === "m") {
-      e.preventDefault();
-      e.stopPropagation();
-      v.muted = !v.muted;
-    } else if (e.key.toLowerCase() === "f") {
-      e.preventDefault();
-      e.stopPropagation();
-      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-      else void v.requestFullscreen().catch(() => {});
-    }
-  };
+  // Keep video keyboard controls working even after clicking outside the video element
+  // (paused only if the user clicks a chess board or move link while the video is paused).
+  const videoControlActive = useRef(true);
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const v = ref.current;
+      const target = e.target instanceof Element ? e.target : null;
+      if (!v || !target) return;
+      if (target === v || v.contains(target)) {
+        videoControlActive.current = true;
+      } else if (v.paused && target.closest('.cg-wrap, [id^="stop-"]')) {
+        videoControlActive.current = false;
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      const v = ref.current;
+      if (!v || e.ctrlKey || e.metaKey || e.altKey || typingInto(e.target) || dialogOpen()) return;
+      const targetEl = e.target instanceof HTMLElement ? e.target : null;
+      const focusedVideo = Boolean(targetEl && (targetEl === v || v.contains(targetEl))) || document.fullscreenElement === v;
+      if (!focusedVideo && v.paused && !videoControlActive.current) return;
+
+      const key = e.key.toLowerCase();
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        e.stopPropagation();
+        seekBy(-5);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        e.stopPropagation();
+        seekBy(5);
+      } else if (key === "j") {
+        e.preventDefault();
+        e.stopPropagation();
+        seekBy(-10);
+      } else if (key === "l") {
+        e.preventDefault();
+        e.stopPropagation();
+        seekBy(10);
+      } else if (key === "k" || (e.key === " " && (focusedVideo || !targetEl?.closest("button, a")))) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (v.paused) void v.play().catch(() => {});
+        else v.pause();
+      } else if (key === "m") {
+        e.preventDefault();
+        e.stopPropagation();
+        v.muted = !v.muted;
+      } else if (key === "f") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+        else void v.requestFullscreen().catch(() => {});
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [seekBy]);
 
   return (
     <div>
@@ -262,11 +291,16 @@ export function LessonVideo({ src, courseId, lessonId }: { src: string; courseId
         preload="metadata"
         playsInline
         src={src}
-        onKeyDown={onKeyDown}
+        onPlay={() => {
+          videoControlActive.current = true;
+        }}
         onLoadedMetadata={applyPendingResume}
         onTimeUpdate={(e) => savePosition(e.currentTarget.currentTime, e.currentTarget.duration, false)}
         onPause={(e) => savePosition(e.currentTarget.currentTime, e.currentTarget.duration, true)}
-        onSeeked={(e) => savePosition(e.currentTarget.currentTime, e.currentTarget.duration, true)}
+        onSeeked={(e) => {
+          videoControlActive.current = true;
+          savePosition(e.currentTarget.currentTime, e.currentTarget.duration, true);
+        }}
         onEnded={(e) => {
           setResumedAt(null);
           savePosition(0, e.currentTarget.duration, true);
