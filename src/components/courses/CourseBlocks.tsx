@@ -1,7 +1,8 @@
 "use client";
 
+import { RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { typingInto } from "@/components/shell/events";
+import { inMedia, typingInto } from "@/components/shell/events";
 import { START_FEN, playUci, uciSquares } from "@/lib/chess/position";
 
 /** A clickable position in a course lesson or book (either a diagram or a linked move). */
@@ -32,7 +33,7 @@ export function useCourseStops(stops: CourseStop[]) {
   useEffect(() => {
     if (stops.length === 0) return;
     const onKey = (e: KeyboardEvent) => {
-      if (typingInto(e.target)) return;
+      if (typingInto(e.target) || inMedia(e.target)) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         go(Math.min(stops.length - 1, at + 1), true);
@@ -58,19 +59,243 @@ export function useCourseStops(stops: CourseStop[]) {
   return { at, own, resetToken, stop, fen, lastMove, go, indexOf, onTryMove };
 }
 
+function formatTime(secs: number): string {
+  const s = Math.max(0, Math.floor(secs));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
+}
+
+interface StoredPos {
+  time: number;
+  updatedAt: number;
+}
+
 /**
- * A course video. Always pauses on unmount so navigating away never leaves audio playing in the background.
+ * A course video with reliable position persistence (localStorage + server sync),
+ * clean keyboard seeking (ArrowLeft/Right ±5s, J/L ±10s, Space/K play/pause),
+ * and caption track rendering only when a real subtitle file exists.
  */
-export function LessonVideo({ src }: { src: string }) {
+export function LessonVideo({ src, courseId, lessonId }: { src: string; courseId?: string; lessonId?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const restored = useRef(false);
+  const lastSavedAt = useRef(0);
+  const lastSavedSec = useRef(-1);
+  const pendingTime = useRef<number | null>(null);
+  const [resumedAt, setResumedAt] = useState<number | null>(null);
+  const [hasCaptions, setHasCaptions] = useState(false);
+
+  const storageKey = courseId && lessonId ? `bastion:video-pos:${courseId}:${lessonId}` : `bastion:video-pos:${src}`;
+  const captionsUrl = courseId && lessonId ? `/api/courses/video?id=${encodeURIComponent(courseId)}&lesson=${encodeURIComponent(lessonId)}&captions=1` : null;
+
+  const savePosition = useCallback(
+    (time: number, duration: number | undefined, force = false) => {
+      if (!Number.isFinite(time) || time < 0) return;
+      const now = Date.now();
+      const sec = Math.floor(time);
+      const finished = Number.isFinite(duration) && (duration as number) > 10 && time >= (duration as number) * 0.96;
+      const effective = finished || time < 3 ? 0 : sec;
+
+      if (!force && effective === lastSavedSec.current) return;
+      if (!force && now - lastSavedAt.current < 4000) return;
+      lastSavedAt.current = now;
+      lastSavedSec.current = effective;
+
+      try {
+        if (effective === 0) localStorage.removeItem(storageKey);
+        else localStorage.setItem(storageKey, JSON.stringify({ time: effective, updatedAt: now } satisfies StoredPos));
+      } catch {}
+
+      if (courseId && lessonId) {
+        void fetch("/api/courses/video", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ id: courseId, lesson: lessonId, time: effective, duration: Number.isFinite(duration) ? duration : undefined }),
+          keepalive: true,
+        }).catch(() => {});
+      }
+    },
+    [courseId, lessonId, storageKey],
+  );
+
+  // Check whether real sidecar subtitles exist (avoid rendering a broken empty <track>).
+  useEffect(() => {
+    if (!captionsUrl) return;
+    let active = true;
+    fetch(captionsUrl, { method: "HEAD" })
+      .then((r) => {
+        if (active) setHasCaptions(r.ok);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [captionsUrl]);
+
+  // Apply saved position once video metadata is ready.
+  const applyPendingResume = useCallback(() => {
+    const video = ref.current;
+    const t = pendingTime.current;
+    if (!video || t === null || t < 3 || restored.current) return;
+    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+    if (t < video.duration - 3) {
+      video.currentTime = t;
+      setResumedAt(t);
+    }
+    restored.current = true;
+    pendingTime.current = null;
+  }, []);
+
+  // Load saved position from localStorage immediately, then reconcile with server-saved position.
+  useEffect(() => {
+    restored.current = false;
+    pendingTime.current = null;
+    lastSavedSec.current = -1;
+
+    let localEntry: StoredPos | null = null;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<StoredPos>;
+        if (typeof parsed.time === "number" && parsed.time >= 3) {
+          localEntry = { time: parsed.time, updatedAt: typeof parsed.updatedAt === "number" ? parsed.updatedAt : 0 };
+        }
+      }
+    } catch {}
+
+    if (localEntry) {
+      pendingTime.current = localEntry.time;
+      if (ref.current && ref.current.readyState >= 1) applyPendingResume();
+    }
+
+    if (!courseId || !lessonId) return;
+    let active = true;
+    fetch(`/api/courses/video?id=${encodeURIComponent(courseId)}&lesson=${encodeURIComponent(lessonId)}&progress=1`)
+      .then((r) => (r.ok ? (r.json() as Promise<StoredPos>) : null))
+      .then((serverEntry) => {
+        if (!active || !serverEntry || serverEntry.time < 3) return;
+        const video = ref.current;
+        // Prefer whichever record is newer, as long as the user hasn't started playing yet.
+        if ((!localEntry || serverEntry.updatedAt > localEntry.updatedAt) && video && video.paused && video.currentTime < 3) {
+          restored.current = false;
+          pendingTime.current = serverEntry.time;
+          if (video.readyState >= 1) applyPendingResume();
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [applyPendingResume, courseId, lessonId, storageKey]);
+
+  // Save on pagehide / tab close and pause cleanly on unmount.
+  useEffect(() => {
+    const onHide = () => {
+      const v = ref.current;
+      if (v) savePosition(v.currentTime, v.duration, true);
+    };
+    window.addEventListener("pagehide", onHide);
+    return () => window.removeEventListener("pagehide", onHide);
+  }, [savePosition]);
+
   useLayoutEffect(() => {
     const video = ref.current;
-    return () => video?.pause();
-  }, []);
+    return () => {
+      if (video) {
+        savePosition(video.currentTime, video.duration, true);
+        video.pause();
+      }
+    };
+  }, [savePosition]);
+
+  const seekBy = (delta: number) => {
+    const v = ref.current;
+    if (!v || !Number.isFinite(v.duration)) return;
+    const next = Math.max(0, Math.min(v.duration, v.currentTime + delta));
+    v.currentTime = next;
+    setResumedAt(null);
+    savePosition(next, v.duration, true);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLVideoElement>) => {
+    const v = ref.current;
+    if (!v) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      e.stopPropagation();
+      seekBy(-5);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      e.stopPropagation();
+      seekBy(5);
+    } else if (e.key.toLowerCase() === "j") {
+      e.preventDefault();
+      e.stopPropagation();
+      seekBy(-10);
+    } else if (e.key.toLowerCase() === "l") {
+      e.preventDefault();
+      e.stopPropagation();
+      seekBy(10);
+    } else if (e.key.toLowerCase() === "k" || e.key === " ") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (v.paused) void v.play().catch(() => {});
+      else v.pause();
+    } else if (e.key.toLowerCase() === "m") {
+      e.preventDefault();
+      e.stopPropagation();
+      v.muted = !v.muted;
+    } else if (e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+      else void v.requestFullscreen().catch(() => {});
+    }
+  };
+
   return (
-    <video ref={ref} controls preload="metadata" className="aspect-video w-full rounded-panel bg-black" src={src}>
-      <track kind="captions" />
-    </video>
+    <div>
+      <video
+        ref={ref}
+        controls
+        preload="metadata"
+        playsInline
+        src={src}
+        onKeyDown={onKeyDown}
+        onLoadedMetadata={applyPendingResume}
+        onTimeUpdate={(e) => savePosition(e.currentTarget.currentTime, e.currentTarget.duration, false)}
+        onPause={(e) => savePosition(e.currentTarget.currentTime, e.currentTarget.duration, true)}
+        onSeeked={(e) => savePosition(e.currentTarget.currentTime, e.currentTarget.duration, true)}
+        onEnded={(e) => {
+          setResumedAt(null);
+          savePosition(0, e.currentTarget.duration, true);
+        }}
+        className="aspect-video w-full rounded-panel bg-black outline-none focus-visible:ring-2 focus-visible:ring-brass"
+      >
+        {hasCaptions && captionsUrl && <track kind="captions" label="Subtitles" src={captionsUrl} default />}
+      </video>
+      {resumedAt !== null && (
+        <div className="mt-1.5 flex items-center gap-2 text-caption text-ink-soft">
+          <span>Resumed at {formatTime(resumedAt)}</span>
+          <button
+            type="button"
+            onClick={() => {
+              const v = ref.current;
+              if (v) {
+                v.currentTime = 0;
+                savePosition(0, v.duration, true);
+              }
+              setResumedAt(null);
+            }}
+            className="inline-flex items-center gap-1 font-semibold text-brass-text hover:underline"
+          >
+            <RotateCcw aria-hidden className="size-3" />
+            Start over
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

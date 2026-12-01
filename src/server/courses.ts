@@ -318,7 +318,7 @@ export async function setCourseVideoDir(id: string, rawDir: string): Promise<{ v
   return { videoDir: effective, found, override: Boolean(map[id]) };
 }
 
-/** Where a video lesson's file is on this computer, or null when the course or lesson doesn't exist. */
+/** Where a video lesson's file is on the Bastion host, or null when the course or lesson doesn't exist. */
 export async function lessonVideo(id: string, lessonId: string): Promise<string | null> {
   const course = find(id)?.course;
   const lesson = course?.lessons?.find((l) => l.id === lessonId);
@@ -329,6 +329,48 @@ export async function lessonVideo(id: string, lessonId: string): Promise<string 
   // The file must sit directly in the course's folder.
   if (path.basename(lesson.file) !== lesson.file) return null;
   return path.join(baseDir, lesson.file);
+}
+
+/** Finds an optional sidecar subtitle file (.vtt or .srt) sitting beside a course video. */
+export async function lessonCaptions(id: string, lessonId: string): Promise<{ file: string; format: "vtt" | "srt" } | null> {
+  const video = await lessonVideo(id, lessonId);
+  if (!video) return null;
+  const stem = video.slice(0, -path.extname(video).length);
+  const candidates: { file: string; format: "vtt" | "srt" }[] = [
+    { file: `${stem}.vtt`, format: "vtt" },
+    { file: `${stem}.en.vtt`, format: "vtt" },
+    { file: `${stem}.srt`, format: "srt" },
+    { file: `${stem}.en.srt`, format: "srt" },
+  ];
+  return candidates.find((c) => existsSync(c.file)) ?? null;
+}
+
+interface VideoProgressEntry {
+  time: number;
+  updatedAt: number;
+}
+
+const videoKey = (courseId: string, lessonId: string) => `${courseId}::${lessonId}`;
+
+/** Last saved playback position (seconds) for one course video. */
+export async function getVideoPosition(courseId: string, lessonId: string): Promise<VideoProgressEntry | null> {
+  const map = await getSetting<Record<string, VideoProgressEntry>>("videoProgress");
+  const entry = map?.[videoKey(courseId, lessonId)];
+  return entry && Number.isFinite(entry.time) && entry.time >= 0 ? entry : null;
+}
+
+/** Saves (or clears when finished/near start) the playback position for one course video. */
+export async function setVideoPosition(courseId: string, lessonId: string, time: number, duration?: number): Promise<void> {
+  if (!Number.isFinite(time) || time < 0) return;
+  const map = { ...((await getSetting<Record<string, VideoProgressEntry>>("videoProgress")) ?? {}) };
+  const key = videoKey(courseId, lessonId);
+  const finished = Number.isFinite(duration) && (duration as number) > 10 && time >= (duration as number) * 0.96;
+  if (time < 3 || finished) {
+    delete map[key];
+  } else {
+    map[key] = { time: Math.floor(time), updatedAt: Date.now() };
+  }
+  await setSetting("videoProgress", map);
 }
 
 export interface SectionSummary {

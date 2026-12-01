@@ -85,7 +85,11 @@ export function ChapterLesson({ view }: { view: ChapterView }) {
         if (b.t === "video") {
           return (
             <figure key={i} className="my-4 first:mt-0">
-              <LessonVideo src={`/api/courses/video?id=${encodeURIComponent(course.id)}&lesson=${encodeURIComponent(b.lesson)}`} />
+              <LessonVideo
+                courseId={course.id}
+                lessonId={b.lesson}
+                src={`/api/courses/video?id=${encodeURIComponent(course.id)}&lesson=${encodeURIComponent(b.lesson)}`}
+              />
               <figcaption className="mt-1 text-caption text-ink-soft">{b.title}</figcaption>
             </figure>
           );

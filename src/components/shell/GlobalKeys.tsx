@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Dialog, Kbd } from "@/components/ui/Dialog";
 import { DESTINATIONS } from "./nav";
-import { OPEN_SHORTCUTS, dialogOpen, openPalette, typingInto } from "./events";
+import { OPEN_SHORTCUTS, dialogOpen, inMedia, openPalette, typingInto } from "./events";
 
 const BOARD: [string[], string][] = [
   [["←", "→"], "Previous and next move"],
@@ -44,7 +44,7 @@ export function GlobalKeys() {
         openPalette();
         return;
       }
-      if (e.ctrlKey || e.metaKey || e.altKey || typingInto(e.target) || dialogOpen()) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || typingInto(e.target) || inMedia(e.target) || dialogOpen()) return;
       if (e.key === "?") {
         e.preventDefault();
         setSheet(true);
