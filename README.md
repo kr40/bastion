@@ -29,9 +29,9 @@ Connect your **Chess.com** or **Lichess** username, and Bastion reviews your gam
 
 ---
 
-## Get Started (3 Steps)
+## Quick Start
 
-You'll need **[Node.js 22+](https://nodejs.org/)** and **[Rust](https://rustup.rs/)** *(needed once to build the fast local database engine)*.
+Requires **[Node.js 22+](https://nodejs.org/)** and **[Rust (`cargo`)](https://rustup.rs/)** *(needed once to build the native reference-database engine)*.
 
 ```bash
 git clone https://github.com/kr40/bastion.git
@@ -39,47 +39,84 @@ cd bastion
 npm install && npm run build && npm start
 ```
 
-Open **`http://localhost:3000`** in your browser. The quick setup wizard will ask your experience level, let you connect Chess.com or Lichess, and walk you through any optional add-ons.
+Open **`http://localhost:3000`**. The first-run setup wizard asks your playing level, lets you connect Chess.com and/or Lichess (and pick or import a PGN repertoire if you're 1200+), and walks through optional tools.
 
-*(Developing locally? Use `npm run dev` instead of `npm run build && npm start`.)*
+*(For local development with hot reload, run `npm run dev`.)*
 
 ---
 
-## Optional Add-Ons
+## Optional Add-Ons & Datasets
 
-Bastion works right out of the box with built-in Stockfish, starter puzzles, and online endgame tablebases. Whenever you want more, everything below can be added right from **Settings** or **`/welcome?step=tools`**:
+Bastion ships with browser Stockfish (depth 18), starter puzzles, and online 7-piece tablebases. Every integration below is optional and configurable from **Settings** or **`/welcome?step=tools`**:
 
-<details>
-<summary><strong>Engines, 6.2M offline puzzles, tablebases, books, Maia-3, and AI coach</strong></summary>
-
-| Add-on | Why you might want it | Where to get it |
+| Add-on | Capability | Setup |
 |---|---|---|
-| **Native Stockfish** | Faster, deeper game reviews on your CPU | [stockfishchess.org/download](https://stockfishchess.org/download/) → add in **Settings → Engine** |
-| **Syzygy Tablebases** | Instant offline 3–5 piece endgame verdicts | `npm run tablebases -- --small` (4 MB) or `npm run tablebases` (940 MB), or one-click in `/welcome?step=tools` |
-| **6.2M Lichess Puzzles** | Huge offline bank by theme & opening | Download `lichess_db_puzzle.csv.zst` from [database.lichess.org/#puzzles](https://database.lichess.org/#puzzles) into `data-src/puzzles/` → `npm run puzzles:import` |
-| **Master Game Databases** | Search 20M+ games in `<1s` with Rust | Download PGNs from [Lumbra's Gigabase](https://lumbrasgigabase.com/) or [Lichess Database](https://database.lichess.org/) → import in **Databases** |
-| **Polyglot Books (`.bin`)** | Opening book moves & realistic practice bots | Free books at [ChrisWhittington/polyglot-books](https://github.com/ChrisWhittington/polyglot-books) → link in **Settings → Opening books** |
-| **Maia-3 Opponent** | Play against human-like bots at any rating | [CSSLab/maia-chess](https://github.com/CSSLab/maia-chess) (local CPU or remote GPU via `scripts/maia-server.py --http`) |
-| **AI Coach & Explorer** | Optional board-aware coach & rating stats | Bring your own key in **Settings**: [Gemini](https://aistudio.google.com/apikey), [Claude](https://console.anthropic.com/), or [Lichess token](https://lichess.org/account/oauth/token) |
-
-</details>
+| **Native Stockfish** | Multi-core local or remote UCI analysis & faster background game reviews | Install from [stockfishchess.org/download](https://stockfishchess.org/download/) and select in **Settings → Engine** (or run `npm run setup -- --stockfish`). |
+| **Syzygy Tablebases** | Sub-millisecond offline 3–5 piece endgame verdicts (plus optional remote 6-piece server) | Run `npm run tablebases -- --small` (3–4 pieces, ~4 MB) or `npm run tablebases` (3–5 pieces, ~940 MB), or trigger in `/welcome?step=tools`. |
+| **Lichess 6.2M Puzzles** | Full offline puzzle bank indexed across 73 themes & opening tags | Download `lichess_db_puzzle.csv.zst` (~310 MB) from [database.lichess.org/#puzzles](https://database.lichess.org/#puzzles) into `data-src/puzzles/` and run `npm run puzzles:import`. |
+| **Reference Databases** | Sub-second search across 20M+ master games, opening trees, player pages & Guess the Move | Download PGNs from [Lumbra's Gigabase](https://lumbrasgigabase.com/) or [Lichess Database](https://database.lichess.org/) and import via **Databases → Add a database**. |
+| **Polyglot Books (`.bin`)** | Instant book moves on the analysis board & realistic practice opponents | Download free `.bin` books from [ChrisWhittington/polyglot-books](https://github.com/ChrisWhittington/polyglot-books) and link in **Settings → Opening books**. |
+| **Maia-3 Opponent** | Rating-calibrated human move predictions & sparring opponents | Install [CSSLab/maia-chess](https://github.com/CSSLab/maia-chess) locally (CPU works for `5M`/`23M`) or serve `scripts/maia-server.py --http` on a GPU PC over Tailscale with automatic local fallback. |
+| **AI Coach & APIs** | Board-aware AI coach, rating-filtered Lichess Explorer, Watch streams | Bring your own keys in **Settings**: [Gemini](https://aistudio.google.com/apikey), [Claude](https://console.anthropic.com/), [Lichess personal token](https://lichess.org/account/oauth/token), YouTube/Twitch. |
 
 ---
 
-## Run 24/7 on a Home Server + Phone PWA
+## Architecture & Tech Stack
 
-Want Bastion on your phone and desktop anytime? Host it privately on a spare Linux laptop, mini-PC, or Raspberry Pi behind **Tailscale Serve** (automatic private HTTPS + installable Android/desktop PWA, with optional desktop GPU/Stockfish offload):
+- **Web App:** Next.js 16 (App Router, Cache Components / PPR), React 19, TypeScript, Tailwind CSS 4
+- **Chess Core:** `chessground` (board UI), `chessops` (rules, FEN/PGN/SAN), `ts-fsrs` (spaced repetition), `stockfish` WASM + local/remote UCI WebSocket bridge (`engine-bridge/engine-bridge.mjs`)
+- **Database:** SQLite via Drizzle ORM & `@libsql/client` (`WAL` mode, sequential `PRAGMA` tuning, local `data/bastion.db`)
+- **Rust Reference Engine (`engine/`):** Compiled native helper (`bastion-engine`) using `shakmaty`, `shakmaty-syzygy`, `pgn-reader`, `rusqlite`, and `memmap2` — communicates over newline-delimited JSON on stdin/stdout and searches 20M+ indexed games in well under a second.
 
-- **24/7 Linux + Tailscale + PWA Guide:** [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md)
-- **Remote UCI Engine Bridge:** [docs/ENGINE-SERVER.md](docs/ENGINE-SERVER.md)
+### Data Layout (`data/`, git-ignored)
+
+- `data/bastion.db` — SQLite database (games, reviews, FSRS cards, repertoire, puzzle bank, settings)
+- `data/refdb/` — Indexed reference databases built by `bastion-engine`
+- `data/syzygy/` — Local Syzygy `.rtbw`/`.rtbz` endgame tables
+- `data/courses/` — User-imported PGN/book courses (`npm run course:import`)
+- `data/photos/` — Cached player portraits
+
+---
+
+## Commands & Environment Variables
+
+| Command | Description |
+|---|---|
+| `npm run setup` | Check Node/Rust prerequisites, install deps, build `bastion-engine`, and initialize SQLite |
+| `npm run build` / `npm start` | Production build & start (use `npm run start:local` to bind `127.0.0.1` only) |
+| `npm run dev` | Local development server with hot reload |
+| `npm test` | Run the Vitest suite (`1,000` tests across chess logic, lessons, bridge, and SQLite) |
+| `npm run lint` | Run ESLint across `src/` |
+| `npm run engine:build` / `npm run engine:test` | Build or test the Rust reference-database engine |
+| `npm run validate:lessons` | Validate every lesson and endgame against Stockfish and tablebases |
+| `npm run puzzles:import` | Import `data-src/puzzles/lichess_db_puzzle.csv.zst` into SQLite |
+| `npm run tablebases` | Download 3–5 piece Syzygy tables (`-- --small` for 3–4 pieces) |
+| `npm run db:generate` / `npm run db:migrate` | Generate or apply Drizzle SQLite migrations |
+
+Optional environment variables (see [.env.example](.env.example)):
+
+- `BASTION_DATA_DIR` — store `data/` outside the repository checkout
+- `DATABASE_URL` — explicit SQLite file path override
+- `BASTION_BRIDGE_PORT` — pin a fixed port (e.g. `8765`) for the local UCI WebSocket bridge behind `tailscale serve`
+- `BASTION_SYZYGY_DIR`, `BASTION_MAIA_PYTHON`, `BASTION_ENGINE_BIN`, `BASTION_REFDB_DIR` — explicit path overrides
+
+---
+
+## Self-Hosting 24/7 & Remote Compute
+
+Bastion is designed to run 24/7 on a spare Linux machine behind **Tailscale Serve**, giving you private automatic HTTPS/WSS across phone and desktop with installable PWA support (`src/app/manifest.ts`) and optional desktop GPU/Stockfish offloading:
+
+- **24/7 Linux + `systemd` + Tailscale Serve + PWA Guide:** [docs/SELF-HOSTING.md](docs/SELF-HOSTING.md) (`deploy/bastion.service`)
+- **Standalone Remote UCI Engine Bridge (`engine-bridge/`):** [docs/ENGINE-SERVER.md](docs/ENGINE-SERVER.md)
 - **Design Principles:** [docs/DESIGN.md](docs/DESIGN.md)
 
 ---
 
-## Privacy & Local Data
+## Privacy & Backups
 
-- **No accounts, no cloud, no telemetry.** Your games, reviews, puzzles, and progress live in one local SQLite folder (`data/`), completely ignored by Git.
-- **Portable backups:** Export or restore a backup anytime in **Settings → Your data** (API keys and local file paths are excluded automatically).
+- **No accounts, no cloud, no telemetry.** Network calls only occur for features you trigger (public Chess.com/Lichess game sync, online 6–7 piece tablebases, live broadcasts, or your own BYOK AI coach).
+- **Same-origin CSRF guard:** `src/proxy.ts` enforces same-origin checks on all mutating `/api/*` requests (with `x-forwarded-host` support for Tailscale Serve).
+- **Portable backups:** Export/restore JSON backups anytime in **Settings → Your data**. API keys, tokens, and machine-specific file paths (`LOCAL_SETTINGS`) are automatically excluded.
 
 ---
 
@@ -87,6 +124,6 @@ Want Bastion on your phone and desktop anytime? Host it privately on a spare Lin
 
 Bastion is free and open-source software licensed under the **GNU General Public License v3.0 or later (`GPL-3.0-or-later`)** — see [LICENSE](LICENSE).
 
-For full attribution of Chessground, Chessops, Stockfish, Lichess piece sets & sound packs, and third-party APIs, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+For full attribution of Chessground, Chessops, Stockfish, `shakmaty`, Lichess piece sets & sound packs (including non-commercial artwork license notices), and third-party API terms, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 *Bastion is an independent open-source project and is not affiliated with, sponsored by, or endorsed by Chess.com or Lichess.*
