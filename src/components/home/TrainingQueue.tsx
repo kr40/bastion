@@ -15,8 +15,6 @@ export interface QueueData {
   next: TodayStep | null;
 }
 
-const sectionTitle = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line-strong pb-2 [&>h2]:whitespace-nowrap";
-
 /**
  * Today's training queue with the 15 / 30 / 45 min picker. Changing the time
  * saves the preference and applies the newly fitted queue directly from the
@@ -70,11 +68,24 @@ export function TrainingQueue({ initial }: { initial: QueueData }) {
 
   return (
     <section aria-labelledby="queue-heading" className="rounded-2xl border border-line bg-surface p-4 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-      <div className={sectionTitle}>
-        <h2 id="queue-heading" className="text-h3">
-          Training queue
-        </h2>
-        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+      <div className="flex flex-col gap-2.5 border-b border-line-strong pb-3 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-3 sm:gap-y-1 sm:pb-2">
+        <div className="flex items-center justify-between gap-3 sm:contents">
+          <h2 id="queue-heading" className="whitespace-nowrap text-h3">
+            Training queue
+          </h2>
+          <p className="tabular flex items-center gap-2 whitespace-nowrap text-small text-ink-soft sm:hidden">
+            <ProgressDots
+              done={queue.steps.length - left.length}
+              total={queue.steps.length}
+              label={left.length === 0 ? "All done for today" : `${left.length} of ${queue.steps.length} still to do, about ${queue.minutes} minutes`}
+            />
+            {left.length === 0 ? "Done" : `${queue.minutes} min`}
+          </p>
+        </div>
+        <div className="sm:hidden">
+          <BudgetPicker value={chosen} onSelect={selectBudget} fullWidth />
+        </div>
+        <div className="hidden flex-wrap items-center justify-end gap-x-3 gap-y-1 sm:flex">
           <p className="tabular flex items-center gap-2 whitespace-nowrap text-small text-ink-soft">
             <ProgressDots
               done={queue.steps.length - left.length}

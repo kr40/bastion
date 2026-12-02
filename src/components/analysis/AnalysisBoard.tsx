@@ -1458,7 +1458,7 @@ export function AnalysisBoard({
           mainIds.length > 0 ? (
             <MobileMoveRibbon
               moves={mainIds.map((id) => ({
-                ply: tree.nodes[id].ply,
+                ply: tree.nodes[id].ply + 1,
                 san: tree.nodes[id].san,
                 kind: kindOfNode.get(id),
               }))}

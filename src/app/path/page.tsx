@@ -17,11 +17,32 @@ export const metadata: Metadata = { title: "Road to 2000" };
 
 const START = LEVELS[0].from;
 const END = LEVELS.at(-1)!.to;
-const at = (rating: number) => Math.max(0, Math.min(100, ((rating - START) / (END - START)) * 100));
+const MARKS = [START, ...LEVELS.map((l) => l.to)];
 
-/** The road itself: 700 to 2000 with each milestone marked and your rating placed on it. */
+/**
+ * Places each milestone stop at an even visual interval along the road (0%..100%) and interpolates
+ * any rating smoothly inside its milestone segment. This guarantees tick labels (including 1000/1200
+ * and 2000/2200) always have equal breathing room and never collide on narrow phone screens.
+ */
+function at(rating: number): number {
+  const n = MARKS.length - 1;
+  if (n <= 0) return 0;
+  if (rating <= MARKS[0]) return 0;
+  if (rating >= MARKS[n]) return 100;
+  for (let i = 0; i < n; i++) {
+    const a = MARKS[i];
+    const b = MARKS[i + 1];
+    if (rating <= b) {
+      const t = b === a ? 0 : (rating - a) / (b - a);
+      return ((i + t) / n) * 100;
+    }
+  }
+  return 100;
+}
+
+/** The road itself: 700 to 2000+ with each milestone marked and your rating placed on it. */
 function Road({ rating, levels, current }: { rating: PathRating; levels: LevelState[]; current: number }) {
-  const marks = [START, ...LEVELS.map((l) => l.to)];
+  const marks = MARKS;
   const now = rating.now;
   return (
     <div
@@ -31,7 +52,7 @@ function Road({ rating, levels, current }: { rating: PathRating; levels: LevelSt
           ? `The road runs from ${START} to ${END}. No rated games yet, so your rating isn't on it.`
           : `Your ${rating.speed} rating is ${now}, on a road from ${START} to ${END}. You're on milestone ${current + 1}, ${levels[current].level.from} to ${levels[current].level.to}.`
       }
-      className="relative mt-6 pb-8 pt-9"
+      className="relative mt-4 pb-6 pt-9 sm:mt-6 sm:pb-8"
     >
       <div className="relative h-2 rounded-full bg-surface-sunk">
         {/* Milestones behind you, then the stretch your rating has covered. */}
@@ -40,14 +61,24 @@ function Road({ rating, levels, current }: { rating: PathRating; levels: LevelSt
           <span key={m} aria-hidden className={`absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper ${now !== null && now >= m ? "bg-brass" : "bg-line-strong"}`} style={{ left: `${at(m)}%` }} />
         ))}
         {now !== null && (
-          <span aria-hidden className="absolute bottom-full mb-2 -translate-x-1/2 whitespace-nowrap rounded-control bg-ink px-2 py-0.5 text-caption font-semibold text-paper" style={{ left: `${Math.max(4, Math.min(96, at(now)))}%` }}>
+          <span
+            aria-hidden
+            className="absolute bottom-full mb-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink px-2.5 py-0.5 text-caption font-semibold text-paper sm:rounded-control sm:px-2"
+            style={{ left: `clamp(2.5rem, ${at(now)}%, calc(100% - 2.5rem))` }}
+          >
             You: {now}
           </span>
         )}
       </div>
-      <div aria-hidden className="relative mt-2 h-5">
+      <div aria-hidden className="relative mt-2.5 h-5">
         {marks.map((m, i) => (
-          <span key={m} className={`tabular absolute -translate-x-1/2 text-caption ${i === 0 ? "translate-x-0" : ""} ${i === marks.length - 1 ? "-translate-x-full" : ""} ${m === levels[current].level.to ? "font-semibold text-ink" : "text-ink-soft"}`} style={{ left: `${at(m)}%` }}>
+          <span
+            key={m}
+            className={`tabular absolute text-[11px] leading-none sm:text-caption ${
+              i === 0 ? "translate-x-0" : i === marks.length - 1 ? "-translate-x-full" : "-translate-x-1/2"
+            } ${m === levels[current].level.to ? "font-semibold text-ink" : "text-ink-soft"}`}
+            style={{ left: `${at(m)}%` }}
+          >
             {m}
           </span>
         ))}
@@ -60,13 +91,13 @@ function Checklist({ l }: { l: LevelState }) {
   return (
     <ul className="mt-2 border-t border-line">
       {l.items.map(({ item, done, need, complete }) => (
-        <li key={item.label} className="flex items-center gap-3 border-b border-line py-2 text-small">
+        <li key={item.label} className="flex items-center gap-2.5 border-b border-line py-2.5 text-small sm:gap-3 sm:py-2">
           {complete ? <Check aria-hidden className="size-4 shrink-0 text-good" /> : <Circle aria-hidden className="size-3.5 shrink-0 text-ink-faint" />}
           <Link href={item.href} className={`min-w-0 flex-1 underline-offset-2 hover:underline ${complete ? "text-ink-soft" : "font-semibold"}`}>
             {item.label}
             <span className="sr-only">{complete ? ", done" : ""}</span>
           </Link>
-          <ProgressBar done={Math.min(done, need)} total={need} count tone={complete ? "good" : "brass"} label={`${done} of ${need}`} className="flex w-32 shrink-0 sm:w-40" />
+          <ProgressBar done={Math.min(done, need)} total={need} count tone={complete ? "good" : "brass"} label={`${done} of ${need}`} className="flex w-24 shrink-0 sm:w-40" />
         </li>
       ))}
     </ul>
@@ -77,18 +108,22 @@ function Tests({ l }: { l: LevelState }) {
   return (
     <ul className="mt-2 border-t border-line">
       {l.tests.map((t) => (
-        <li key={t.test.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line py-2 text-small">
-          {t.passed ? <Check aria-hidden className="size-4 shrink-0 text-good" /> : <Circle aria-hidden className="size-3.5 shrink-0 text-ink-faint" />}
-          <span className={`min-w-0 flex-1 basis-40 ${t.passed ? "text-ink-soft" : "font-semibold"}`} title={t.status ?? "Not tried yet."}>
-            {t.test.title}
-            <span className="sr-only">{t.passed ? ", passed" : ", not passed yet"}</span>
+        <li key={t.test.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-line py-2.5 text-small sm:py-2">
+          <div className="flex min-w-0 flex-1 basis-44 items-center gap-2.5 sm:gap-3">
+            {t.passed ? <Check aria-hidden className="size-4 shrink-0 text-good" /> : <Circle aria-hidden className="size-3.5 shrink-0 text-ink-faint" />}
+            <span className={`min-w-0 flex-1 ${t.passed ? "text-ink-soft" : "font-semibold"}`} title={t.status ?? "Not tried yet."}>
+              {t.test.title}
+              <span className="sr-only">{t.passed ? ", passed" : ", not passed yet"}</span>
+            </span>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-2 pl-6 sm:pl-0">
+            <Link href={t.href} className="font-semibold text-brass-text underline-offset-2 hover:underline">
+              {["mate", "safety", "repertoire"].includes(t.test.kind) ? (t.passed ? "Take it again" : "Take the test") : t.passed ? "See the record" : "Where it's earned"}
+            </Link>
+            <Why label={`About the test: ${t.test.title}`}>
+              {t.test.detail} {t.status ?? "Not tried yet."}
+            </Why>
           </span>
-          <Link href={t.href} className="shrink-0 font-semibold text-brass-text underline-offset-2 hover:underline">
-            {["mate", "safety", "repertoire"].includes(t.test.kind) ? (t.passed ? "Take it again" : "Take the test") : t.passed ? "See the record" : "Where it's earned"}
-          </Link>
-          <Why label={`About the test: ${t.test.title}`}>
-            {t.test.detail} {t.status ?? "Not tried yet."}
-          </Why>
         </li>
       ))}
     </ul>
@@ -161,13 +196,15 @@ function Milestone({ l, index, rating, open, country }: { l: LevelState; index: 
   );
   if (open)
     return (
-      <section aria-labelledby={`${l.level.id}-heading`} className="rounded-panel border border-line-strong bg-surface px-6 py-5">
+      <section aria-labelledby={`${l.level.id}-heading`} className="rounded-2xl border border-line-strong bg-surface px-4 py-4 sm:rounded-panel sm:px-6 sm:py-5">
         <p className="text-small text-ink-soft">{l.level.beyond ? `After the road: ${l.level.from} and up` : `Milestone ${index + 1} of ${MILESTONES}: ${l.level.from} to ${l.level.to}`}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <h2 id={`${l.level.id}-heading`} className="font-display text-h2 leading-tight">
+        <div className="mt-1 flex items-start justify-between gap-2.5 sm:justify-start">
+          <h2 id={`${l.level.id}-heading`} className="font-display text-[1.5rem] leading-tight sm:text-h2">
             {l.level.title}
           </h2>
-          <Why label="Why this milestone">{l.level.why}</Why>
+          <span className="mt-1 shrink-0">
+            <Why label="Why this milestone">{l.level.why}</Why>
+          </span>
         </div>
         <div className="mt-3">
           <Standing l={l} rating={rating} />
@@ -193,7 +230,7 @@ async function Body() {
   const now = p.rating.now;
   return (
     <div className="mt-6 flex flex-col gap-8">
-      <div className="rounded-panel border border-line bg-surface px-5 pb-4 pt-2">
+      <div className="rounded-2xl border border-line bg-surface px-4 pb-4 pt-2 sm:rounded-panel sm:px-5">
         <Road rating={p.rating} levels={p.levels} current={p.current} />
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-body">
           {p.next ? (

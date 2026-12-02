@@ -10,9 +10,9 @@ export interface SegmentedOption<T extends string = string> {
   href?: string;
 }
 
-const TRACK = "inline-flex items-center rounded-control border border-line bg-surface-sunk p-0.5";
-const ITEM_BASE = "inline-flex items-center justify-center rounded-[5px] font-semibold transition-colors";
-const ITEM_ACTIVE = "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]";
+const TRACK = "inline-flex items-center rounded-full border border-line bg-surface-sunk p-0.5 sm:rounded-control";
+const ITEM_BASE = "inline-flex items-center justify-center rounded-full font-semibold transition-colors sm:rounded-[5px]";
+const ITEM_ACTIVE = "border border-brass/50 bg-brass-wash text-ink shadow-[var(--shadow-xs)] sm:border-line-strong/80 sm:bg-surface";
 const ITEM_IDLE = "border border-transparent text-ink-soft hover:text-ink";
 
 /**

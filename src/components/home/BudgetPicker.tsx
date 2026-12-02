@@ -12,7 +12,17 @@ const BUDGETS = [
 ] as const;
 
 /** How long you want to train today: the queue grows or shrinks to fit. */
-export function BudgetPicker({ value, onSelect }: { value: 15 | 30 | 45; onSelect?: (m: 15 | 30 | 45) => void }) {
+export function BudgetPicker({
+  value,
+  onSelect,
+  fullWidth = false,
+  className = "",
+}: {
+  value: 15 | 30 | 45;
+  onSelect?: (m: 15 | 30 | 45) => void;
+  fullWidth?: boolean;
+  className?: string;
+}) {
   const router = useRouter();
   const [local, setLocal] = useState(value);
   const chosen = onSelect ? value : local;
@@ -23,7 +33,8 @@ export function BudgetPicker({ value, onSelect }: { value: 15 | 30 | 45; onSelec
       label="Time for today"
       value={String(chosen) as "15" | "30" | "45"}
       options={BUDGETS}
-      className="shrink-0"
+      fullWidth={fullWidth}
+      className={`shrink-0 ${className}`}
       onChange={async (v) => {
         const m = Number(v) as 15 | 30 | 45;
         if (m === chosen) return;

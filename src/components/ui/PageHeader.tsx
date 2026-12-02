@@ -23,7 +23,7 @@ export function PageHeader({
         <h1 className="text-[1.75rem] leading-[1.15] sm:text-h2">{title}</h1>
         {tabs}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{actions}</div>}
       {/* The line about the page goes under its title, on every page: beside the title it read as part of it. */}
       {meta && <div className="-mt-1.5 basis-full text-small text-ink-soft">{meta}</div>}
     </header>

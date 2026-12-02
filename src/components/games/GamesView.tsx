@@ -211,11 +211,22 @@ export function GamesView() {
         actions={
           <>
             {connected.length > 0 && (
-              <Button variant="primary" disabled={fetching} onClick={() => void fetchNew()} icon={<RefreshCw aria-hidden className={`size-4 ${fetching ? "animate-spin" : ""}`} />}>
+              <Button
+                variant="primary"
+                disabled={fetching}
+                onClick={() => void fetchNew()}
+                icon={<RefreshCw aria-hidden className={`size-4 ${fetching ? "animate-spin" : ""}`} />}
+                className="flex-1 justify-center rounded-full sm:flex-none sm:rounded-control"
+              >
                 {fetching ? "Fetching…" : "Fetch new games"}
               </Button>
             )}
-            <Button variant="secondary" onClick={() => setImporting(true)} icon={<Download aria-hidden className="size-4" />}>
+            <Button
+              variant="secondary"
+              onClick={() => setImporting(true)}
+              icon={<Download aria-hidden className="size-4" />}
+              className="flex-1 justify-center rounded-full sm:flex-none sm:rounded-control"
+            >
               Import games
             </Button>
           </>

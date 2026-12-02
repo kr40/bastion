@@ -136,14 +136,14 @@ async function Workbench() {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-10">
-          <section aria-labelledby="path-heading" className="flex items-center gap-4 rounded-panel border border-line-strong bg-surface px-5 py-4">
+          <section aria-labelledby="path-heading" className="flex items-center gap-4 rounded-2xl border border-line-strong bg-surface px-4 py-4 sm:rounded-panel sm:px-5">
             <ProgressRing percent={t.path.checklist} size={52} label={`${t.path.checklist}% of this milestone's checklist done`} />
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 id="path-heading" className="text-body font-semibold">
+              <div className="flex items-baseline justify-between gap-x-3 gap-y-1">
+                <h2 id="path-heading" className="min-w-0 text-body font-semibold leading-snug">
                   Road to 2000: {t.path.from} to {t.path.to}
                 </h2>
-                <Link href="/path" className="text-small font-semibold text-brass-text underline-offset-4 hover:underline">
+                <Link href="/path" className="shrink-0 whitespace-nowrap text-small font-semibold text-brass-text underline-offset-4 hover:underline">
                   The road
                 </Link>
               </div>
@@ -181,7 +181,7 @@ async function Workbench() {
           />
 
           {course && (
-            <section aria-labelledby="course-heading" className="rounded-panel border border-line bg-surface px-5 py-4">
+            <section aria-labelledby="course-heading" className="rounded-2xl border border-line bg-surface px-4 py-4 sm:rounded-panel sm:px-5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2 id="course-heading" className="text-h3">
                   Your course
@@ -192,14 +192,14 @@ async function Workbench() {
               </div>
               <p className="mt-1 text-body font-semibold">{course.title}</p>
               {course.total > 0 && <ProgressBar done={course.solved} total={course.total} count label={`${course.solved.toLocaleString("en-GB")} of ${course.total.toLocaleString("en-GB")} exercises solved`} className="mt-2 flex w-full max-w-sm" />}
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                 {course.exercise !== null && (
-                  <ButtonLink href={`/learn/my-courses/${course.id}/solve?n=${course.exercise}`} variant="secondary">
+                  <ButtonLink href={`/learn/my-courses/${course.id}/solve?n=${course.exercise}`} variant="secondary" className="h-11 w-full justify-center rounded-full sm:h-10 sm:w-auto sm:rounded-control">
                     Continue at exercise {course.exercise}
                   </ButtonLink>
                 )}
                 {course.section && (
-                  <ButtonLink href={course.section.href} variant="quiet">
+                  <ButtonLink href={course.section.href} variant="quiet" className="h-10 w-full justify-center rounded-full sm:w-auto sm:rounded-control">
                     Read: {course.section.title}
                   </ButtonLink>
                 )}
@@ -265,7 +265,7 @@ async function Workbench() {
             {work.length === 0 ? (
               <p className="mt-3 text-small text-ink-soft">Once a few of your games are analyzed, the patterns behind your lost points show here.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">
+              <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface sm:rounded-panel">
                 {work.map((i) => (
                   <li key={i.id} className="px-4 py-3">
                     <div className="flex flex-wrap items-start gap-x-2 gap-y-1">
