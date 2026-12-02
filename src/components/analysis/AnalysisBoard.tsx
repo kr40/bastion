@@ -17,6 +17,7 @@ import { CoachGamePass } from "@/components/coach/CoachGamePass";
 import { DebriefCard } from "@/components/review/DebriefCard";
 import { LeftBookNote } from "@/components/review/LeftBookNote";
 import { EvalGraph } from "@/components/review/EvalGraph";
+import { MobileMoveRibbon } from "@/components/review/MobileMoveRibbon";
 import type { LeftBook } from "@/server/repertoire";
 import { clockText, tookText } from "@/lib/games/clock";
 import { GameFacts } from "@/components/game/GameFacts";
@@ -1453,6 +1454,22 @@ export function AnalysisBoard({
         }
         boardTop={bar(orientation === "white" ? "black" : "white")}
         boardBottom={bar(orientation)}
+        mobileRibbon={
+          mainIds.length > 0 ? (
+            <MobileMoveRibbon
+              moves={mainIds.map((id) => ({
+                ply: tree.nodes[id].ply,
+                san: tree.nodes[id].san,
+                kind: kindOfNode.get(id),
+              }))}
+              selectedPly={gameAt >= 0 ? gameAt : null}
+              onSelect={(i) => {
+                const targetId = mainIds[i];
+                if (targetId !== undefined) selectNode(targetId);
+              }}
+            />
+          ) : undefined
+        }
         back={
           backTo ??
           backFrom(params.get("from")) ??

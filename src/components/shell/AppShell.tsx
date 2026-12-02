@@ -1,17 +1,20 @@
 "use client";
 
 import { TrailKeeper } from "./TrailKeeper";
-import { ChevronRight, Crosshair, GraduationCap, House, Keyboard, LifeBuoy, type LucideIcon, Menu, MessageCircleQuestion, PanelLeftClose, PanelLeftOpen, Search, Settings, SlidersHorizontal, Star, Swords } from "lucide-react";
+import { Check, ChevronRight, Crosshair, GraduationCap, House, Keyboard, LifeBuoy, type LucideIcon, Menu, MessageCircleQuestion, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings, SlidersHorizontal, Star, Sun, Swords, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { toggleMenuFavorite, useMenuFavorites } from "@/lib/favorites";
+import { haptic } from "@/lib/haptics";
 import { useExperience, usePref } from "@/lib/prefs";
+import { playMoveSound } from "@/lib/sound";
 import { useCoachAvailable } from "@/lib/coach/screen";
 import { Figurine } from "@/components/board/MoveText";
 import { AskCoach, AskCoachHeaderButton, AskCoachRailButton } from "@/components/coach/AskCoach";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { SoundToggle } from "@/components/ui/SoundToggle";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { ThemeToggle, useTheme } from "@/components/ui/ThemeToggle";
 import { CommandPalette } from "./CommandPalette";
 import { AutoSync } from "./AutoSync";
 import { GlobalKeys } from "./GlobalKeys";
@@ -438,28 +441,56 @@ function Rail() {
   );
 }
 
+const CLOSE_SHEETS_EVENT = "bastion:close-mobile-sheets";
+const mobileIconBtn = "grid size-11 place-items-center rounded-full text-ink-soft transition-colors active:scale-95 active:bg-surface-sunk hover:bg-surface-sunk hover:text-ink";
+
 function MobileHeader() {
   return (
-    <header className="app-mobile-header flex items-center justify-between px-4 pt-4 lg:hidden">
-      <Wordmark />
-      <div className="flex items-center">
-        <button type="button" onClick={openPalette} aria-label="Search" className={iconButton}>
-          <Search aria-hidden className="size-4" />
-        </button>
-        <AskCoachHeaderButton className={iconButton} />
-        <ThemeToggle />
-        <SoundToggle />
-        <Link href="/settings" aria-label="Settings" className={iconButton}>
-          <Settings aria-hidden className="size-4" />
-        </Link>
+    <header className="app-mobile-header sticky top-0 z-40 border-b border-line/60 bg-paper/92 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
+      <div className="flex h-14 items-center justify-between px-3">
+        <div
+          onClick={() => {
+            haptic("tap");
+            window.dispatchEvent(new Event(CLOSE_SHEETS_EVENT));
+          }}
+        >
+          <Wordmark />
+        </div>
+        <div className="flex items-center gap-0.5">
+          <button
+            type="button"
+            onClick={() => {
+              haptic("tap");
+              window.dispatchEvent(new Event(CLOSE_SHEETS_EVENT));
+              openPalette();
+            }}
+            aria-label="Search"
+            className={mobileIconBtn}
+          >
+            <Search aria-hidden className="size-5" strokeWidth={2} />
+          </button>
+          <AskCoachHeaderButton className={mobileIconBtn} />
+          <Link
+            href="/settings"
+            onClick={() => {
+              haptic("tap");
+              window.dispatchEvent(new Event(CLOSE_SHEETS_EVENT));
+            }}
+            aria-label="Settings"
+            className={mobileIconBtn}
+          >
+            <Settings aria-hidden className="size-5" strokeWidth={2} />
+          </Link>
+        </div>
       </div>
     </header>
   );
 }
 
 /**
- * Phone tabs: Today, Learn, My games, Train, and More — fixed across both Learner and Advanced modes
- * so muscle memory never shifts when switching modes. More holds Watch, plus Repertoire & Reference in 1200+ mode.
+ * Material Design 3 (M3) Navigation Bar: Today, Learn, My games, Train, and More — fixed across both
+ * Learner and Advanced modes so muscle memory never shifts. Active destination uses the canonical
+ * 64×32px M3 stadium pill indicator; launcher menus use M3 Modal Bottom Sheets with drag-to-dismiss.
  */
 interface Tab {
   id: string;
@@ -473,112 +504,309 @@ const TABS: Tab[] = [
   { id: "learn", label: "Learn", Icon: GraduationCap, groups: group("learn") },
   { id: "games", label: "My games", Icon: Swords, groups: group("games") },
   { id: "play", label: "Train", Icon: Crosshair, groups: group("play") },
-  { id: "more", label: "More", Icon: Menu, groups: group("watch", "repertoire", "reference"), extra: FOOTER_ITEMS },
+  { id: "more", label: "More", Icon: Menu, groups: group("watch", "repertoire", "reference"), extra: FOOTER_ITEMS.filter((i) => i.href !== "/settings" && i.href !== "/coach") },
 ];
+
+const THEME_ORDER = ["system", "light", "dark"] as const;
+const THEME_LABEL = { system: "Auto theme", light: "Light", dark: "Dark" } as const;
+
+function MobileMoreQuickControls() {
+  const [theme, setTheme] = useTheme();
+  const [soundOn, setSoundOn] = usePref("sound");
+  const { isAdvanced, setMode } = useExperience();
+  const nextTheme = THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length];
+  const ThemeIcon = theme === "light" ? Sun : theme === "dark" ? Moon : Monitor;
+
+  return (
+    <div className="mb-3 flex flex-col gap-2.5">
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            haptic("tap");
+            setTheme(nextTheme);
+          }}
+          className="m3-press flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-surface-sunk/70 px-3.5 text-small font-semibold text-ink"
+        >
+          <ThemeIcon aria-hidden className="size-4 text-brass-text" />
+          <span>{THEME_LABEL[theme]}</span>
+        </button>
+        <button
+          type="button"
+          aria-pressed={soundOn}
+          onClick={() => {
+            const next = !soundOn;
+            setSoundOn(next);
+            if (next) setTimeout(() => playMoveSound("move"), 0);
+          }}
+          className={`m3-press flex h-11 items-center justify-center gap-2 rounded-full border px-3.5 text-small font-semibold transition-colors ${
+            soundOn ? "border-brass/40 bg-brass-wash text-ink" : "border-line bg-surface-sunk/70 text-ink-soft"
+          }`}
+        >
+          {soundOn ? <Volume2 aria-hidden className="size-4 text-brass-text" /> : <VolumeX aria-hidden className="size-4" />}
+          <span>{soundOn ? "Sound on" : "Sound off"}</span>
+        </button>
+      </div>
+      {/* M3 Segmented Button for Learner / Advanced (1200+) */}
+      <div role="group" aria-label="Experience mode" className="grid grid-cols-2 overflow-hidden rounded-full border border-line-strong bg-surface-sunk/60 p-0.5">
+        <button
+          type="button"
+          aria-pressed={!isAdvanced}
+          onClick={() => {
+            haptic("tap");
+            setMode("learner");
+          }}
+          className={`flex h-10 items-center justify-center gap-1.5 rounded-full text-small font-semibold transition-colors ${
+            !isAdvanced ? "bg-brass-wash text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft"
+          }`}
+        >
+          {!isAdvanced && <Check aria-hidden className="size-3.5 text-brass-text" strokeWidth={2.5} />}
+          Learner (&lt;1200)
+        </button>
+        <button
+          type="button"
+          aria-pressed={isAdvanced}
+          onClick={() => {
+            haptic("tap");
+            setMode("advanced");
+          }}
+          className={`flex h-10 items-center justify-center gap-1.5 rounded-full text-small font-semibold transition-colors ${
+            isAdvanced ? "bg-brass-wash text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft"
+          }`}
+        >
+          {isAdvanced && <Check aria-hidden className="size-3.5 text-brass-text" strokeWidth={2.5} />}
+          Advanced (1200+)
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function TabBar() {
   const pathname = usePathname();
   const current = activeHref(pathname);
   const [sheet, setSheet] = useState<string | null>(null);
   const [shownFor, setShownFor] = useState(pathname);
-  // Going to a page closes the sheet.
   if (shownFor !== pathname) {
     setShownFor(pathname);
     setSheet(null);
   }
-  const { isAdvanced, setMode } = useExperience();
+
+  useEffect(() => {
+    const close = () => setSheet(null);
+    window.addEventListener(CLOSE_SHEETS_EVENT, close);
+    return () => window.removeEventListener(CLOSE_SHEETS_EVENT, close);
+  }, []);
+
+  const { isAdvanced } = useExperience();
+  const [favoritesEnabled] = usePref("menuFavorites");
+  const favorites = useMenuFavorites();
   const all = isAdvanced;
   const here = activeGroup(pathname);
   const activeTab = current === "/" ? "today" : (TABS.find((t) => (here && t.groups.includes(here)) || t.extra?.some((i) => i.href === current))?.id ?? null);
-  const open = TABS.find((t) => t.id === sheet);
+  const open = TABS.find((t) => t.id === sheet) ?? null;
+
+  const pinnedItems = favoritesEnabled
+    ? favorites
+        .map((href) => pinnableByHref(href))
+        .filter((x): x is NonNullable<typeof x> => !!x)
+    : [];
+
   return (
     <>
-      {open && (
-        <div className="animate-fade fixed inset-x-0 top-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[60] bg-[var(--scrim)] lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && setSheet(null)}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={open.label}
-            onKeyDown={(e) => e.key === "Escape" && setSheet(null)}
-            className="animate-sheet-up absolute inset-x-0 bottom-0 max-h-[75dvh] overflow-y-auto rounded-t-panel border-t border-line-strong bg-surface px-4 pb-4 pt-3 shadow-[var(--shadow-dialog)]"
-          >
-            <h2 className="px-2 pt-1 font-display text-h3">{open.label}</h2>
+      <BottomSheet open={!!open} onClose={() => setSheet(null)} label={open?.label ?? "Menu"} title={open?.label} aboveTabBar>
+        {open && open.id === "more" ? (
+          <div className="flex flex-col gap-3 pb-2">
+            <MobileMoreQuickControls />
+
+            {pinnedItems.length > 0 && (
+              <section aria-label="Favorites">
+                <h3 className="mb-2 flex items-center gap-1.5 px-1 text-caption font-semibold uppercase tracking-[0.06em] text-ink-soft">
+                  <Star aria-hidden className="size-3.5 fill-brass text-brass" />
+                  Favorites
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {pinnedItems.map((item) => {
+                    const isHere = current === item.href;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => {
+                          haptic("tap");
+                          setSheet(null);
+                        }}
+                        aria-current={isHere ? "page" : undefined}
+                        className={`m3-press inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-small font-semibold transition-colors ${
+                          isHere ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface-sunk/60 text-ink"
+                        }`}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {/* Organized 2-column M3 tonal launcher cards for Watch, Repertoire, Reference, Help */}
             {open.groups.map((g) => {
               const items = shownItems(g, all, current);
               if (items.length === 0) return null;
               return (
-              <section key={g.id} aria-label={g.label} className="mt-2">
-                {open.groups.length > 1 && <h3 className="px-2 pb-1 font-sans text-caption font-semibold text-ink-soft">{g.label}</h3>}
-                <ul>
-                  {items.map((i) => (
-                    <li key={i.href}>
-                      <Link href={i.href} aria-current={current === i.href ? "page" : undefined} className={`flex h-11 items-center rounded-control px-3 text-body transition-colors ${current === i.href ? "bg-surface-sunk font-semibold text-ink" : "text-ink"}`}>
-                        {g.items.length === 1 ? g.label : i.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                <section key={g.id} aria-label={g.label}>
+                  <h3 className="mb-2 px-1 text-caption font-semibold uppercase tracking-[0.06em] text-ink-soft">{g.label}</h3>
+                  <ul className="grid grid-cols-2 gap-2">
+                    {items.map((i) => {
+                      const isHere = current === i.href;
+                      return (
+                        <li key={i.href}>
+                          <Link
+                            href={i.href}
+                            onClick={() => {
+                              haptic("tap");
+                              setSheet(null);
+                            }}
+                            aria-current={isHere ? "page" : undefined}
+                            className={`m3-press flex min-h-[54px] items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-small font-semibold transition-colors ${
+                              isHere ? "border-brass/60 bg-brass-wash text-ink" : "border-line/80 bg-surface-sunk/55 text-ink"
+                            }`}
+                          >
+                            <span className={`grid size-8 shrink-0 place-items-center rounded-full ${isHere ? "bg-surface text-brass-text" : "bg-surface text-ink-soft"}`}>
+                              <g.Icon aria-hidden className="size-4" />
+                            </span>
+                            <span className="min-w-0 truncate">{g.items.length === 1 ? g.label : i.label}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
               );
             })}
-            {open.id === "more" && (
-              <div className="mt-3 border-t border-line pt-3">
-                <p className="px-2 pb-1.5 text-caption font-semibold text-ink-soft">Mode</p>
-                <div className="grid grid-cols-2 rounded-control border border-line bg-surface-sunk p-0.5">
-                  <button
-                    type="button"
-                    aria-pressed={!isAdvanced}
-                    onClick={() => setMode("learner")}
-                    className={`h-9 rounded-[5px] text-small font-semibold transition-colors ${!isAdvanced ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
-                  >
-                    Learner (&lt;1200)
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={isAdvanced}
-                    onClick={() => setMode("advanced")}
-                    className={`h-9 rounded-[5px] text-small font-semibold transition-colors ${isAdvanced ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
-                  >
-                    Advanced (1200+)
-                  </button>
-                </div>
+
+            {open.extra && open.extra.length > 0 && (
+              <div className="border-t border-line pt-2.5">
+                <ul className="grid grid-cols-2 gap-2">
+                  {open.extra.map((i) => {
+                    const isHere = current === i.href;
+                    return (
+                      <li key={i.href}>
+                        <Link
+                          href={i.href}
+                          onClick={() => {
+                            haptic("tap");
+                            setSheet(null);
+                          }}
+                          aria-current={isHere ? "page" : undefined}
+                          className={`m3-press flex min-h-[48px] items-center gap-2.5 rounded-2xl border px-3 py-2 text-small font-semibold transition-colors ${
+                            isHere ? "border-brass/60 bg-brass-wash text-ink" : "border-line/80 bg-surface-sunk/55 text-ink"
+                          }`}
+                        >
+                          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-ink-soft">
+                            <LifeBuoy aria-hidden className="size-4" />
+                          </span>
+                          <span className="truncate">{i.label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             )}
-            {open.extra && (
-              <ul className="mt-2 border-t border-line pt-2">
-                {open.extra.map((i) => (
-                  <li key={i.href}>
-                    <Link href={i.href} aria-current={current === i.href ? "page" : undefined} className={`flex h-11 items-center rounded-control px-3 text-body transition-colors ${current === i.href ? "bg-surface-sunk font-semibold text-ink" : "text-ink"}`}>
-                      {i.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
-        </div>
-      )}
-      <nav aria-label="Main" className="app-tab-bar fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-        <ul className="mx-auto grid max-w-lg grid-cols-5">
+        ) : open ? (
+          <div className="flex flex-col gap-1.5 pb-2">
+            {open.groups.map((g) => {
+              const items = shownItems(g, all, current);
+              if (items.length === 0) return null;
+              return (
+                <ul key={g.id} className="flex flex-col gap-1.5">
+                  {items.map((i) => {
+                    const isHere = current === i.href;
+                    return (
+                      <li key={i.href}>
+                        <Link
+                          href={i.href}
+                          onClick={() => {
+                            haptic("tap");
+                            setSheet(null);
+                          }}
+                          aria-current={isHere ? "page" : undefined}
+                          className={`m3-press flex min-h-[56px] items-center gap-3.5 rounded-2xl border px-3.5 py-2.5 transition-colors ${
+                            isHere ? "border-brass/50 bg-brass-wash text-ink" : "border-transparent bg-surface-sunk/45 text-ink active:bg-surface-sunk"
+                          }`}
+                        >
+                          <span className={`grid size-10 shrink-0 place-items-center rounded-full ${isHere ? "bg-surface text-brass-text shadow-[var(--shadow-xs)]" : "bg-surface text-ink-soft"}`}>
+                            <g.Icon aria-hidden className="size-5" />
+                          </span>
+                          <span className="min-w-0 flex-1 text-body font-semibold">{g.items.length === 1 ? g.label : i.label}</span>
+                          {isHere ? (
+                            <Check aria-hidden className="size-4 shrink-0 text-brass-text" strokeWidth={2.5} />
+                          ) : (
+                            <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-faint" />
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              );
+            })}
+          </div>
+        ) : null}
+      </BottomSheet>
+
+      <nav aria-label="Main" className="app-tab-bar fixed inset-x-0 bottom-0 z-50 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+        <ul className="mx-auto grid max-w-lg grid-cols-5 px-1">
           <li>
-            <Link href="/" aria-current={activeTab === "today" ? "page" : undefined} className={`flex h-16 flex-col items-center justify-center gap-1 text-[0.75rem] ${activeTab === "today" ? "font-semibold text-ink" : "text-ink-soft"}`}>
-              <House aria-hidden className={`size-5 ${activeTab === "today" ? "text-brass-text" : ""}`} strokeWidth={2} />
-              Today
+            <Link
+              href="/"
+              onClick={() => {
+                haptic("tap");
+                setSheet(null);
+              }}
+              aria-current={activeTab === "today" ? "page" : undefined}
+              className="group flex h-[76px] flex-col items-center justify-center gap-1"
+            >
+              <span
+                className={`grid h-8 w-16 place-items-center rounded-full transition-all duration-200 group-active:scale-95 ${
+                  activeTab === "today" && !sheet ? "bg-brass-wash text-brass-text" : "text-ink-soft"
+                }`}
+              >
+                <House aria-hidden className="size-[22px]" strokeWidth={activeTab === "today" && !sheet ? 2.25 : 1.75} />
+              </span>
+              <span className={`text-[12px] leading-none tracking-[0.01em] ${activeTab === "today" && !sheet ? "font-semibold text-ink" : "font-medium text-ink-soft"}`}>
+                Today
+              </span>
             </Link>
           </li>
           {TABS.map((t) => {
-            const here = activeTab === t.id;
+            const isOpen = sheet === t.id;
+            const isCurrent = activeTab === t.id && !sheet;
+            const lit = isOpen || isCurrent;
             return (
               <li key={t.id}>
                 <button
                   type="button"
-                  aria-expanded={sheet === t.id}
+                  aria-expanded={isOpen}
                   aria-haspopup="dialog"
-                  onClick={() => setSheet(sheet === t.id ? null : t.id)}
-                  className={`flex h-16 w-full flex-col items-center justify-center gap-1 text-[0.75rem] ${here || sheet === t.id ? "font-semibold text-ink" : "text-ink-soft"}`}
+                  onClick={() => {
+                    haptic("tap");
+                    setSheet(isOpen ? null : t.id);
+                  }}
+                  className="group flex h-[76px] w-full flex-col items-center justify-center gap-1"
                 >
-                  <t.Icon aria-hidden className={`size-5 ${here ? "text-brass-text" : ""}`} strokeWidth={2} />
-                  {t.label}
+                  <span
+                    className={`grid h-8 w-16 place-items-center rounded-full transition-all duration-200 group-active:scale-95 ${
+                      lit ? "bg-brass-wash text-brass-text" : "text-ink-soft"
+                    }`}
+                  >
+                    <t.Icon aria-hidden className="size-[22px]" strokeWidth={lit ? 2.25 : 1.75} />
+                  </span>
+                  <span className={`text-[12px] leading-none tracking-[0.01em] ${lit ? "font-semibold text-ink" : "font-medium text-ink-soft"}`}>
+                    {t.label}
+                  </span>
                 </button>
               </li>
             );
@@ -591,7 +819,6 @@ function TabBar() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  // First-launch setup gets the whole screen.
   // First-launch setup and the second-screen glance view get the whole screen.
   if (pathname.startsWith("/welcome") || pathname.startsWith("/glance")) return <main>{children}</main>;
   return (
@@ -599,7 +826,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Rail />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader />
-        <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-8 lg:pt-6">{children}</main>
+        <main className="app-main min-w-0 flex-1 px-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-8 lg:pb-8 lg:pt-6">{children}</main>
       </div>
       <TabBar />
       <AskCoach />

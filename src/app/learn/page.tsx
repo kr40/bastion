@@ -40,18 +40,23 @@ const ORDER = FOR.map((f) => f.id);
 const minutesOf = (o: Opening) => roundMinutes(o.chapters.reduce((n, c) => n + c.line.length, 0) / 4 + o.chapters.length);
 
 function Catalogue({ progress, only }: { progress: Progress; only: Category | null }) {
-  const pill = (current: boolean) => `inline-flex h-9 items-center rounded-[5px] px-3 text-small font-semibold transition-colors ${current ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`;
+  const pill = (current: boolean) =>
+    `inline-flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-small font-semibold transition-colors sm:rounded-[5px] sm:px-3 ${
+      current
+        ? "border border-brass/60 bg-brass-wash text-ink sm:border-line-strong/80 sm:bg-surface sm:shadow-[var(--shadow-xs)]"
+        : "border border-line bg-surface text-ink-soft sm:border-transparent sm:bg-transparent sm:hover:text-ink"
+    }`;
   return (
     <>
       <nav aria-label="What the opening is for" className="mt-5">
-        <ul className="inline-flex max-w-full flex-wrap rounded-control border border-line bg-surface-sunk p-0.5">
-          <li>
+        <ul className="no-scrollbar -mx-4 flex flex-nowrap gap-1.5 overflow-x-auto px-4 py-0.5 sm:mx-0 sm:inline-flex sm:max-w-full sm:flex-wrap sm:gap-0 sm:rounded-control sm:border sm:border-line sm:bg-surface-sunk sm:p-0.5">
+          <li className="shrink-0">
             <Link href="/learn" aria-current={only === null ? "true" : undefined} className={pill(only === null)}>
               All
             </Link>
           </li>
           {FOR.filter((f) => OPENINGS.some((o) => o.category === f.id)).map((f) => (
-            <li key={f.id}>
+            <li key={f.id} className="shrink-0">
               <Link href={`/learn?for=${f.id}`} aria-current={only === f.id ? "true" : undefined} className={pill(only === f.id)}>
                 {f.label}
               </Link>

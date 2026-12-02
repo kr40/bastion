@@ -34,6 +34,22 @@ export function useTheme(): [Theme, (t: Theme) => void] {
   return [theme, applyTheme];
 }
 
+/** Syncs <meta name="theme-color"> with the active M3 --paper surface so the Android status bar always matches Bastion. */
+export function syncThemeColor() {
+  if (typeof document === "undefined") return;
+  requestAnimationFrame(() => {
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+    if (!color) return;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    meta.content = color;
+  });
+}
+
 export function applyTheme(t: Theme) {
   try {
     if (t === "system") localStorage.removeItem("theme");
@@ -41,6 +57,7 @@ export function applyTheme(t: Theme) {
   } catch {}
   if (t === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = t;
+  syncThemeColor();
   listeners.forEach((l) => l());
 }
 

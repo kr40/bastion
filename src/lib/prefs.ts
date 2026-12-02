@@ -104,6 +104,19 @@ export function setChoice<K extends ChoiceKey>(key: K, value: Choice<K>) {
     localStorage.setItem(`choice:${key}`, value);
     document.documentElement.dataset[key] = value;
   } catch {}
+  if (key === "tint" && typeof document !== "undefined") {
+    requestAnimationFrame(() => {
+      const color = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+      if (!color) return;
+      let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]:not([media])');
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.name = "theme-color";
+        document.head.appendChild(meta);
+      }
+      meta.content = color;
+    });
+  }
   listeners.forEach((l) => l());
 }
 

@@ -245,45 +245,123 @@ export function GamesView() {
         </p>
       ) : (
         <div className="mt-4">
-          <DataTable
-            rows={shown}
-            columns={columns}
-            rowKey={(g) => g.id}
-            rowHref={(g) => `/games/${g.id}`}
-            storageKey="games"
-            initialSort={{ id: "played", dir: "desc" }}
-            maxHeight="calc(100dvh - 15rem)"
-            caption="Your games"
-            // No least width: columns are hidden by the table's width instead, so it never scrolls sideways.
-            minWidth="0"
-            toolbarLeft={
-              fresh > 0 ? (
-                <>
-                  <button
-                    type="button"
-                    aria-pressed={filter.fresh}
-                    onClick={() => setFilter({ ...filter, fresh: !filter.fresh })}
-                    title={filter.fresh ? "Show every game" : "Show only the games you haven't looked at"}
-                    className={`inline-flex h-8 items-center gap-2 rounded-control border px-3 font-semibold transition-colors ${filter.fresh ? "border-brass bg-brass-wash text-ink" : "border-line-strong text-ink hover:border-brass"}`}
-                  >
-                    <span aria-hidden className="size-2 rounded-full bg-brass" />
-                    {fresh} new
-                  </button>
-                  <button
-                    type="button"
-                    className="font-semibold text-ink-soft underline-offset-4 transition-colors hover:text-ink hover:underline"
-                    onClick={async () => {
-                      await fetch("/api/games/viewed", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ all: true }) }).catch(() => null);
-                      setFilter({ ...filter, fresh: false });
-                      void load();
-                    }}
-                  >
-                    Mark all as seen
-                  </button>
-                </>
-              ) : undefined
-            }
-          />
+          {/* Mobile (< md): Material Design 3 Match Card feed (zero horizontal table scrolling) */}
+          <div className="md:hidden">
+            {fresh > 0 && (
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  aria-pressed={filter.fresh}
+                  onClick={() => setFilter({ ...filter, fresh: !filter.fresh })}
+                  className={`inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-small font-semibold transition-colors ${
+                    filter.fresh ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface text-ink"
+                  }`}
+                >
+                  <span aria-hidden className="size-2 rounded-full bg-brass" />
+                  {fresh} new
+                </button>
+                <button
+                  type="button"
+                  className="text-small font-semibold text-ink-soft active:text-ink"
+                  onClick={async () => {
+                    await fetch("/api/games/viewed", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ all: true }) }).catch(() => null);
+                    setFilter({ ...filter, fresh: false });
+                    void load();
+                  }}
+                >
+                  Mark all as seen
+                </button>
+              </div>
+            )}
+            <ul aria-label="Your games" className="flex flex-col gap-2.5">
+              {shown.map((g) => {
+                const o = outcome(g);
+                const opp = opponent(g);
+                const mineAcc = g.accuracy && g.playerColor ? g.accuracy[g.playerColor] : null;
+                const analyzingNow = currentAnalysis?.gameId === g.id;
+                return (
+                  <li key={g.id}>
+                    <Link
+                      href={`/games/${g.id}`}
+                      className={`m3-press flex items-center gap-3 rounded-2xl border bg-surface px-3.5 py-3 ${
+                        g.unseen ? "border-brass/50" : "border-line"
+                      }`}
+                    >
+                      <span role="img" aria-label={o.label} className={`grid size-9 shrink-0 place-items-center rounded-full text-small font-bold ${o.className}`}>
+                        {o.letter}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="truncate text-body font-semibold text-ink">{opp ? opp.name : `${g.white} vs ${g.black}`}</span>
+                          {opp?.rating ? <span className="tabular shrink-0 text-caption text-ink-soft">{opp.rating}</span> : null}
+                        </div>
+                        <p className="mt-0.5 truncate text-caption text-ink-soft">
+                          {g.playerColor ? `${g.playerColor === "white" ? "White" : "Black"} · ` : ""}
+                          {g.timeControl ? `${g.timeControl} · ` : ""}
+                          {g.openingName ?? `${Math.ceil(g.plies / 2)} moves`}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-0.5 text-right">
+                        {mineAcc !== null ? (
+                          <span className="tabular rounded-full bg-surface-sunk px-2 py-0.5 text-caption font-semibold text-ink">{mineAcc}%</span>
+                        ) : analyzingNow && currentAnalysis ? (
+                          <span className="tabular text-caption font-semibold text-brass-text">
+                            {currentAnalysis.done}/{currentAnalysis.total}
+                          </span>
+                        ) : g.analysisStatus === "pending" || g.analysisStatus === "running" ? (
+                          <span className="text-caption text-ink-faint">Queued…</span>
+                        ) : null}
+                        {g.playedAt && <span className="text-caption text-ink-faint">{when(g.playedAt)}</span>}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Desktop / tablet (md+): unchanged DataTable */}
+          <div className="hidden md:block">
+            <DataTable
+              rows={shown}
+              columns={columns}
+              rowKey={(g) => g.id}
+              rowHref={(g) => `/games/${g.id}`}
+              storageKey="games"
+              initialSort={{ id: "played", dir: "desc" }}
+              maxHeight="calc(100dvh - 15rem)"
+              caption="Your games"
+              // No least width: columns are hidden by the table's width instead, so it never scrolls sideways.
+              minWidth="0"
+              toolbarLeft={
+                fresh > 0 ? (
+                  <>
+                    <button
+                      type="button"
+                      aria-pressed={filter.fresh}
+                      onClick={() => setFilter({ ...filter, fresh: !filter.fresh })}
+                      title={filter.fresh ? "Show every game" : "Show only the games you haven't looked at"}
+                      className={`inline-flex h-8 items-center gap-2 rounded-control border px-3 font-semibold transition-colors ${filter.fresh ? "border-brass bg-brass-wash text-ink" : "border-line-strong text-ink hover:border-brass"}`}
+                    >
+                      <span aria-hidden className="size-2 rounded-full bg-brass" />
+                      {fresh} new
+                    </button>
+                    <button
+                      type="button"
+                      className="font-semibold text-ink-soft underline-offset-4 transition-colors hover:text-ink hover:underline"
+                      onClick={async () => {
+                        await fetch("/api/games/viewed", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ all: true }) }).catch(() => null);
+                        setFilter({ ...filter, fresh: false });
+                        void load();
+                      }}
+                    >
+                      Mark all as seen
+                    </button>
+                  </>
+                ) : undefined
+              }
+            />
+          </div>
         </div>
       )}
       {importing && (

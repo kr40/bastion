@@ -15,6 +15,7 @@ export const SETTINGS_GROUPS = [
 /** The bar under the page's title: one link to each part, staying in view as the page scrolls. */
 export function SettingsNav() {
   const [at, setAt] = useState<string>(SETTINGS_GROUPS[0].id);
+  const activeLinkRef = useRef<HTMLAnchorElement>(null);
   // Track the active section accurately on scroll (including short/folded bottom sections).
   useEffect(() => {
     let raf = 0;
@@ -27,7 +28,7 @@ export function SettingsNav() {
         setAt(parts[parts.length - 1].id);
         return;
       }
-      const line = 160;
+      const line = 180;
       const now = parts.filter((p) => p.getBoundingClientRect().top <= line).at(-1) ?? parts[0];
       if (now) setAt(now.id);
     };
@@ -50,21 +51,34 @@ export function SettingsNav() {
       window.removeEventListener("hashchange", onHash);
     };
   }, []);
+
+  useEffect(() => {
+    activeLinkRef.current?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [at]);
+
   return (
-    <nav aria-label="Parts of Settings" className="sticky top-0 z-20 -mx-1 mt-4 border-b border-line bg-paper px-1 py-2">
-      <ul className="inline-flex max-w-full flex-wrap rounded-control border border-line bg-surface-sunk p-0.5">
-        {SETTINGS_GROUPS.map((g) => (
-          <li key={g.id}>
-            <a
-              href={`#${g.id}`}
-              onClick={() => setAt(g.id)}
-              aria-current={at === g.id ? "location" : undefined}
-              className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-3 text-small font-semibold transition-colors ${at === g.id ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
-            >
-              {g.title}
-            </a>
-          </li>
-        ))}
+    <nav aria-label="Parts of Settings" className="sticky top-14 z-20 -mx-4 mt-4 border-b border-line bg-paper/95 px-4 py-2 backdrop-blur-sm sm:-mx-1 sm:px-1 lg:top-0 lg:bg-paper">
+      <ul className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto sm:inline-flex sm:max-w-full sm:flex-wrap sm:gap-0 sm:rounded-control sm:border sm:border-line sm:bg-surface-sunk sm:p-0.5">
+        {SETTINGS_GROUPS.map((g) => {
+          const active = at === g.id;
+          return (
+            <li key={g.id} className="shrink-0">
+              <a
+                ref={active ? activeLinkRef : undefined}
+                href={`#${g.id}`}
+                onClick={() => setAt(g.id)}
+                aria-current={active ? "location" : undefined}
+                className={`inline-flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-small font-semibold transition-colors sm:rounded-[5px] sm:px-3 ${
+                  active
+                    ? "border border-brass/60 bg-brass-wash text-ink sm:border-line-strong/80 sm:bg-surface sm:shadow-[var(--shadow-xs)]"
+                    : "border border-line bg-surface text-ink-soft sm:border-transparent sm:bg-transparent sm:hover:text-ink"
+                }`}
+              >
+                {g.title}
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
@@ -111,7 +125,7 @@ export function SettingsGroup({ id, about, fold = false, children }: { id: (type
     } catch {}
   };
   return (
-    <section id={id} aria-labelledby={`${id}-group`} className="scroll-mt-16">
+    <section id={id} aria-labelledby={`${id}-group`} className="scroll-mt-32 lg:scroll-mt-16">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b-2 border-line-strong pb-2">
         <div className="min-w-0">
           <h2 id={`${id}-group`} className="text-h2">

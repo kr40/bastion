@@ -8,7 +8,7 @@ import { Power, Target } from "lucide-react";
  * would give the answer away), so turning one on turns the other off.
  */
 export function FocusTools({ guessOn, canGuess, onGuess, engineOn, onEngine }: { guessOn: boolean; canGuess: boolean; onGuess: () => void; engineOn: boolean; onEngine: () => void }) {
-  const base = "grid size-8 place-items-center rounded-control";
+  const base = "grid size-10 place-items-center rounded-full transition-colors active:scale-95 lg:size-8 lg:rounded-control";
   const lit = "bg-brass text-brass-ink";
   const dim = "border border-line-strong text-ink-soft hover:text-ink";
   return (

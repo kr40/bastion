@@ -17,39 +17,63 @@ export function PuzzleModes({ current }: { current: PuzzleMode | null }) {
   const router = useRouter();
   return (
     <nav aria-label="Ways to solve puzzles" className="@container">
-      <label className="@[21rem]:hidden">
-        <span className="sr-only">Way to solve</span>
-        <select
-          value={current ?? ""}
-          onChange={(e) => {
-            const m = PUZZLE_MODES.find((x) => x.id === e.target.value);
-            if (m) router.push(m.href);
-          }}
-          className="h-9 max-w-full rounded-control border border-line-strong bg-paper px-3 text-small font-semibold text-ink outline-none focus:border-brass"
-        >
-          {current === null && <option value="">One theme</option>}
-          {PUZZLE_MODES.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.long}
-            </option>
-          ))}
-        </select>
-      </label>
-      <ul className="hidden max-w-full flex-nowrap rounded-control border border-line bg-surface-sunk p-0.5 @[21rem]:inline-flex">
-        {PUZZLE_MODES.map((m) => (
-          <li key={m.id}>
-            <Link
-              href={m.href}
-              data-tab
-              title={m.about}
-              aria-current={m.id === current ? "page" : undefined}
-              className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-2 text-caption font-semibold transition-colors @[28rem]:px-2.5 @[28rem]:text-small ${m.id === current ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
-            >
-              {m.label}
-            </Link>
-          </li>
-        ))}
+      {/* Mobile (< lg): single-row horizontally scrollable M3 Filter Chips */}
+      <ul className="no-scrollbar -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 py-1 sm:-mx-0 sm:px-0 lg:hidden">
+        {PUZZLE_MODES.map((m) => {
+          const active = m.id === current;
+          return (
+            <li key={m.id} className="shrink-0">
+              <Link
+                href={m.href}
+                data-tab
+                title={m.about}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex h-8 items-center whitespace-nowrap rounded-full border px-3.5 text-caption font-semibold transition-colors active:scale-95 ${
+                  active ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface text-ink-soft"
+                }`}
+              >
+                {m.label}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
+      {/* Desktop (lg+): unchanged compact segmented switcher */}
+      <div className="hidden lg:block">
+        <label className="@[21rem]:hidden">
+          <span className="sr-only">Way to solve</span>
+          <select
+            value={current ?? ""}
+            onChange={(e) => {
+              const m = PUZZLE_MODES.find((x) => x.id === e.target.value);
+              if (m) router.push(m.href);
+            }}
+            className="h-9 max-w-full rounded-control border border-line-strong bg-paper px-3 text-small font-semibold text-ink outline-none focus:border-brass"
+          >
+            {current === null && <option value="">One theme</option>}
+            {PUZZLE_MODES.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.long}
+              </option>
+            ))}
+          </select>
+        </label>
+        <ul className="hidden max-w-full flex-nowrap rounded-control border border-line bg-surface-sunk p-0.5 @[21rem]:inline-flex">
+          {PUZZLE_MODES.map((m) => (
+            <li key={m.id}>
+              <Link
+                href={m.href}
+                data-tab
+                title={m.about}
+                aria-current={m.id === current ? "page" : undefined}
+                className={`inline-flex h-9 items-center whitespace-nowrap rounded-[5px] px-2 text-caption font-semibold transition-colors @[28rem]:px-2.5 @[28rem]:text-small ${m.id === current ? "border border-line-strong/80 bg-surface text-ink shadow-[var(--shadow-xs)]" : "border border-transparent text-ink-soft hover:text-ink"}`}
+              >
+                {m.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }

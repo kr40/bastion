@@ -16,6 +16,7 @@ import { MoveText } from "@/components/board/MoveText";
 import { PlayerBar } from "@/components/board/PlayerBar";
 import { EvalGraph } from "@/components/review/EvalGraph";
 import { KindTally, tallyOf } from "@/components/review/KindTally";
+import { MobileMoveRibbon } from "@/components/review/MobileMoveRibbon";
 import { OpeningName } from "@/components/openings/OpeningName";
 import { ReviewMoves } from "@/components/review/ReviewMoves";
 import { Button } from "@/components/ui/Button";
@@ -588,6 +589,15 @@ export function GameView({
       boardBottom={bar(orientation)}
       board={board}
       underBoard={controls}
+      mobileRibbon={
+        count > 0 ? (
+          <MobileMoveRibbon
+            moves={rows.map((r, i) => ({ ply: i + 1, san: r.san, kind: r.kind }))}
+            selectedPly={!own && index > 0 ? index - 1 : null}
+            onSelect={(i) => select(i + 1)}
+          />
+        ) : undefined
+      }
       top={
         <div className="flex flex-col gap-3">
           {/* The graph of the quick look: it fills in as the moves are looked at. Its place is kept while there is nothing to draw. */}

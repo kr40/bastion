@@ -21,12 +21,17 @@ export function EvalBar({
   text,
   small = false,
   alignOutsideCoords = true,
+  horizontal = false,
+  className = "",
 }: {
   whiteWin: number;
   orientation: Color;
   text?: string | null;
   small?: boolean;
   alignOutsideCoords?: boolean;
+  /** Sleek 6px horizontal M3 advantage strip along the top edge of the board on phones (< sm). */
+  horizontal?: boolean;
+  className?: string;
 }) {
   const white = Math.min(100, Math.max(0, whiteWin));
   const ahead: Color = white >= 50 ? "white" : "black";
@@ -35,9 +40,35 @@ export function EvalBar({
   const numeric = /^\d+\.\d+$/.test(rawShown) ? Number(rawShown) : null;
   const shown = numeric !== null && numeric >= 9.95 ? String(Math.round(numeric)) : rawShown;
   const atBottom = ahead === orientation;
+
+  if (horizontal) {
+    return (
+      <span
+        className={`relative block h-1.5 w-full overflow-hidden ${className}`}
+        style={{ background: "var(--eval-black)" }}
+        role="meter"
+        aria-label="White's winning chances"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(white)}
+        title={`${ahead === "white" ? "White" : "Black"} is ahead by ${rawShown === "M" ? "a forced mate" : rawShown}`}
+      >
+        <span
+          className="absolute inset-y-0 block transition-[width] duration-300 ease-out"
+          style={{
+            width: `${white}%`,
+            background: "var(--eval-white)",
+            [orientation === "white" ? "left" : "right"]: 0,
+          }}
+        />
+        <span className="absolute inset-y-0 left-1/2 block w-[1.5px] bg-[var(--brass)] opacity-80" />
+      </span>
+    );
+  }
+
   return (
     <span
-      className={`relative block overflow-hidden rounded-[3px] ${small ? "w-6 shrink-0 sm:w-7" : `${alignOutsideCoords ? "mb-[3.4%]" : ""} w-[4.4%] min-w-[26px]`}`}
+      className={`relative block overflow-hidden rounded-[3px] ${small ? "w-6 shrink-0 sm:w-7" : `${alignOutsideCoords ? "mb-[3.4%]" : ""} w-[4.4%] min-w-[26px]`} ${className}`}
       style={{ background: "var(--eval-black)" }}
       role="meter"
       aria-label="White's winning chances"

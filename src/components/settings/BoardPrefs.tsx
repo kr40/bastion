@@ -276,19 +276,22 @@ export function BoardPrefs() {
           )}
         />
         {(pieces === "custom" || style === "custom") && <OwnFiles />}
-        <Options
-          legend="Board size"
-          name="boardSize"
-          value={size}
-          onChange={setSize}
-          columns="grid-cols-1 sm:grid-cols-2"
-          render={(v) => (
-            <span>
-              <span className="block">{SIZE[v].name}</span>
-              <span className="block text-caption font-normal text-ink-soft">{SIZE[v].hint}</span>
-            </span>
-          )}
-        />
+        {/* Desktop-only: on phones (< lg) the board automatically expands edge-to-edge */}
+        <div className="hidden lg:block">
+          <Options
+            legend="Board size"
+            name="boardSize"
+            value={size}
+            onChange={setSize}
+            columns="grid-cols-1 sm:grid-cols-2"
+            render={(v) => (
+              <span>
+                <span className="block">{SIZE[v].name}</span>
+                <span className="block text-caption font-normal text-ink-soft">{SIZE[v].hint}</span>
+              </span>
+            )}
+          />
+        </div>
         <Options
           legend="Text"
           name="font"

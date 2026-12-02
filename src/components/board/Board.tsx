@@ -162,6 +162,7 @@ export const Board = memo(function Board({
     // While the opponent is to move in a game, you can line up your reply.
     const canPremove = !interactive && !!player && premoves && turn !== player;
     const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const coarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
     return {
       fen,
       orientation,
@@ -173,6 +174,7 @@ export const Board = memo(function Board({
       // interactive, so a board that becomes playable later (try-again) would
       // ignore clicks. Interactivity is controlled through movable/draggable.
       viewOnly: false,
+      blockTouchScroll: true,
       highlight: { lastMove: highlights, check: highlights, custom },
       // Chessground animates in JavaScript, so honour reduced motion here as well as in CSS.
       animation: { enabled: !reduced && animation !== "off", duration: ANIMATION[animation] },
@@ -183,7 +185,7 @@ export const Board = memo(function Board({
         showDests: legalDots,
       },
       premovable: { enabled: canPremove || (interactive && !!player && premoves), showDests: legalDots },
-      draggable: { enabled: interactive || canPremove, showGhost: true },
+      draggable: { enabled: interactive || canPremove, showGhost: true, distance: coarse ? 6 : 3 },
       selectable: { enabled: interactive || clickable || canPremove },
       drawable: {
         enabled: true,
@@ -356,15 +358,26 @@ export const Board = memo(function Board({
   return (
     <div
       ref={frame}
-      className={`board-frame flex w-full gap-[2.2%] ${coordinates === "outside" ? "p-[2.6%] pb-[1.4%]" : "p-[2.4%]"} ${className}`}
+      className={`board-frame flex w-full flex-col sm:flex-row sm:gap-[2.2%] ${
+        coordinates === "outside"
+          ? "rounded-none p-1 pb-0.5 sm:rounded-[6px] sm:p-[2.6%] sm:pb-[1.4%]"
+          : "rounded-none p-0 sm:rounded-[6px] sm:p-[2.4%]"
+      } ${className}`}
       data-coords={coordinates}
     >
-      {barWin !== undefined && <EvalBar whiteWin={barWin} orientation={orientation} text={whiteWin !== undefined ? barText : null} alignOutsideCoords={coordinates === "outside"} />}
+      {barWin !== undefined && (
+        <>
+          {/* Mobile (< sm): sleek 6px horizontal M3 advantage bar along the top edge so the board gets 100% width. */}
+          <EvalBar whiteWin={barWin} orientation={orientation} text={whiteWin !== undefined ? barText : null} horizontal className="sm:hidden" />
+          {/* Desktop / tablet (sm+): classic vertical evaluation bar beside the board. */}
+          <EvalBar whiteWin={barWin} orientation={orientation} text={whiteWin !== undefined ? barText : null} alignOutsideCoords={coordinates === "outside"} className="hidden sm:block" />
+        </>
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex">
           <div
             aria-hidden
-            className={`board-coord flex-col justify-around pr-[1.6%] text-right text-[clamp(10px,2.3cqw,15px)] ${coordinates === "outside" ? "flex w-[4.2%]" : "hidden"}`}
+            className={`board-coord flex-col justify-around pr-[1.2%] text-right text-[9.5px] sm:pr-[1.6%] sm:text-[clamp(10px,2.3cqw,15px)] ${coordinates === "outside" ? "flex w-[3.4%] sm:w-[4.2%]" : "hidden"}`}
           >
             {ranks.map((r) => (
               <span key={r}>{r}</span>

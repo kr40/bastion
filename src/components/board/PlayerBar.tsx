@@ -83,16 +83,16 @@ export function PlayerBar({
   const flag = flagOf(note);
   const ahead = m.ahead[colour];
   return (
-    // Two lines of fixed height, so the bar is the same size with nothing taken as with a queen and four pawns.
-    <div className="flex h-14 items-center gap-2.5 px-0.5 text-small" aria-label={`${colour === "white" ? "White" : "Black"}: ${name ?? (colour === "white" ? "White" : "Black")}`}>
+    // Compact single-row M3 player strip on mobile (< lg, 40px) for maximum board space; classic 56px two-line strip on desktop.
+    <div className="flex h-10 items-center gap-2 px-1 text-small sm:px-0.5 lg:h-14 lg:gap-2.5" aria-label={`${colour === "white" ? "White" : "Black"}: ${name ?? (colour === "white" ? "White" : "Black")}`}>
       {/* The player's picture, or their initial in its place, so the two bars of a board always line up. */}
       {avatar ? (
         // eslint-disable-next-line @next/next/no-img-element -- a small picture from the broadcast or the site, by its own address
-        <img src={avatar} alt="" title={avatarCredit ? `Photograph: ${avatarCredit}` : undefined} loading="lazy" referrerPolicy="no-referrer" className="size-10 shrink-0 rounded-[4px] bg-surface-sunk object-cover" />
+        <img src={avatar} alt="" title={avatarCredit ? `Photograph: ${avatarCredit}` : undefined} loading="lazy" referrerPolicy="no-referrer" className="size-7 shrink-0 rounded-full bg-surface-sunk object-cover lg:size-10 lg:rounded-[4px]" />
       ) : (
         <span
           aria-hidden
-          className={`grid size-10 shrink-0 place-items-center rounded-[4px] text-body font-bold ${
+          className={`grid size-7 shrink-0 place-items-center rounded-full text-caption font-bold lg:size-10 lg:rounded-[4px] lg:text-body ${
             colour === "white" ? "ring-1 ring-line" : "ring-1 ring-line-strong"
           }`}
           style={
@@ -105,9 +105,9 @@ export function PlayerBar({
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col justify-center">
-        <div className="flex h-6 min-w-0 items-center gap-2">
+        <div className="flex h-5 min-w-0 items-center gap-1.5 lg:h-6 lg:gap-2">
           {/* The side to move is the highlighted name. Uses a calm brass wash so dark mode never glares. */}
-          <span className={`-ml-1.5 min-w-0 truncate rounded-[4px] px-1.5 font-semibold leading-5 ${toMove ? "bg-brass-wash text-ink ring-1 ring-brass/60" : ""}`}>
+          <span className={`-ml-1.5 min-w-0 truncate rounded-full px-2 font-semibold leading-5 lg:rounded-[4px] lg:px-1.5 ${toMove ? "bg-brass-wash text-ink ring-1 ring-brass/60" : ""}`}>
             {title && <span className="mr-1 font-semibold text-brass-text">{title}</span>}
             {href ? (
               <Link href={href} title="Open this player's page" className="underline-offset-4 hover:underline">
@@ -118,18 +118,20 @@ export function PlayerBar({
             )}
             {toMove && <span className="sr-only"> (to move)</span>}
           </span>
-          {rating ? <span className="chess-mono shrink-0 text-ink-soft">({rating})</span> : null}
+          {rating ? <span className="chess-mono shrink-0 text-caption text-ink-soft lg:text-small">({rating})</span> : null}
           {/* On a board the flag comes after the name and rating. */}
           {/* eslint-disable-next-line @next/next/no-img-element -- a small local flag */}
-          {note && flag && <img src={flag} alt={note} title={note} className="h-4 w-6 shrink-0 rounded-[2px] object-cover ring-1 ring-line" />}
+          {note && flag && <img src={flag} alt={note} title={note} className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover ring-1 ring-line lg:h-4 lg:w-6" />}
+          {/* Inline captured pieces on mobile when there's room, keeping height tight */}
+          {ahead > 0 && <span className="chess-mono shrink-0 text-caption font-semibold text-ink-soft lg:hidden">+{ahead}</span>}
         </div>
-        {/* What this side has taken, and how far ahead it is: a line of its own, there even when it is empty. */}
-        <div className="flex h-6 min-w-0 items-center gap-1.5">
+        {/* What this side has taken, and how far ahead it is: always shown on desktop; compact strip on mobile when non-empty. */}
+        <div className={`min-w-0 items-center gap-1.5 lg:flex lg:h-6 ${m.captured[colour].length > 0 ? "flex h-4" : "hidden"}`}>
           <Captured pieces={m.captured[colour]} colour={colour === "white" ? "black" : "white"} />
-          {ahead > 0 && <span className="chess-mono shrink-0 text-caption font-semibold text-ink-soft">+{ahead}</span>}
+          {ahead > 0 && <span className="chess-mono hidden shrink-0 text-caption font-semibold text-ink-soft lg:inline">+{ahead}</span>}
         </div>
       </div>
-      {note && !flag && <span className="shrink-0 text-caption text-ink-soft">{note}</span>}
+      {note && !flag && <span className="hidden shrink-0 text-caption text-ink-soft sm:inline">{note}</span>}
       {point && (
         <span title={point === "1" ? "Won" : point === "0" ? "Lost" : "Drew"} className={resultPill(point)}>
           {point}
@@ -139,7 +141,7 @@ export function PlayerBar({
       {/* White's clock is white and Black's is black, as on a real one: bright for the side to move, dim for the side waiting. */}
       {clock && (
         <span
-          className={`chess-mono min-w-[5.75rem] shrink-0 rounded-control px-3 py-1.5 text-center text-[1.25rem] font-bold leading-none transition-opacity ${
+          className={`chess-mono min-w-[4.5rem] shrink-0 rounded-full px-2.5 py-1 text-center text-[0.95rem] font-bold leading-none transition-opacity lg:min-w-[5.75rem] lg:rounded-control lg:px-3 lg:py-1.5 lg:text-[1.25rem] ${
             colour === "white" ? "ring-1 ring-line" : "ring-1 ring-line-strong"
           } ${toMove ? "" : "opacity-60"}`}
           style={

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { haptic } from "./haptics";
 import { type Choice, getChoice, getPref } from "./prefs";
 
 /**
@@ -345,6 +346,13 @@ export function playSound(event: SoundEvent, style?: SoundStyle) {
     const now = performance.now();
     if (now - lastBoardSoundAt < 35) return;
     lastBoardSoundAt = now;
+  }
+  if (!style) {
+    if (event === "check") haptic("check");
+    else if (event === "capture" || event === "promote") haptic("capture");
+    else if (event === "move" || event === "castle") haptic("move");
+    else if (event === "correct" || event === "victory") haptic("solved");
+    else if (event === "wrong" || event === "defeat") haptic("error");
   }
   const a = audio();
   if (!a) return;

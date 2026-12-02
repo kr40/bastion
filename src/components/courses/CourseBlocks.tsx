@@ -285,30 +285,49 @@ export function LessonVideo({ src, courseId, lessonId }: { src: string; courseId
 
   return (
     <div>
-      <video
-        ref={ref}
-        controls
-        preload="metadata"
-        playsInline
-        src={src}
-        onPlay={() => {
-          videoControlActive.current = true;
-        }}
-        onLoadedMetadata={applyPendingResume}
-        onTimeUpdate={(e) => savePosition(e.currentTarget.currentTime, e.currentTarget.duration, false)}
-        onPause={(e) => savePosition(e.currentTarget.currentTime, e.currentTarget.duration, true)}
-        onSeeked={(e) => {
-          videoControlActive.current = true;
-          savePosition(e.currentTarget.currentTime, e.currentTarget.duration, true);
-        }}
-        onEnded={(e) => {
-          setResumedAt(null);
-          savePosition(0, e.currentTarget.duration, true);
-        }}
-        className="aspect-video w-full rounded-panel bg-black outline-none focus-visible:ring-2 focus-visible:ring-brass"
-      >
-        {hasCaptions && captionsUrl && <track kind="captions" label="Subtitles" src={captionsUrl} default />}
-      </video>
+      <div className="-mx-4 sm:mx-0">
+        <video
+          ref={ref}
+          controls
+          preload="metadata"
+          playsInline
+          src={src}
+          onPlay={() => {
+            videoControlActive.current = true;
+          }}
+          onLoadedMetadata={applyPendingResume}
+          onTimeUpdate={(e) => savePosition(e.currentTarget.currentTime, e.currentTarget.duration, false)}
+          onPause={(e) => savePosition(e.currentTarget.currentTime, e.currentTarget.duration, true)}
+          onSeeked={(e) => {
+            videoControlActive.current = true;
+            savePosition(e.currentTarget.currentTime, e.currentTarget.duration, true);
+          }}
+          onEnded={(e) => {
+            setResumedAt(null);
+            savePosition(0, e.currentTarget.duration, true);
+          }}
+          className="aspect-video w-full rounded-none bg-black outline-none focus-visible:ring-2 focus-visible:ring-brass sm:rounded-panel"
+        >
+          {hasCaptions && captionsUrl && <track kind="captions" label="Subtitles" src={captionsUrl} default />}
+        </video>
+      </div>
+      {/* Mobile (< lg) M3 tonal quick-seek chips for thumb-friendly ±10s scrubbing */}
+      <div className="mt-2 flex flex-wrap items-center gap-2 lg:hidden">
+        <button
+          type="button"
+          onClick={() => seekBy(-10)}
+          className="m3-press inline-flex h-9 items-center rounded-full border border-line bg-surface-sunk/70 px-3.5 text-caption font-semibold text-ink"
+        >
+          −10s
+        </button>
+        <button
+          type="button"
+          onClick={() => seekBy(10)}
+          className="m3-press inline-flex h-9 items-center rounded-full border border-line bg-surface-sunk/70 px-3.5 text-caption font-semibold text-ink"
+        >
+          +10s
+        </button>
+      </div>
       {resumedAt !== null && (
         <div className="mt-1.5 flex items-center gap-2 text-caption text-ink-soft">
           <span>Resumed at {formatTime(resumedAt)}</span>

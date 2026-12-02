@@ -90,7 +90,7 @@ export function AskCoach() {
           role="dialog"
           aria-label="Coach"
           aria-hidden={!showing}
-          className={`fixed inset-0 z-50 flex-col bg-paper px-4 pb-4 pt-3 transition-transform duration-200 sm:inset-y-0 sm:left-auto sm:w-[440px] sm:border-l sm:border-line-strong sm:shadow-[var(--shadow-dialog)] ${showing ? "animate-drawer-in flex" : "hidden"}`}
+          className={`fixed inset-0 z-[70] h-dvh flex-col bg-paper px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(0.75rem+env(safe-area-inset-top))] transition-transform duration-200 sm:inset-y-0 sm:left-auto sm:z-50 sm:w-[440px] sm:border-l sm:border-line-strong sm:pb-4 sm:pt-3 sm:shadow-[var(--shadow-dialog)] ${showing ? "animate-sheet-up flex sm:animate-drawer-in" : "hidden"}`}
         >
           <div className="flex items-center justify-between gap-2 border-b border-line pb-3">
             <h2 className="text-h3">Coach</h2>
@@ -102,7 +102,7 @@ export function AskCoach() {
                     setThread(null);
                     setSession((s) => s + 1);
                   }}
-                  className="rounded-control px-2.5 py-1.5 text-small text-ink-soft hover:bg-surface-sunk hover:text-ink"
+                  className="rounded-full px-3 py-1.5 text-small text-ink-soft hover:bg-surface-sunk hover:text-ink sm:rounded-control sm:px-2.5"
                 >
                   New question
                 </button>
@@ -113,7 +113,7 @@ export function AskCoach() {
                 onClick={() => thread && window.dispatchEvent(new CustomEvent("outpost:coach-thread", { detail: thread }))}
                 aria-label="Open the Coach page"
                 title="Open this conversation on the Coach page"
-                className="grid size-9 place-items-center rounded-control text-ink-soft hover:bg-surface-sunk hover:text-ink"
+                className="grid size-10 place-items-center rounded-full text-ink-soft hover:bg-surface-sunk hover:text-ink sm:size-9 sm:rounded-control"
               >
                 <SquareArrowOutUpRight aria-hidden className="size-4" />
               </Link>
@@ -121,7 +121,7 @@ export function AskCoach() {
                 type="button"
                 aria-label="Close the coach"
                 onClick={() => setOpen(false)}
-                className="grid size-9 place-items-center rounded-control text-ink-soft hover:bg-surface-sunk hover:text-ink"
+                className="grid size-10 place-items-center rounded-full text-ink-soft hover:bg-surface-sunk hover:text-ink sm:size-9 sm:rounded-control"
               >
                 <X aria-hidden className="size-5" />
               </button>

@@ -223,9 +223,18 @@ export function CommandPalette({ openings: initialOpenings, lessons: initialLess
           aria-activedescendant={items[current] ? `palette-${current}` : undefined}
           className="h-14 w-full bg-transparent text-body outline-none placeholder:text-ink-faint"
         />
-        <Kbd>Esc</Kbd>
+        <span className="hidden sm:inline-flex">
+          <Kbd>Esc</Kbd>
+        </span>
+        <button
+          type="button"
+          onClick={close}
+          className="inline-flex h-9 shrink-0 items-center rounded-full px-3 text-small font-semibold text-brass-text active:bg-surface-sunk sm:hidden"
+        >
+          Cancel
+        </button>
       </div>
-      <ul id="palette-results" role="listbox" aria-label="Results" className="max-h-[60vh] overflow-y-auto py-2">
+      <ul id="palette-results" role="listbox" aria-label="Results" className="max-h-[55dvh] overflow-y-auto overscroll-contain py-2 sm:max-h-[60vh]">
         {items.length === 0 && <li className="px-4 py-6 text-center text-small text-ink-soft">Nothing matches &quot;{query}&quot;.</li>}
         {items.map((item, i) => (
           <li key={item.id} role="presentation">
@@ -237,19 +246,19 @@ export function CommandPalette({ openings: initialOpenings, lessons: initialLess
               aria-selected={i === current}
               onMouseMove={() => setActive(i)}
               onClick={item.run}
-              className={`flex w-full items-center gap-3 px-4 py-2 text-left text-small ${i === current ? "bg-surface-sunk text-ink" : "text-ink"}`}
+              className={`flex min-h-[48px] w-full items-center gap-3 px-4 py-2 text-left text-small sm:min-h-0 ${i === current ? "bg-surface-sunk text-ink" : "text-ink"}`}
             >
               <span aria-hidden className="text-ink-soft">
                 {item.icon}
               </span>
               <span className="min-w-0 flex-1 truncate font-semibold">{item.label}</span>
               {item.hint && <span className="shrink-0 truncate text-caption text-ink-soft">{item.hint}</span>}
-              {i === current && <CornerDownLeft aria-hidden className="size-3.5 shrink-0 text-ink-soft" />}
+              {i === current && <CornerDownLeft aria-hidden className="hidden size-3.5 shrink-0 text-ink-soft sm:block" />}
             </button>
           </li>
         ))}
       </ul>
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-caption text-ink-soft">
+      <p className="hidden flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-2 text-caption text-ink-soft sm:flex">
         <span className="inline-flex items-center gap-1">
           <Kbd>↑</Kbd>
           <Kbd>↓</Kbd> choose

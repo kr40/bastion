@@ -206,7 +206,11 @@ export function DataTable<T>({
           )}
         </div>
       )}
-      <div className="overflow-auto rounded-panel border border-line bg-surface" style={maxHeight ? { maxHeight } : undefined}>
+      {/* Desktop (lg+) respects maxHeight inside the table; mobile (< lg) scrolls naturally with the page without nested vertical scroll traps. */}
+      <div
+        className={`overflow-x-auto rounded-2xl border border-line bg-surface sm:rounded-panel ${maxHeight ? "lg:max-h-[var(--dt-max-h)] lg:overflow-y-auto" : ""}`}
+        style={maxHeight ? ({ "--dt-max-h": maxHeight } as React.CSSProperties) : undefined}
+      >
         <table className="w-full text-small" style={{ minWidth }}>
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>

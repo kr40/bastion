@@ -90,9 +90,9 @@ export function ListTop({
 /** A row's time, in minutes: under five is shown as it is, above that to the nearest five. */
 export const roundMinutes = (m: number) => (m <= 5 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5);
 
-/** The rows of a group: a cohesive elevated Bastion panel with clean hairlines. */
+/** The rows of a group: a cohesive elevated Bastion panel with clean hairlines (M3 rounded-2xl on mobile). */
 export function ListRows({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <ol className={`mt-3 divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface ${className}`}>{children}</ol>;
+  return <ol className={`mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface sm:rounded-panel ${className}`}>{children}</ol>;
 }
 
 export type RowState = "done" | "started" | "new";
@@ -139,8 +139,8 @@ export function ListRow({
 }) {
   return (
     <li>
-      {/* On a wide screen one line: mark, name, tags, then the columns. On a phone the name keeps its own line, whole, and the columns go under it. */}
-      <Link href={href} title={about} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5 transition-colors hover:bg-surface-sunk sm:flex-nowrap">
+      {/* On a wide screen one line: mark, name, tags, then the columns. On a phone M3 56px touch row. */}
+      <Link href={href} title={about} className="m3-press flex min-h-[56px] flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 transition-colors hover:bg-surface-sunk sm:min-h-0 sm:flex-nowrap sm:px-3.5 sm:py-2.5">
         {/* At least the width of a mark or a pawn; a lead that is a word or two ("As White") takes the room it needs. */}
         <span className="grid min-w-7 shrink-0 place-items-center">{lead ?? (state && <StateMark state={state} />)}</span>
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap">

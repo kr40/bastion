@@ -1,7 +1,12 @@
 "use client";
 
+import { ArrowLeft, Info } from "lucide-react";
+import Link from "next/link";
 import { BackLink } from "@/components/ui/BackLink";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { AskCoachHeaderButton } from "@/components/coach/AskCoach";
 import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { haptic } from "@/lib/haptics";
 import { setChoice } from "@/lib/prefs";
 import { dialogOpen, typingInto } from "@/components/shell/events";
 
@@ -74,6 +79,7 @@ function ResizeHandle() {
 export function Workspace({
   board,
   underBoard,
+  mobileRibbon,
   boardTop,
   boardBottom,
   back: backTo,
@@ -93,6 +99,8 @@ export function Workspace({
   board: ReactNode;
   /** Controls right under the board (move buttons, flip). Keep it to one row. */
   underBoard?: ReactNode;
+  /** Mobile-only (< lg) compact horizontal move ribbon rendered directly beneath BoardControls. */
+  mobileRibbon?: ReactNode;
   /** Strips right above and below the board, e.g. the players with their captured pieces. */
   boardTop?: ReactNode;
   boardBottom?: ReactNode;
@@ -154,23 +162,74 @@ export function Workspace({
   }, [tabs]);
 
   const active = tabs?.find((t) => t.id === tab) ?? tabs?.[0];
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   return (
     <div className={`workspace ${boardTop || boardBottom ? "has-bars" : ""} ${reading ? "reading" : ""}`}>
+      {/* Mobile (< lg) Material Design 3 Small Top App Bar: replaces redundant global MobileHeader + tall header block */}
+      <header className="sticky top-0 z-40 -mx-4 flex min-h-14 items-center gap-1 border-b border-line/60 bg-paper/92 px-1.5 pt-[env(safe-area-inset-top)] backdrop-blur-md sm:-mx-6 sm:px-3 lg:hidden">
+        {backTo?.onClick ? (
+          <button
+            type="button"
+            onClick={() => {
+              haptic("tap");
+              backTo.onClick?.();
+            }}
+            aria-label={`Back to ${backTo.label}`}
+            className="grid size-11 shrink-0 place-items-center rounded-full text-ink transition-colors active:scale-95 active:bg-surface-sunk"
+          >
+            <ArrowLeft aria-hidden className="size-5" />
+          </button>
+        ) : (
+          <Link
+            href={backTo?.href ?? "/"}
+            onClick={() => haptic("tap")}
+            aria-label={backTo ? `Back to ${backTo.label}` : "Back to Today"}
+            className="grid size-11 shrink-0 place-items-center rounded-full text-ink transition-colors active:scale-95 active:bg-surface-sunk"
+          >
+            <ArrowLeft aria-hidden className="size-5" />
+          </Link>
+        )}
+        <h1 className="min-w-0 flex-1 truncate font-display text-[1.0625rem] font-semibold leading-tight text-ink">{title}</h1>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <AskCoachHeaderButton className="grid size-11 place-items-center rounded-full text-ink-soft transition-colors active:scale-95 active:bg-surface-sunk" />
+          {(meta || actions) && (
+            <button
+              type="button"
+              onClick={() => {
+                haptic("tap");
+                setDetailsOpen(true);
+              }}
+              aria-label="Details and actions"
+              className="grid size-11 place-items-center rounded-full text-ink-soft transition-colors active:scale-95 active:bg-surface-sunk"
+            >
+              <Info aria-hidden className="size-5" />
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Mobile (< lg) eyebrow strip (e.g., PuzzleModes scrollable chips) sits cleanly above the board */}
+      {eyebrow && <div className="-mb-1 lg:hidden">{eyebrow}</div>}
+
       <div className="workspace-board">
         <div className="board-box">
-          {boardTop && <div className="mb-1">{boardTop}</div>}
-          <div className="relative">
+          {boardTop && <div className="mb-0.5 lg:mb-1">{boardTop}</div>}
+          <div className="relative -mx-4 sm:mx-0">
             {board}
             <ResizeHandle />
           </div>
-          {boardBottom && <div className="mt-1">{boardBottom}</div>}
-          {underBoard && <div className="mt-1">{underBoard}</div>}
+          {boardBottom && <div className="mt-0.5 lg:mt-1">{boardBottom}</div>}
+          {underBoard && <div className="mt-0.5 lg:mt-1">{underBoard}</div>}
         </div>
       </div>
 
+      {/* Mobile (< lg) horizontal SAN move ribbon right under the board controls */}
+      {mobileRibbon}
+
       <section className="workspace-panel" aria-labelledby={`${id}-title`}>
-        <header className="shrink-0">
+        {/* Desktop (lg+) header: 100% unchanged */}
+        <header className="hidden shrink-0 lg:block">
           {backTo && <BackLink href={backTo.href} onClick={backTo.onClick} label={backTo.label} remember={backTo.remember} />}
           {eyebrow && <div className="mt-2 text-small text-ink-soft">{eyebrow}</div>}
           <div className={`flex flex-wrap items-start justify-between gap-x-4 gap-y-2 ${backTo && !eyebrow ? "mt-2" : eyebrow ? "mt-0.5" : ""}`}>
@@ -182,10 +241,10 @@ export function Workspace({
           {meta && <div className="mt-1 text-small text-ink-soft">{meta}</div>}
         </header>
 
-        {top && <div className="mt-4 shrink-0">{top}</div>}
+        {top && <div className="mt-0 shrink-0 lg:mt-4">{top}</div>}
 
         {tabs && tabs.length > 0 && (
-          <div role="tablist" aria-label="Panels" className="mt-4 flex shrink-0 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--line)] [container-type:inline-size] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div role="tablist" aria-label="Panels" className="no-scrollbar mt-2 flex shrink-0 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--line)] [container-type:inline-size] lg:mt-4">
             {tabs.map((t, i) => (
               <button
                 key={t.id}
@@ -194,11 +253,14 @@ export function Workspace({
                 id={`${id}-tab-${t.id}`}
                 aria-selected={t.id === active?.id}
                 aria-controls={`${id}-panel-${t.id}`}
-                                onClick={() => choose(t.id)}
+                onClick={() => {
+                  haptic("tap");
+                  choose(t.id);
+                }}
                 // No arrow keys here: left and right always step through the moves, whichever tab was clicked last. The number keys switch tabs.
                 title={`${t.label} (${i + 1})`}
                 // The letters shrink a little with the panel (never under 12 pixels), so "Reference", the fifth of five, is whole on a panel 340 pixels wide.
-                className={`shrink-0 grow whitespace-nowrap border-b-2 px-1.5 pb-2 pt-1 text-[clamp(0.75rem,3.6cqw,0.875rem)] font-semibold transition-colors ${
+                className={`min-h-[44px] shrink-0 grow whitespace-nowrap border-b-2 px-2 pb-2 pt-1 text-[clamp(0.75rem,3.6cqw,0.875rem)] font-semibold transition-colors lg:min-h-0 lg:px-1.5 ${
                   t.id === active?.id ? "border-brass text-ink" : "border-transparent text-ink-soft hover:text-ink"
                 }`}
               >
@@ -210,7 +272,7 @@ export function Workspace({
         )}
 
         {/* A little air under the heading (or the strip above), the same on every screen. */}
-        <div className={`workspace-body ${tabs ? "" : "mt-3"}`} aria-live={live ? "polite" : undefined}>
+        <div className={`workspace-body ${tabs ? "" : "mt-1 lg:mt-3"}`} aria-live={live ? "polite" : undefined}>
           {tabs
             ? tabs.map((t) => (
                 <div key={t.id} role="tabpanel" id={`${id}-panel-${t.id}`} aria-labelledby={`${id}-tab-${t.id}`} hidden={t.id !== active?.id} className="pt-3">
@@ -222,6 +284,20 @@ export function Workspace({
 
         {footer && <div className="workspace-footer">{footer}</div>}
       </section>
+
+      {/* Mobile (< lg) M3 Bottom Sheet for full screen metadata, rating/streak details, and secondary actions */}
+      {(meta || actions) && (
+        <BottomSheet open={detailsOpen} onClose={() => setDetailsOpen(false)} label="Details and actions" title={title}>
+          <div className="flex flex-col gap-4 pb-3">
+            {meta && <div className="text-small text-ink-soft">{meta}</div>}
+            {actions && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+                {actions}
+              </div>
+            )}
+          </div>
+        </BottomSheet>
+      )}
     </div>
   );
 }

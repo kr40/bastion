@@ -56,18 +56,44 @@ export function Dialog({
         a.focus();
       }
     };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey, true);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey, true);
       before?.focus?.();
     };
   }, []);
 
+  const isTop = position === "top";
+
   return (
-    <div className={`animate-fade fixed inset-0 z-[60] flex justify-center bg-[var(--scrim)] px-4 ${position === "top" ? "items-start pt-[12vh]" : "items-center"}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={panel} role="dialog" aria-modal="true" aria-label={label} className={`animate-dialog-in relative w-full ${width} overflow-hidden rounded-panel border border-line-strong bg-surface shadow-[var(--shadow-dialog)]`}>
+    <div
+      className={`animate-fade fixed inset-0 z-[60] flex justify-center bg-[var(--scrim)] ${
+        isTop ? "items-start px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:px-4 sm:pt-[12vh]" : "items-end px-0 sm:items-center sm:px-4"
+      }`}
+      onPointerDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        ref={panel}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        className={`${isTop ? "animate-dialog-in rounded-[24px] sm:rounded-panel" : "animate-sheet-up rounded-t-[28px] pb-[env(safe-area-inset-bottom)] sm:animate-dialog-in sm:rounded-panel sm:pb-0"} relative max-h-[88dvh] w-full ${width} overflow-y-auto overscroll-contain border border-line-strong bg-surface shadow-[var(--shadow-dialog)] sm:max-h-[90dvh]`}
+      >
+        {!isTop && (
+          <div aria-hidden className="flex justify-center pt-3 pb-1 sm:hidden">
+            <span className="h-1 w-8 rounded-full bg-ink-soft/40" />
+          </div>
+        )}
         {showClose && (
-          <button type="button" onClick={onClose} aria-label="Close" className="absolute right-2 top-2 z-10 grid size-8 place-items-center rounded-control text-ink-soft transition-colors hover:bg-surface-sunk hover:text-ink">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="absolute right-2 top-2 z-10 grid size-10 place-items-center rounded-full text-ink-soft transition-colors active:scale-95 hover:bg-surface-sunk hover:text-ink sm:size-8 sm:rounded-control"
+          >
             <X aria-hidden className="size-4" />
           </button>
         )}
@@ -98,10 +124,10 @@ export function ConfirmDialog({
   return (
     <Dialog label={title} onClose={onClose} width="max-w-md">
       <div className="p-5">
-        <h2 className="pr-7 text-h3">{title}</h2>
+        <h2 className="pr-8 text-h3">{title}</h2>
         <p className="mt-2 text-small text-ink-soft">{body}</p>
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onClose} className="inline-flex h-10 items-center justify-center rounded-control border border-line-strong px-4 text-small font-semibold text-ink transition-colors hover:bg-surface-sunk">
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+          <button type="button" onClick={onClose} className="inline-flex h-11 w-full items-center justify-center rounded-full border border-line-strong px-4 text-small font-semibold text-ink transition-colors hover:bg-surface-sunk sm:h-10 sm:w-auto sm:rounded-control">
             {cancelLabel}
           </button>
           <button
@@ -111,7 +137,7 @@ export function ConfirmDialog({
               onConfirm();
               onClose();
             }}
-            className={`inline-flex h-10 items-center justify-center rounded-control px-4 text-small font-semibold transition-colors ${
+            className={`inline-flex h-11 w-full items-center justify-center rounded-full px-4 text-small font-semibold transition-colors sm:h-10 sm:w-auto sm:rounded-control ${
               tone === "danger" ? "bg-blunder text-paper hover:brightness-110" : "bg-brass text-brass-ink hover:brightness-105"
             }`}
           >
@@ -166,11 +192,11 @@ export function PromptDialog({
             className="mt-1.5 h-10 w-full rounded-control border border-line-strong bg-paper px-3 text-small text-ink outline-none placeholder:text-ink-faint focus:border-brass"
           />
         </label>
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onClose} className="inline-flex h-10 items-center justify-center rounded-control border border-line-strong px-4 text-small font-semibold text-ink transition-colors hover:bg-surface-sunk">
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+          <button type="button" onClick={onClose} className="inline-flex h-11 w-full items-center justify-center rounded-full border border-line-strong px-4 text-small font-semibold text-ink transition-colors hover:bg-surface-sunk sm:h-10 sm:w-auto sm:rounded-control">
             Cancel
           </button>
-          <button type="submit" disabled={!value.trim()} className="inline-flex h-10 items-center justify-center rounded-control bg-brass px-4 text-small font-semibold text-brass-ink transition-colors hover:brightness-105 disabled:opacity-40">
+          <button type="submit" disabled={!value.trim()} className="inline-flex h-11 w-full items-center justify-center rounded-full bg-brass px-4 text-small font-semibold text-brass-ink transition-colors hover:brightness-105 disabled:opacity-40 sm:h-10 sm:w-auto sm:rounded-control">
             {confirmLabel}
           </button>
         </div>

@@ -46,6 +46,9 @@
 
   --focus: #b9861f;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Material Design 3 Emphasized easing curves for native mobile sheets, dialogs, and transitions. */
+  --m3-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --m3-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
   --dur-fast: 140ms;
   --dur-base: 200ms;
   --dur-slow: 300ms;
@@ -437,8 +440,10 @@ cg-board square.move-dest {
   background: radial-gradient(circle, rgb(12 28 20 / 0.36) 19%, transparent 21%);
 }
 
-cg-board square.move-dest:hover {
-  background: color-mix(in srgb, var(--brass) 35%, transparent);
+@media (hover: hover) {
+  cg-board square.move-dest:hover {
+    background: color-mix(in srgb, var(--brass) 35%, transparent);
+  }
 }
 
 cg-board square.move-dest.oc {
@@ -570,7 +575,7 @@ html[data-experience="learner"] .advanced-only {
 @keyframes ui-sheet-up {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(28px);
   }
   to {
     opacity: 1;
@@ -581,16 +586,16 @@ html[data-experience="learner"] .advanced-only {
   animation: ui-fade var(--dur-fast) var(--ease-out) both;
 }
 .animate-dialog-in {
-  animation: ui-dialog-in var(--dur-base) var(--ease-out) both;
+  animation: ui-dialog-in var(--dur-base) var(--m3-decel) both;
 }
 .animate-pop {
-  animation: ui-pop var(--dur-fast) var(--ease-out) both;
+  animation: ui-pop var(--dur-fast) var(--m3-decel) both;
 }
 .animate-drawer-in {
-  animation: ui-drawer-in var(--dur-base) var(--ease-out) both;
+  animation: ui-drawer-in 260ms var(--m3-decel) both;
 }
 .animate-sheet-up {
-  animation: ui-sheet-up var(--dur-base) var(--ease-out) both;
+  animation: ui-sheet-up 280ms var(--m3-decel) both;
 }
 
 /* ------------------------------------------------------------------ */
@@ -890,7 +895,7 @@ body * {
 
 .workspace {
   display: grid;
-  gap: 1.25rem;
+  gap: 0.625rem;
   margin-inline: auto;
   max-width: calc(var(--board-max) + 48rem);
 }
@@ -984,10 +989,88 @@ html[data-notation="figurine"] .san-letter {
 
 
 /* Captured pieces beside the board: a faint outline keeps dark pieces visible on a dark page and light ones on a light page. */
-/* Pieces on the board are drawn afresh where they stand, not as a layer the browser scales and moves:
-   on a display set to 125% or 150% the moved layer landed between pixels and the edges looked jagged. */
-.cg-wrap piece:not(.dragging) {
+/* Resting pieces are rasterized cleanly without a promoted layer (crisp on 125%/150% DPI), while
+   dragging and sliding (.anim) pieces keep GPU compositing for buttery 60/120fps board animations. */
+.cg-wrap piece:not(.dragging):not(.anim) {
   will-change: auto !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Material Design 3 (M3) Mobile & Touch Foundations (< 1024px)        */
+/* Strictly scoped so the desktop (>=1024px) web app stays untouched.  */
+/* ------------------------------------------------------------------ */
+
+html,
+body {
+  overscroll-behavior-y: contain;
+}
+
+button,
+a,
+[role="button"],
+[role="tab"],
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Lock scroll and pull-to-refresh inside the chessboard so piece drags never scroll the page. */
+.cg-wrap,
+.board-frame {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Finger-friendly touch drag physics: lift and scale dragged pieces upward so the thumb never covers the target square. */
+@media (pointer: coarse) {
+  .cg-wrap piece.dragging {
+    filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.36));
+    margin-top: -18px;
+    scale: 1.24;
+  }
+  .cg-wrap cg-board square.move-dest {
+    background: radial-gradient(circle, rgb(12 28 20 / 0.42) 20%, transparent 22%);
+  }
+}
+
+/* Prevent iOS/Android viewport auto-zoom on form input focus (mobile only). */
+@media (max-width: 1023.98px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
+
+  /* Hide redundant global MobileHeader and bottom Navigation Bar on active board Workspaces so
+     the board, horizontal move ribbon, and action controls own 100% of the mobile viewport. */
+  body:has(.workspace) .app-mobile-header,
+  body:has(.workspace) .app-tab-bar {
+    display: none !important;
+  }
+  body:has(.workspace) .app-main {
+    padding-top: 0 !important;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* M3 Mobile State Layer press feedback on cards and interactive surfaces. */
+  .m3-press {
+    transition: transform 120ms var(--m3-decel), background-color 140ms ease;
+  }
+  .m3-press:active {
+    transform: scale(0.985);
+  }
+}
+
+/* Hide scrollbars cleanly on horizontal M3 chip strips and mobile move ribbons. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* A link inside running text is underlined, not told apart by colour alone. In the base layer, so utilities (no-underline, button-style links) still win. */

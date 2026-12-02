@@ -85,10 +85,10 @@ async function Workbench() {
           </div>
           <WeekStrip t={t} />
         </div>
-        {/* Clean 4-figure strip in Learner (<1200) mode; full extended metrics in Advanced (1200+) mode. */}
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line py-3 sm:grid-cols-4 xl:grid-flow-col xl:auto-cols-fr">
+        {/* Mobile (< sm): horizontal scrollable M3 KPI metric pills; Desktop (sm+): classic 4-figure border-y strip. */}
+        <dl className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-x-6 sm:gap-y-4 sm:border-y sm:border-line sm:px-0 sm:py-3 xl:grid-flow-col xl:auto-cols-fr">
           {rating && (
-            <div className="min-w-0">
+            <div className="min-w-[126px] shrink-0 rounded-2xl border border-line bg-surface px-3.5 py-2.5 sm:min-w-0 sm:shrink sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
               <dt className="text-caption text-ink-soft" title="The time control you play most: the app goes by this rating everywhere">
                 {rating.speed} rating
               </dt>
@@ -102,30 +102,30 @@ async function Workbench() {
             </div>
           )}
           {rating?.others.slice(0, 2).map((o) => (
-            <div key={o.speed} className="advanced-only min-w-0">
+            <div key={o.speed} className="advanced-only min-w-[116px] shrink-0 rounded-2xl border border-line bg-surface px-3.5 py-2.5 sm:min-w-0 sm:shrink sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
               <dt className="text-caption text-ink-soft">{o.speed} rating</dt>
               <dd className="chess-mono font-display text-h3 leading-tight text-ink-soft">{o.rating}</dd>
             </div>
           ))}
-          <div>
+          <div className="min-w-[112px] shrink-0 rounded-2xl border border-line bg-surface px-3.5 py-2.5 sm:min-w-0 sm:shrink sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
             <dt className="text-caption text-ink-soft" title="In the last seven days">Games/week</dt>
             <dd className="tabular font-display text-h3 leading-tight">{w.games}</dd>
           </div>
-          <div className="advanced-only">
+          <div className="advanced-only min-w-[112px] shrink-0 rounded-2xl border border-line bg-surface px-3.5 py-2.5 sm:min-w-0 sm:shrink sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
             <dt className="text-caption text-ink-soft" title="In the last seven days">Lessons/week</dt>
             <dd className="tabular font-display text-h3 leading-tight">{w.lessons}</dd>
           </div>
-          <div className="advanced-only">
+          <div className="advanced-only min-w-[112px] shrink-0 rounded-2xl border border-line bg-surface px-3.5 py-2.5 sm:min-w-0 sm:shrink sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
             <dt className="text-caption text-ink-soft" title="In the last seven days">Reviews/week</dt>
             <dd className="tabular font-display text-h3 leading-tight">{w.reviews}</dd>
           </div>
-          <div>
+          <div className="min-w-[112px] shrink-0 rounded-2xl border border-line bg-surface px-3.5 py-2.5 sm:min-w-0 sm:shrink sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
             <dt className="text-caption text-ink-soft" title="Puzzles solved in the last seven days">Puzzles/week</dt>
             <dd className="tabular font-display text-h3 leading-tight" title={w.puzzlesTried ? `${w.puzzlesSolved} solved of ${w.puzzlesTried} tried` : undefined}>
               {w.puzzlesSolved}
             </dd>
           </div>
-          <div>
+          <div className="min-w-[112px] shrink-0 rounded-2xl border border-line bg-surface px-3.5 py-2.5 sm:min-w-0 sm:shrink sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
             <dt className="text-caption text-ink-soft">Streak</dt>
             <dd className="tabular font-display text-h3 leading-tight">
               {t.streak} {t.streak === 1 ? "day" : "days"}
@@ -299,7 +299,36 @@ async function Workbench() {
                   My openings
                 </Link>
               </div>
-              <div className="mt-3 overflow-hidden rounded-panel border border-line bg-surface">
+              {/* Mobile (< sm): Material Design 3 Opening Stat Cards */}
+              <ul className="mt-3 flex flex-col gap-2 sm:hidden">
+                {openings.map((o) => (
+                  <li key={`${o.as}-${o.family}`}>
+                    <Link href={o.href} className="m3-press flex items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 py-3">
+                      <span
+                        aria-hidden
+                        className="grid size-8 shrink-0 place-items-center rounded-full text-[18px] leading-none"
+                        style={{ background: o.as === "white" ? "var(--square-dark)" : "var(--square-light)" }}
+                      >
+                        <Figurine role="pawn" color={o.as} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-body font-semibold text-ink">{o.family}</p>
+                        <p className="text-caption text-ink-soft">
+                          {o.as === "white" ? "White" : "Black"} · {o.games} {o.games === 1 ? "game" : "games"}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <ShareBar part={o.score} whole={100} tone={o.score >= 50 ? "good" : "bad"} label={`You score ${o.score}%`} className="w-12" />
+                        <span aria-hidden className="tabular w-9 text-right text-small font-semibold text-ink">
+                          {o.score}%
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {/* Desktop (sm+): classic compact table */}
+              <div className="mt-3 hidden overflow-hidden rounded-panel border border-line bg-surface sm:block">
                 <table className="w-full text-small">
                   <thead>
                     <tr className="border-b border-line text-left text-caption text-ink-soft">
@@ -360,11 +389,11 @@ async function Workbench() {
 function WeekStrip({ t }: { t: Today }) {
   const done = t.week.filter((d) => d.done).length;
   return (
-    <section aria-labelledby="week-heading" className="sm:ml-4 sm:border-l sm:border-line sm:pl-6">
+    <section aria-labelledby="week-heading" className="w-full rounded-2xl border border-line bg-surface px-3.5 py-2.5 sm:ml-4 sm:w-auto sm:rounded-none sm:border-0 sm:border-l sm:border-line sm:bg-transparent sm:p-0 sm:pl-6">
       <h2 id="week-heading" className="sr-only">
         This week: {done} of 7 days trained
       </h2>
-      <ul className="flex gap-1" aria-label="Days trained this week">
+      <ul className="flex justify-between gap-1 sm:justify-start" aria-label="Days trained this week">
         {t.week.map((d, i) => {
           const tip = `${d.day} · ${d.done ? "Trained" : d.today ? "Today — not trained yet" : "No training"}`;
           return (

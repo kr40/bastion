@@ -69,7 +69,7 @@ export function TrainingQueue({ initial }: { initial: QueueData }) {
   const nextKind = queue.next?.kind ?? null;
 
   return (
-    <section aria-labelledby="queue-heading">
+    <section aria-labelledby="queue-heading" className="rounded-2xl border border-line bg-surface p-4 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
       <div className={sectionTitle}>
         <h2 id="queue-heading" className="text-h3">
           Training queue
@@ -95,11 +95,11 @@ export function TrainingQueue({ initial }: { initial: QueueData }) {
       </p>
       <ol className={updating ? "opacity-75 transition-opacity" : "transition-opacity"}>
         {queue.steps.map((step) => (
-          <li key={step.kind} className="border-b border-line">
-            <Link href={step.href} title={step.detail} className="group flex items-center gap-4 rounded-control px-1.5 py-3 transition-colors hover:bg-surface-sunk">
+          <li key={step.kind} className="border-b border-line last:border-b-0 sm:last:border-b">
+            <Link href={step.href} title={step.detail} className="m3-press group flex min-h-[56px] items-center gap-3.5 rounded-xl px-1.5 py-3 transition-colors hover:bg-surface-sunk sm:min-h-0 sm:gap-4 sm:rounded-control">
               <span
                 aria-hidden
-                className={`grid size-7 shrink-0 place-items-center rounded-full ${step.done ? "bg-good-wash text-good" : step.kind === nextKind ? "bg-brass text-brass-ink" : "border border-line-strong text-ink-soft"}`}
+                className={`grid size-8 shrink-0 place-items-center rounded-full sm:size-7 ${step.done ? "bg-good-wash text-good" : step.kind === nextKind ? "bg-brass text-brass-ink" : "border border-line-strong text-ink-soft"}`}
               >
                 {step.done ? <Check className="size-4" strokeWidth={3} /> : <ArrowRight className="size-3.5" />}
               </span>
@@ -126,13 +126,13 @@ export function TrainingQueue({ initial }: { initial: QueueData }) {
           </li>
         ))}
       </ol>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         {queue.next && (
-          <ButtonLink href={queue.next.href} variant="primary">
+          <ButtonLink href={queue.next.href} variant="primary" className="h-11 w-full justify-center rounded-full sm:h-10 sm:w-auto sm:rounded-control">
             {queue.steps.every((s) => !s.done) ? "Start training" : "Next in the queue"}
           </ButtonLink>
         )}
-        <ButtonLink href="/train/practice" variant="secondary" icon={<Swords aria-hidden className="size-4" />}>
+        <ButtonLink href="/train/practice" variant="secondary" icon={<Swords aria-hidden className="size-4" />} className="h-11 w-full justify-center rounded-full sm:h-10 sm:w-auto sm:rounded-control">
           Practice game
         </ButtonLink>
       </div>
