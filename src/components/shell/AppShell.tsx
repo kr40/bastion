@@ -15,6 +15,7 @@ import { AskCoach, AskCoachHeaderButton, AskCoachRailButton } from "@/components
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { SoundToggle } from "@/components/ui/SoundToggle";
 import { ThemeToggle, useTheme } from "@/components/ui/ThemeToggle";
+import { useHasWorkspace } from "@/components/workspace/workspace-chrome";
 import { CommandPalette } from "./CommandPalette";
 import { AutoSync } from "./AutoSync";
 import { GlobalKeys } from "./GlobalKeys";
@@ -819,16 +820,23 @@ function TabBar() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const inWorkspace = useHasWorkspace();
   // First-launch setup and the second-screen glance view get the whole screen.
   if (pathname.startsWith("/welcome") || pathname.startsWith("/glance")) return <main>{children}</main>;
   return (
     <div className="flex min-h-dvh">
       <Rail />
       <div className="flex min-w-0 flex-1 flex-col">
-        <MobileHeader />
-        <main className="app-main min-w-0 flex-1 px-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-8 lg:pb-8 lg:pt-6">{children}</main>
+        {!inWorkspace && <MobileHeader />}
+        <main
+          className={`app-main min-w-0 flex-1 px-4 sm:px-6 lg:px-8 lg:pb-8 lg:pt-6 ${
+            inWorkspace ? "pb-[calc(1rem+env(safe-area-inset-bottom))] pt-0" : "pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-4"
+          }`}
+        >
+          {children}
+        </main>
       </div>
-      <TabBar />
+      {!inWorkspace && <TabBar />}
       <AskCoach />
       <CommandPalette />
       <GlobalKeys />

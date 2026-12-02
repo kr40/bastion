@@ -9,6 +9,7 @@ import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStor
 import { haptic } from "@/lib/haptics";
 import { setChoice } from "@/lib/prefs";
 import { dialogOpen, typingInto } from "@/components/shell/events";
+import { registerWorkspace } from "./workspace-chrome";
 
 export interface WorkspaceTab {
   id: string;
@@ -163,6 +164,9 @@ export function Workspace({
 
   const active = tabs?.find((t) => t.id === tab) ?? tabs?.[0];
   const [detailsOpen, setDetailsOpen] = useState(false);
+
+  // Hand off mobile top/bottom chrome while this Workspace is mounted, restoring immediately on navigation back.
+  useEffect(() => registerWorkspace(), []);
 
   return (
     <div className={`workspace ${boardTop || boardBottom ? "has-bars" : ""} ${reading ? "reading" : ""}`}>
