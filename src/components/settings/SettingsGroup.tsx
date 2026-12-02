@@ -131,7 +131,7 @@ export function SettingsGroup({ id, about, fold = false, children }: { id: (type
           <h2 id={`${id}-group`} className="text-h2">
             {title}
           </h2>
-          <p className="mt-0.5 max-w-[70ch] text-small text-ink-soft">{about}</p>
+          <p className="mt-0.5 hidden max-w-[70ch] text-small text-ink-soft sm:block">{about}</p>
         </div>
         {fold && (
           <button type="button" onClick={toggle} aria-expanded={open} aria-controls={`${id}-body`} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-control border border-line-strong px-3 text-small font-semibold hover:border-ink-soft">

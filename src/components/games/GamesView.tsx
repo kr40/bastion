@@ -218,7 +218,8 @@ export function GamesView() {
                 icon={<RefreshCw aria-hidden className={`size-4 ${fetching ? "animate-spin" : ""}`} />}
                 className="flex-1 justify-center rounded-full sm:flex-none sm:rounded-control"
               >
-                {fetching ? "Fetching…" : "Fetch new games"}
+                <span className="sm:hidden">{fetching ? "Fetching…" : "Fetch"}</span>
+                <span className="hidden sm:inline">{fetching ? "Fetching…" : "Fetch new games"}</span>
               </Button>
             )}
             <Button
@@ -227,7 +228,8 @@ export function GamesView() {
               icon={<Download aria-hidden className="size-4" />}
               className="flex-1 justify-center rounded-full sm:flex-none sm:rounded-control"
             >
-              Import games
+              <span className="sm:hidden">Import</span>
+              <span className="hidden sm:inline">Import games</span>
             </Button>
           </>
         }

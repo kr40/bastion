@@ -1079,7 +1079,10 @@ export function AnalysisBoard({
               <span className="font-display text-lead leading-tight">{status.headline}</span>
             )}
           </p>
-          <p className="tabular mt-0.5 min-h-4 truncate text-caption leading-4 text-ink-soft">{status.detail}</p>
+          <p className="tabular mt-0.5 min-h-4 truncate text-caption leading-4 text-ink-soft">
+            <span className="sm:hidden">{status.shortDetail}</span>
+            <span className="hidden sm:inline">{status.detail}</span>
+          </p>
         </div>
         {focusBox && isAdvanced && (
           <button
@@ -1846,18 +1849,23 @@ export function AnalysisBoard({
   );
 }
 
-function statusText(a: ReturnType<typeof useAnalysis>, turn: Color, engineOn: boolean): { headline: string; detail: string } {
+function statusText(a: ReturnType<typeof useAnalysis>, turn: Color, engineOn: boolean): { headline: string; detail: string; shortDetail: string } {
   const toMove = `${turn === "white" ? "White" : "Black"} to move`;
   const who = a.engineLabel ? ` · ${a.engineLabel}` : "";
-  if (a.end?.kind === "checkmate") return { headline: "Checkmate", detail: `${a.end.winner === "white" ? "White" : "Black"} wins` };
-  if (a.end?.kind === "stalemate") return { headline: "Stalemate", detail: "A draw: no legal move, and not in check" };
-  if (a.end?.kind === "insufficient") return { headline: "Draw", detail: "Not enough pieces left to mate" };
-  if (!engineOn) return { headline: toMove, detail: "Engine off" };
-  if (a.status === "unavailable") return { headline: "Engine unavailable", detail: a.notice ?? toMove };
+  const shortName = a.engineLabel ? a.engineLabel.replace(/,\s*on .*$/i, "").replace(/\s*\(on [^)]+\)$/i, "").replace(/^the built-in /i, "") : "";
+  if (a.end?.kind === "checkmate") {
+    const d = `${a.end.winner === "white" ? "White" : "Black"} wins`;
+    return { headline: "Checkmate", detail: d, shortDetail: d };
+  }
+  if (a.end?.kind === "stalemate") return { headline: "Stalemate", detail: "A draw: no legal move, and not in check", shortDetail: "Draw · Stalemate" };
+  if (a.end?.kind === "insufficient") return { headline: "Draw", detail: "Not enough pieces left to mate", shortDetail: "Insufficient material" };
+  if (!engineOn) return { headline: toMove, detail: "Engine off", shortDetail: "Engine off" };
+  if (a.status === "unavailable") return { headline: "Engine unavailable", detail: a.notice ?? toMove, shortDetail: "Unavailable" };
   const best = a.lines[0];
-  if (!best) return { headline: toMove, detail: a.engineLabel ? `Thinking · ${a.engineLabel}` : "Starting engine…" };
+  if (!best) return { headline: toMove, detail: a.engineLabel ? `Thinking · ${a.engineLabel}` : "Starting engine…", shortDetail: shortName ? `Thinking · ${shortName}` : "Starting…" };
   return {
     headline: describeEval(best),
     detail: `${toMove} · depth ${a.depth}${a.status === "thinking" && a.targetDepth < 99 ? ` of ${a.targetDepth}` : ""}${who}${a.source === "cache" ? " (saved)" : ""}`,
+    shortDetail: `d${a.depth}${shortName ? ` · ${shortName}` : ""}`,
   };
 }

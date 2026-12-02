@@ -454,14 +454,21 @@ export function PuzzleTrainer({
                   {puzzle.review.streak === 1 ? " Solve it once more and it's done." : " Solve it twice in a row and it's done."}
                 </p>
               )}
-              <p className="text-body text-ink-soft">
+              <p className={`text-body text-ink-soft ${status === "solving" && ply <= 1 ? "hidden sm:block" : ""}`}>
                 {status === "intro" ? "Watch your opponent's move first." : ply > 1 ? "Good. Keep going." : "Take your time. There's no clock."}
               </p>
               {status === "solving" && (
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-3 flex items-center gap-2 sm:mt-4 sm:flex-wrap">
                   {!usedHint && (
-                    <Button variant="secondary" onClick={() => setUsedHint(true)} title="Shows which piece to move. A solve with a hint isn't rated." icon={<Lightbulb aria-hidden className="size-4" />}>
-                      Give me a hint
+                    <Button
+                      variant="secondary"
+                      onClick={() => setUsedHint(true)}
+                      title="Shows which piece to move. A solve with a hint isn't rated."
+                      icon={<Lightbulb aria-hidden className="size-4" />}
+                      className="flex-1 justify-center rounded-full sm:flex-none sm:rounded-control"
+                    >
+                      <span className="sm:hidden">Hint</span>
+                      <span className="hidden sm:inline">Give me a hint</span>
                     </Button>
                   )}
                   <Button
@@ -473,12 +480,18 @@ export function PuzzleTrainer({
                       setResetToken((r) => r + 1);
                       setStatus("showing");
                     }}
+                    className="flex-1 justify-center rounded-full sm:flex-none sm:rounded-control"
                   >
-                    Show the solution
+                    <span className="sm:hidden">Solution</span>
+                    <span className="hidden sm:inline">Show the solution</span>
                   </Button>
                 </div>
               )}
-              {status === "solving" && <p className="mt-3 text-small text-ink-soft">{usedHint ? "The highlighted piece is the one to move. This solve won't change your rating." : "A hint shows which piece to move; a puzzle solved with one isn't rated."}</p>}
+              {status === "solving" && (
+                <p className={`mt-3 text-small text-ink-soft ${usedHint ? "" : "hidden sm:block"}`}>
+                  {usedHint ? "The highlighted piece is the one to move." : "A hint shows which piece to move; a puzzle solved with one isn't rated."}
+                </p>
+              )}
             </PromptCard>
           )}
 
@@ -490,9 +503,9 @@ export function PuzzleTrainer({
                     <MoveText san={wrongMove} /> doesn&apos;t work here.{" "}
                   </>
                 )}
-                Have another look, or see the answer.
+                <span className="hidden sm:inline">Have another look, or see the answer.</span>
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-3 flex items-center gap-2 sm:mt-4 sm:flex-wrap">
                 <Button
                   variant="secondary"
                   icon={<RotateCcw aria-hidden className="size-4" />}
@@ -502,11 +515,17 @@ export function PuzzleTrainer({
                     setRetried(true);
                     setResetToken((r) => r + 1);
                   }}
+                  className="flex-1 justify-center rounded-full sm:flex-none sm:rounded-control"
                 >
                   Try again
                 </Button>
-                <Button variant="quiet" onClick={() => setStatus("showing")}>
-                  Show the solution
+                <Button
+                  variant="quiet"
+                  onClick={() => setStatus("showing")}
+                  className="flex-1 justify-center rounded-full sm:flex-none sm:rounded-control"
+                >
+                  <span className="sm:hidden">Solution</span>
+                  <span className="hidden sm:inline">Show the solution</span>
                 </Button>
               </div>
             </PromptCard>
@@ -520,11 +539,11 @@ export function PuzzleTrainer({
               title={status === "solved" ? (retried ? "Solved on another try" : "Solved") : "That's the idea"}
               actions={
                 <>
-                  <Button variant="primary" onClick={loadNext}>
+                  <Button variant="primary" onClick={loadNext} className="w-full justify-center rounded-full sm:w-auto sm:rounded-control">
                     {set && setIndex + 1 >= set.puzzles.length ? "Finish" : "Next puzzle"}
                   </Button>
                   {!set && stats && stats.today.played >= 5 && (
-                    <ButtonLink href="/" variant="quiet">
+                    <ButtonLink href="/" variant="quiet" className="w-full justify-center rounded-full sm:w-auto sm:rounded-control">
                       Back to today&apos;s session
                     </ButtonLink>
                   )}
@@ -534,7 +553,7 @@ export function PuzzleTrainer({
               {lesson && <p className="text-body font-semibold">{lesson}</p>}
               {result && delta !== null && (
                 <p className="tabular mt-2 text-small text-ink-soft">
-                  Your rating: {result.after}
+                  Rating: <span className="font-semibold text-ink">{result.after}</span>
                   {delta !== 0 && (
                     <span className={delta > 0 ? "text-good" : "text-blunder"}>
                       {" "}
@@ -542,14 +561,17 @@ export function PuzzleTrainer({
                       {delta})
                     </span>
                   )}
-                  {result.provisional && ", still settling"}. This puzzle is rated {puzzle.rating}.
-                  {usedHint && status === "solved" && !puzzle.review && " Solved with a hint, so your rating is unchanged."}
+                  <span className="hidden sm:inline">
+                    {result.provisional && ", still settling"}. This puzzle is rated {puzzle.rating}.
+                    {usedHint && status === "solved" && !puzzle.review && " Solved with a hint, so your rating is unchanged."}
+                  </span>
+                  <span className="sm:hidden"> · Puzzle {puzzle.rating}</span>
                 </p>
               )}
-              {puzzle.review && <p className="mt-2 text-small text-ink-soft">A puzzle back for another try doesn&apos;t change your rating.</p>}
+              {puzzle.review && <p className="mt-2 hidden text-small text-ink-soft sm:block">A puzzle back for another try doesn&apos;t change your rating.</p>}
               {/* Said here, so the count above doesn't look stuck: it is the first try that is counted. */}
-              {retried && status === "solved" && <p className="mt-2 text-small text-ink-soft">The first try is the one that counts, for your rating and for &ldquo;First try today&rdquo;: this one is marked as tried, and it comes back for another go.</p>}
-              {status === "shown" && !puzzle.review && <p className="mt-2 text-small text-ink-soft">It comes back tomorrow for another try.</p>}
+              {retried && status === "solved" && <p className="mt-2 hidden text-small text-ink-soft sm:block">The first try is the one that counts, for your rating and for &ldquo;First try today&rdquo;: this one is marked as tried, and it comes back for another go.</p>}
+              {status === "shown" && !puzzle.review && <p className="mt-2 text-small text-ink-soft">Comes back tomorrow for another try.</p>}
             </PromptCard>
           )}
 

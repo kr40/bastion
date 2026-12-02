@@ -35,7 +35,10 @@ export default function SettingsPage() {
           <h3 id="board-heading" className="text-h3">
             Board and sound
           </h3>
-          <p className="mt-1 text-small text-ink-soft">Saved in this browser only (other devices keep their own look and sound).</p>
+          <p className="mt-1 text-small text-ink-soft">
+            <span className="sm:hidden">Saved on this device only.</span>
+            <span className="hidden sm:inline">Saved in this browser only (other devices keep their own look and sound).</span>
+          </p>
           <div className="mt-5">
             <BoardPrefs />
           </div>

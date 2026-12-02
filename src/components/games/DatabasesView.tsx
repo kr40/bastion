@@ -412,7 +412,7 @@ export function DatabasesView() {
                 <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-line py-2.5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]">
                   <div className="min-w-0">
                     <p className="truncate text-body font-semibold">{d.name}</p>
-                    <p className="truncate text-caption text-ink-soft" title={d.sources.join("\n")}>
+                    <p className="hidden truncate text-caption text-ink-soft sm:block" title={d.sources.join("\n")}>
                       {d.sources.length > 1 ? `${d.sources.length} files` : d.sources[0]}
                     </p>
                   </div>
@@ -422,8 +422,11 @@ export function DatabasesView() {
                     ) : d.status === "ready" ? (
                       <p className="text-small">
                         <span className="tabular font-semibold">{fmt.format(d.games)} games</span>
-                        <span className="tabular text-ink-soft">, {size(d.diskBytes)} on disk</span>
-                        {skipped && <span className="block truncate text-caption text-ink-soft" title={skipped}>{skipped}</span>}
+                        <span className="tabular text-ink-soft">
+                          <span className="sm:hidden"> · {size(d.diskBytes)}</span>
+                          <span className="hidden sm:inline">, {size(d.diskBytes)} on disk</span>
+                        </span>
+                        {skipped && <span className="hidden truncate text-caption text-ink-soft sm:block" title={skipped}>{skipped}</span>}
                       </p>
                     ) : d.status === "cancelled" ? (
                       <p className="text-small text-ink-soft">Stopped at {fmt.format(d.games)} games. Resume carries on from there.</p>

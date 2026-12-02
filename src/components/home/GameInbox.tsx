@@ -106,7 +106,8 @@ export function GameInbox({ inbox, sync, played = {} }: { inbox: Inbox; sync: In
               className="inline-flex items-center gap-1.5 text-small font-semibold text-brass-text underline-offset-4 hover:underline disabled:opacity-60"
             >
               <RefreshCw aria-hidden className={`size-3.5 ${busy ? "animate-spin" : ""}`} />
-              {busy ? "Fetching…" : "Fetch new games"}
+              <span className="sm:hidden">{busy ? "Fetching…" : "Fetch"}</span>
+              <span className="hidden sm:inline">{busy ? "Fetching…" : "Fetch new games"}</span>
             </button>
           )}
         </div>
@@ -198,8 +199,11 @@ export function GameInbox({ inbox, sync, played = {} }: { inbox: Inbox; sync: In
             </>
           ) : (
             <>
-              You&apos;ve looked at all your games.
-              {sync.lastLabel ? ` Last fetched ${sync.lastLabel}.` : ""}
+              <span className="sm:hidden">All caught up{sync.lastLabel ? ` · ${sync.lastLabel}` : ""}.</span>
+              <span className="hidden sm:inline">
+                You&apos;ve looked at all your games.
+                {sync.lastLabel ? ` Last fetched ${sync.lastLabel}.` : ""}
+              </span>
               {sync.enabled === false && (
                 <>
                   {" "}

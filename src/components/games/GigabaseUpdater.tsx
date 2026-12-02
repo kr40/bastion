@@ -298,8 +298,14 @@ export function GigabaseUpdater({
               <p className="text-caption text-ink-soft">
                 {entry.installedDb ? (
                   <>
-                    Installed: <span className="text-ink">{entry.installedDb.name}</span> ({fmt.format(entry.installedDb.games)} games, {formatBytes(entry.installedDb.diskBytes)})
-                    {entry.installedVersion ? ` · Version ${entry.installedVersion}` : " · Version not recorded"}
+                    <span className="sm:hidden">
+                      {fmt.format(entry.installedDb.games)} games · {formatBytes(entry.installedDb.diskBytes)}
+                      {entry.installedVersion ? ` · ${entry.installedVersion}` : ""}
+                    </span>
+                    <span className="hidden sm:inline">
+                      Installed: <span className="text-ink">{entry.installedDb.name}</span> ({fmt.format(entry.installedDb.games)} games, {formatBytes(entry.installedDb.diskBytes)})
+                      {entry.installedVersion ? ` · Version ${entry.installedVersion}` : " · Version not recorded"}
+                    </span>
                   </>
                 ) : (
                   "Not installed yet"

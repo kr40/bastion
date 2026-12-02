@@ -97,7 +97,7 @@ export function TrainingQueue({ initial }: { initial: QueueData }) {
           <BudgetPicker value={chosen} onSelect={selectBudget} />
         </div>
       </div>
-      <p role="status" className={`border-b border-line py-1.5 text-caption text-ink-soft transition-opacity ${updating ? "opacity-60" : ""}`}>
+      <p role="status" className={`hidden border-b border-line py-1.5 text-caption text-ink-soft transition-opacity sm:block ${updating ? "opacity-60" : ""}`}>
         {left.length === 0
           ? "Today's queue is done. Tomorrow's is fitted to this time."
           : queue.minutes < queue.budget - 3

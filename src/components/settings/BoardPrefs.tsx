@@ -214,12 +214,12 @@ export function BoardPrefs() {
       <div className="flex flex-col gap-7">
         <fieldset>
           <legend className={FIELD_LABEL}>Experience mode</legend>
-          <p className="mt-0.5 text-caption text-ink-soft">Switch any time. All your games, lessons, openings and databases stay intact in both modes.</p>
+          <p className="mt-0.5 hidden text-caption text-ink-soft sm:block">Switch any time. All your games, lessons, openings and databases stay intact in both modes.</p>
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {(
               [
-                { id: "learner", name: "Learner (up to 1200)", hint: "Calm menus, plain-English game reviews, core drills and Beginner shelves first." },
-                { id: "advanced", name: "Advanced (1200+)", hint: "Full repertoire builder, 20M-game Reference databases, Multi-PV, tablebases and all tools." },
+                { id: "learner", name: "Learner (up to 1200)", shortHint: "Calm menus, plain-English reviews & core drills.", hint: "Calm menus, plain-English game reviews, core drills and Beginner shelves first." },
+                { id: "advanced", name: "Advanced (1200+)", shortHint: "Repertoire, 20M-game databases, Multi-PV & all tools.", hint: "Full repertoire builder, 20M-game Reference databases, Multi-PV, tablebases and all tools." },
               ] as const
             ).map((opt) => (
               <button
@@ -227,12 +227,13 @@ export function BoardPrefs() {
                 type="button"
                 aria-pressed={experience === opt.id}
                 onClick={() => setExperience(opt.id)}
-                className={`flex flex-col items-start rounded-control border px-3.5 py-3 text-left transition-colors ${
+                className={`flex flex-col items-start rounded-2xl border px-3.5 py-3 text-left transition-colors sm:rounded-control ${
                   experience === opt.id ? "border-brass bg-surface font-semibold text-ink shadow-[var(--shadow-xs)]" : "border-line text-ink-soft hover:border-line-strong hover:text-ink"
                 }`}
               >
                 <span className="text-small font-semibold text-ink">{opt.name}</span>
-                <span className="mt-0.5 text-caption font-normal text-ink-soft">{opt.hint}</span>
+                <span className="mt-0.5 text-caption font-normal text-ink-soft sm:hidden">{opt.shortHint}</span>
+                <span className="mt-0.5 hidden text-caption font-normal text-ink-soft sm:inline">{opt.hint}</span>
               </button>
             ))}
           </div>
