@@ -1,14 +1,16 @@
 "use client";
 
-import { Download, RefreshCw, RotateCcw } from "lucide-react";
+import { Download, RefreshCw, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SYNCED_EVENT } from "@/components/shell/AutoSync";
+import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { type Column, DataTable } from "@/components/ui/DataTable";
 import { Dialog } from "@/components/ui/Dialog";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { formatDayLabel, outcomeOf } from "@/lib/games/outcome";
+import { haptic } from "@/lib/haptics";
 import { ImportPanel, SOURCE_NAME, type Source } from "./GamesImportPanel";
 
 interface GameRow {
@@ -95,6 +97,7 @@ export function GamesView() {
     return () => clearTimeout(t);
   }, []);
   const [importing, setImporting] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [fetching, setFetching] = useState(false);
   // How many of your newest games to list: a whole history can be thousands.
   const [limit, setLimit] = useState(300);
@@ -170,6 +173,20 @@ export function GamesView() {
   const connected = Object.entries(data.accounts).filter(([, v]) => v) as [Source, string][];
   const total = data.counts?.total ?? data.games.length;
   const fresh = data.games.filter((g) => g.unseen).length;
+  const speeds = [...new Set(data.games.map(speedOf).filter((x): x is string => !!x))].sort();
+  const hasPractice = data.games.some((g) => g.source === "practice");
+  const hasOthers = data.games.some((g) => !!g.other);
+  const activeFilterCount =
+    (filter.kind !== START_FILTER.kind ? 1 : 0) +
+    (filter.result !== "all" ? 1 : 0) +
+    (filter.colour !== "all" ? 1 : 0) +
+    (filter.fresh ? 1 : 0);
+
+  const countLabel = busy
+    ? `Analyzing ${data.status.pending.toLocaleString("en-GB")}${data.status.engine ? ` with ${data.status.engine}` : ""}…`
+    : shown.length === data.games.length
+      ? `${data.games.length.toLocaleString("en-GB")}${total > data.games.length ? ` of ${total.toLocaleString("en-GB")}` : ""} games`
+      : `${shown.length.toLocaleString("en-GB")} of ${data.games.length.toLocaleString("en-GB")} games`;
 
   if (data.games.length === 0) {
     return (
@@ -204,22 +221,159 @@ export function GamesView() {
           </>
         }
       />
-      <section aria-labelledby="games-heading" className="mt-5">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <FilterBar filter={filter} onChange={setFilter} speeds={[...new Set(data.games.map(speedOf).filter((x): x is string => !!x))].sort()} practice={data.games.some((g) => g.source === "practice")} others={data.games.some((g) => !!g.other)} />
+      <section aria-labelledby="games-heading" className="mt-4 md:mt-5">
+        {/* Mobile (< md): clean M3 Search bar + Filter sheet button + 1-row quick chips + clean count line (zero overlap) */}
+        <div className="flex flex-col gap-2.5 md:hidden">
+          <div className="flex items-center gap-2">
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">Search players, openings and ECO codes</span>
+              <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
+              <input
+                type="search"
+                value={filter.text}
+                onChange={(e) => setFilter({ ...filter, text: e.target.value })}
+                placeholder="Search games, openings…"
+                className="h-11 w-full rounded-full border border-line bg-surface pl-10 pr-9 text-small text-ink outline-none placeholder:text-ink-faint focus:border-brass"
+              />
+              {filter.text && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setFilter({ ...filter, text: "" })}
+                  className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-ink-soft active:bg-surface-sunk"
+                >
+                  <X aria-hidden className="size-4" />
+                </button>
+              )}
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                haptic("tap");
+                setFiltersOpen(true);
+              }}
+              aria-label="Filter games"
+              className={`m3-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-small font-semibold transition-colors ${
+                activeFilterCount > 0 ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface text-ink"
+              }`}
+            >
+              <SlidersHorizontal aria-hidden className="size-4 text-brass-text" />
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="tabular grid size-5 place-items-center rounded-full bg-brass text-[11px] font-bold text-brass-ink">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Single-row horizontally scrollable M3 quick filter chips */}
+          <div className="no-scrollbar -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 py-0.5">
+            {fresh > 0 && (
+              <button
+                type="button"
+                aria-pressed={filter.fresh}
+                onClick={() => {
+                  haptic("tap");
+                  setFilter({ ...filter, fresh: !filter.fresh });
+                }}
+                className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-caption font-semibold transition-colors ${
+                  filter.fresh ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface text-ink-soft"
+                }`}
+              >
+                <span aria-hidden className="size-1.5 rounded-full bg-brass" />
+                {fresh} new
+              </button>
+            )}
+            <button
+              type="button"
+              aria-pressed={filter.kind === "played"}
+              onClick={() => {
+                haptic("tap");
+                setFilter({ ...filter, kind: "played" });
+              }}
+              className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-caption font-semibold transition-colors ${
+                filter.kind === "played" ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface text-ink-soft"
+              }`}
+            >
+              All
+            </button>
+            {speeds.map((s) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={filter.kind === s}
+                onClick={() => {
+                  haptic("tap");
+                  setFilter({ ...filter, kind: filter.kind === s ? "played" : s });
+                }}
+                className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-caption font-semibold transition-colors ${
+                  filter.kind === s ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface text-ink-soft"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+            {(["win", "loss", "draw"] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={filter.result === r}
+                onClick={() => {
+                  haptic("tap");
+                  setFilter({ ...filter, result: filter.result === r ? "all" : r });
+                }}
+                className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-caption font-semibold transition-colors ${
+                  filter.result === r ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface text-ink-soft"
+                }`}
+              >
+                {r === "win" ? "Wins" : r === "loss" ? "Losses" : "Draws"}
+              </button>
+            ))}
+          </div>
+
+          {/* Clean dedicated status & reset line — never collides with filters */}
+          <div className="flex items-center justify-between gap-2 px-0.5 text-caption text-ink-soft">
+            <p className="tabular min-w-0 truncate" aria-live="polite">
+              {countLabel}
+            </p>
+            <div className="flex shrink-0 items-center gap-3">
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptic("tap");
+                    setFilter(START_FILTER);
+                  }}
+                  className="font-semibold text-brass-text"
+                >
+                  Reset
+                </button>
+              )}
+              {fresh > 0 && (
+                <button
+                  type="button"
+                  className="font-semibold text-ink-soft active:text-ink"
+                  onClick={async () => {
+                    await fetch("/api/games/viewed", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ all: true }) }).catch(() => null);
+                    setFilter({ ...filter, fresh: false });
+                    void load();
+                  }}
+                >
+                  Mark seen
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop (md+): unchanged single-row FilterBar + count + limit */}
+        <div className="hidden flex-wrap items-center justify-between gap-2.5 md:flex">
+          <FilterBar filter={filter} onChange={setFilter} speeds={speeds} practice={hasPractice} others={hasOthers} />
           <div className="flex shrink-0 items-center gap-3">
             {/* Short, so that the row stays on one line: where the games came from is in the tooltip and import dialog. */}
             <p className="tabular whitespace-nowrap text-small text-ink-soft" aria-live="polite" title={connected.length ? `From ${connected.map(([src, u]) => `${u} (${SOURCE_NAME[src]})`).join(", ")}` : undefined}>
-              {busy ? (
-                <>
-                  Analyzing {data.status.pending.toLocaleString("en-GB")}
-                  {data.status.engine ? ` with ${data.status.engine}` : ""}…
-                </>
-              ) : shown.length === data.games.length ? (
-                `${data.games.length.toLocaleString("en-GB")}${total > data.games.length ? ` of ${total.toLocaleString("en-GB")}` : ""} games`
-              ) : (
-                `${shown.length.toLocaleString("en-GB")} of ${data.games.length.toLocaleString("en-GB")} games`
-              )}
+              {countLabel}
             </p>
             {total > 300 && (
               <label className="flex items-center gap-2 text-small text-ink-soft">
@@ -247,32 +401,6 @@ export function GamesView() {
         <div className="mt-4">
           {/* Mobile (< md): Material Design 3 Match Card feed (zero horizontal table scrolling) */}
           <div className="md:hidden">
-            {fresh > 0 && (
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  aria-pressed={filter.fresh}
-                  onClick={() => setFilter({ ...filter, fresh: !filter.fresh })}
-                  className={`inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-small font-semibold transition-colors ${
-                    filter.fresh ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface text-ink"
-                  }`}
-                >
-                  <span aria-hidden className="size-2 rounded-full bg-brass" />
-                  {fresh} new
-                </button>
-                <button
-                  type="button"
-                  className="text-small font-semibold text-ink-soft active:text-ink"
-                  onClick={async () => {
-                    await fetch("/api/games/viewed", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ all: true }) }).catch(() => null);
-                    setFilter({ ...filter, fresh: false });
-                    void load();
-                  }}
-                >
-                  Mark all as seen
-                </button>
-              </div>
-            )}
             <ul aria-label="Your games" className="flex flex-col gap-2.5">
               {shown.map((g) => {
                 const o = outcome(g);
@@ -369,6 +497,146 @@ export function GamesView() {
           <ImportPanel accounts={data.accounts} onImported={load} hasGames />
         </Dialog>
       )}
+      {/* Mobile (< md) M3 Filter Bottom Sheet */}
+      <BottomSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} label="Filter games" title="Filter games">
+        <div className="flex flex-col gap-4 pb-3">
+          <div>
+            <p className="mb-2 text-caption font-semibold uppercase tracking-[0.06em] text-ink-soft">Game type</p>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: "played", label: hasPractice || hasOthers ? "Against people" : "All games" },
+                ...speeds.map((s) => ({ id: s, label: s })),
+                ...(hasPractice ? [{ id: "practice", label: "Practice" }] : []),
+                ...(hasOthers ? [{ id: "others", label: "Other players" }] : []),
+                ...(hasPractice || hasOthers ? [{ id: "all", label: "Everything" }] : []),
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-pressed={filter.kind === opt.id}
+                  onClick={() => {
+                    haptic("tap");
+                    setFilter({ ...filter, kind: opt.id });
+                  }}
+                  className={`inline-flex h-9 items-center rounded-full border px-3.5 text-small font-semibold transition-colors ${
+                    filter.kind === opt.id ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface-sunk/60 text-ink-soft"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-2 text-caption font-semibold uppercase tracking-[0.06em] text-ink-soft">Result</p>
+            <div className="grid grid-cols-4 gap-1.5 rounded-full border border-line bg-surface-sunk/60 p-0.5">
+              {(
+                [
+                  ["all", "All"],
+                  ["win", "Wins"],
+                  ["loss", "Losses"],
+                  ["draw", "Draws"],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  aria-pressed={filter.result === val}
+                  onClick={() => {
+                    haptic("tap");
+                    setFilter({ ...filter, result: val });
+                  }}
+                  className={`h-9 rounded-full text-small font-semibold transition-colors ${
+                    filter.result === val ? "bg-brass-wash text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className="mb-2 text-caption font-semibold uppercase tracking-[0.06em] text-ink-soft">Your color</p>
+            <div className="grid grid-cols-3 gap-1.5 rounded-full border border-line bg-surface-sunk/60 p-0.5">
+              {(
+                [
+                  ["all", "Either"],
+                  ["white", "White"],
+                  ["black", "Black"],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  aria-pressed={filter.colour === val}
+                  onClick={() => {
+                    haptic("tap");
+                    setFilter({ ...filter, colour: val });
+                  }}
+                  className={`h-9 rounded-full text-small font-semibold transition-colors ${
+                    filter.colour === val ? "bg-brass-wash text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {total > 300 && (
+            <div>
+              <p className="mb-2 text-caption font-semibold uppercase tracking-[0.06em] text-ink-soft">Loaded games</p>
+              <div className="grid grid-cols-3 gap-1.5 rounded-full border border-line bg-surface-sunk/60 p-0.5">
+                {[
+                  { n: 300, label: "Newest 300" },
+                  { n: 1000, label: "1,000" },
+                  { n: 10000, label: `All (${total.toLocaleString("en-GB")})` },
+                ].map((opt) => (
+                  <button
+                    key={opt.n}
+                    type="button"
+                    aria-pressed={limit === opt.n}
+                    onClick={() => {
+                      haptic("tap");
+                      setLimit(opt.n);
+                    }}
+                    className={`h-9 truncate rounded-full px-2 text-caption font-semibold transition-colors ${
+                      limit === opt.n ? "bg-brass-wash text-ink shadow-[var(--shadow-xs)]" : "text-ink-soft"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-1 flex gap-2 border-t border-line pt-3">
+            <button
+              type="button"
+              onClick={() => {
+                haptic("tap");
+                setFilter(START_FILTER);
+              }}
+              className="inline-flex h-11 flex-1 items-center justify-center rounded-full border border-line-strong text-small font-semibold text-ink"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                haptic("tap");
+                setFiltersOpen(false);
+              }}
+              className="inline-flex h-11 flex-1 items-center justify-center rounded-full bg-brass text-small font-semibold text-brass-ink"
+            >
+              Show {shown.length.toLocaleString("en-GB")} games
+            </button>
+          </div>
+        </div>
+      </BottomSheet>
       </section>
     </>
   );
