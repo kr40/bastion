@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { listConnectedAccounts } from "@/server/accounts";
 import { queueStatus, requeue, startQueue } from "@/server/analysis/queue";
 import { countKept, forgetKept, gameCounts, getAccounts, getGame, listGames, listKept } from "@/server/games";
 import { buildStoredGamePayload } from "@/server/game-payload";
@@ -32,13 +33,19 @@ export async function GET(request: NextRequest) {
   // ?limit= how many of the newest games to list (300 unless asked; your whole history can be thousands).
   const limit = Math.max(1, Math.min(10_000, Number(request.nextUrl.searchParams.get("limit")) || 300));
   // Your games. The games of other people that were given a review are a database of their own (Databases, "Reviewed games").
-  const [list, status, accounts, counts] = await Promise.all([listGames(limit), queueStatus(), getAccounts(), gameCounts()]);
+  const [list, status, accounts, connectedAccounts, counts] = await Promise.all([
+    listGames(limit),
+    queueStatus(),
+    getAccounts(),
+    listConnectedAccounts(),
+    gameCounts(),
+  ]);
   const games = [];
   // "New" is what Today's inbox counts: your own games you haven't opened (practice games you saw as you played).
   for (const g of list) games.push({ ...g, accuracy: await accuracyOf(g), unseen: !g.viewedAt && g.source !== "practice" && !!g.playerColor });
   // Resume work after a server restart.
   if (!status.running && status.pending > 0) startQueue();
-  return NextResponse.json({ games, status, accounts, counts });
+  return NextResponse.json({ games, status, accounts, connectedAccounts, counts });
 }
 
 /**

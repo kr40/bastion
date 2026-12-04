@@ -33,8 +33,10 @@ export function CoachGamePass({ gameId }: { gameId: string }) {
   const plan = async () => {
     setS({ kind: "loading" });
     try {
-      const p = (await fetch(`/api/coach/game-pass?id=${encodeURIComponent(gameId)}`).then((r) => r.json())) as PassPlan;
-      setS({ kind: "plan", plan: p });
+      const r = await fetch(`/api/coach/game-pass?id=${encodeURIComponent(gameId)}`);
+      const j = (await r.json().catch(() => ({}))) as PassPlan & { error?: string };
+      if (!r.ok) return setS({ kind: "error", message: j.error ?? "Couldn't count this game's mistakes. Try again." });
+      setS({ kind: "plan", plan: j });
     } catch {
       setS({ kind: "error", message: "Couldn't count this game's mistakes. Try again." });
     }
@@ -42,10 +44,14 @@ export function CoachGamePass({ gameId }: { gameId: string }) {
 
   const run = async (p: PassPlan) => {
     setS({ kind: "running", plan: p });
-    const r = await fetch("/api/coach/game-pass", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: gameId }) });
-    const j = (await r.json().catch(() => ({}))) as { written?: number; skipped?: number; error?: string };
-    if (!r.ok) return setS({ kind: "error", message: j.error ?? "The coach couldn't be reached." });
-    setS({ kind: "done", written: j.written ?? 0, skipped: j.skipped ?? 0 });
+    try {
+      const r = await fetch("/api/coach/game-pass", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: gameId }) });
+      const j = (await r.json().catch(() => ({}))) as { written?: number; skipped?: number; error?: string };
+      if (!r.ok) return setS({ kind: "error", message: j.error ?? "The coach couldn't be reached." });
+      setS({ kind: "done", written: j.written ?? 0, skipped: j.skipped ?? 0 });
+    } catch {
+      setS({ kind: "error", message: "The coach couldn't be reached. Try again." });
+    }
   };
 
   if (s.kind === "idle" || s.kind === "loading" || s.kind === "error") {

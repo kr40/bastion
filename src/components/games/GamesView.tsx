@@ -11,7 +11,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { formatDayLabel, outcomeOf } from "@/lib/games/outcome";
 import { haptic } from "@/lib/haptics";
-import { ImportPanel, SOURCE_NAME, type Source } from "./GamesImportPanel";
+import { type ConnectedAccountInfo, ImportPanel, SOURCE_NAME, type Source } from "./GamesImportPanel";
 
 interface GameRow {
   id: string;
@@ -43,6 +43,7 @@ interface Data {
   games: GameRow[];
   status: { running: boolean; current: { gameId: string; done: number; total: number } | null; pending: number; engine: string | null };
   accounts: { lichess?: string; chesscom?: string };
+  connectedAccounts?: ConnectedAccountInfo[];
   /** Across your whole history, not only the games listed. */
   counts?: { total: number; done: number; pending: number; skipped: number; error: number };
 }
@@ -170,7 +171,9 @@ export function GamesView() {
     );
   }
 
+  const connectedList = data.connectedAccounts ?? [];
   const connected = Object.entries(data.accounts).filter(([, v]) => v) as [Source, string][];
+  const hasConnected = connectedList.length > 0 || connected.length > 0;
   const total = data.counts?.total ?? data.games.length;
   const fresh = data.games.filter((g) => g.unseen).length;
   const speeds = [...new Set(data.games.map(speedOf).filter((x): x is string => !!x))].sort();
@@ -178,6 +181,7 @@ export function GamesView() {
   const hasOthers = data.games.some((g) => !!g.other);
   const activeFilterCount =
     (filter.kind !== START_FILTER.kind ? 1 : 0) +
+    (filter.account !== "all" ? 1 : 0) +
     (filter.result !== "all" ? 1 : 0) +
     (filter.colour !== "all" ? 1 : 0) +
     (filter.fresh ? 1 : 0);
@@ -192,7 +196,7 @@ export function GamesView() {
     return (
       <>
         <PageHeader title="Games" />
-        <ImportPanel accounts={data.accounts} onImported={load} hasGames={false} />
+        <ImportPanel accounts={data.accounts} connectedAccounts={connectedList} onImported={load} hasGames={false} />
         <p className="mt-6 text-small text-ink-soft">
           Want to see what a review looks like first?{" "}
           <Link href="/games/rookpusher-tue" className="font-semibold text-brass-text underline-offset-2 hover:underline">
@@ -210,7 +214,7 @@ export function GamesView() {
         title="Games"
         actions={
           <>
-            {connected.length > 0 && (
+            {hasConnected && (
               <Button
                 variant="primary"
                 disabled={fetching}
@@ -382,7 +386,7 @@ export function GamesView() {
 
         {/* Desktop (md+): unchanged single-row FilterBar + count + limit */}
         <div className="hidden flex-wrap items-center justify-between gap-2.5 md:flex">
-          <FilterBar filter={filter} onChange={setFilter} speeds={speeds} practice={hasPractice} others={hasOthers} />
+          <FilterBar filter={filter} onChange={setFilter} speeds={speeds} practice={hasPractice} others={hasOthers} accounts={connectedList} />
           <div className="flex shrink-0 items-center gap-3">
             {/* Short, so that the row stays on one line: where the games came from is in the tooltip and import dialog. */}
             <p className="tabular whitespace-nowrap text-small text-ink-soft" aria-live="polite" title={connected.length ? `From ${connected.map(([src, u]) => `${u} (${SOURCE_NAME[src]})`).join(", ")}` : undefined}>
@@ -507,12 +511,48 @@ export function GamesView() {
       )}
       {importing && (
         <Dialog label="Import games" onClose={() => setImporting(false)} width="max-w-2xl">
-          <ImportPanel accounts={data.accounts} onImported={load} hasGames />
+          <ImportPanel accounts={data.accounts} connectedAccounts={connectedList} onImported={load} hasGames />
         </Dialog>
       )}
       {/* Mobile (< md) M3 Filter Bottom Sheet */}
       <BottomSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} label="Filter games" title="Filter games">
         <div className="flex flex-col gap-4 pb-3">
+          {connectedList.length > 1 && (
+            <div>
+              <p className="mb-2 text-caption font-semibold uppercase tracking-[0.06em] text-ink-soft">Account</p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  aria-pressed={filter.account === "all"}
+                  onClick={() => {
+                    haptic("tap");
+                    setFilter({ ...filter, account: "all" });
+                  }}
+                  className={`inline-flex h-9 items-center rounded-full border px-3.5 text-small font-semibold transition-colors ${
+                    filter.account === "all" ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface-sunk/60 text-ink-soft"
+                  }`}
+                >
+                  All accounts
+                </button>
+                {connectedList.map((a) => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    aria-pressed={filter.account === a.id}
+                    onClick={() => {
+                      haptic("tap");
+                      setFilter({ ...filter, account: a.id });
+                    }}
+                    className={`inline-flex h-9 items-center rounded-full border px-3.5 text-small font-semibold transition-colors ${
+                      filter.account === a.id ? "border-brass/60 bg-brass-wash text-ink" : "border-line bg-surface-sunk/60 text-ink-soft"
+                    }`}
+                  >
+                    {a.username}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div>
             <p className="mb-2 text-caption font-semibold uppercase tracking-[0.06em] text-ink-soft">Game type</p>
             <div className="flex flex-wrap gap-2">
@@ -663,8 +703,10 @@ type Filter = {
   fresh: boolean;
   /** Which games: "played" is every game but practice games against the engine; "all" is everything; "practice" only those; otherwise a time control ("Blitz"). */
   kind: string;
+  /** Connected account filter ("all" or "<site>:<username>"). */
+  account: string;
 };
-const NO_FILTER: Filter = { text: "", result: "all", colour: "all", fresh: false, kind: "all" };
+const NO_FILTER: Filter = { text: "", result: "all", colour: "all", fresh: false, kind: "all", account: "all" };
 /** What the page opens with: your games against people, without the practice games. */
 const START_FILTER: Filter = { ...NO_FILTER, kind: "played" };
 const KIND_KEY = "games:kind";
@@ -675,9 +717,15 @@ const listOf = (g: GameRow) => (g.source === "practice" ? "practice" : g.other ?
 /** Search and filter, on the rows already loaded. Sorting is the table's job. */
 function filterGames(list: GameRow[], f: Filter): GameRow[] {
   const words = f.text.toLowerCase().split(/\s+/).filter(Boolean);
+  const [accSite, accUser] = f.account !== "all" ? f.account.split(":") : [null, null];
   return list.filter((g) => {
     if (f.fresh && !g.unseen) return false;
     if (f.kind === "played" || f.kind === "practice" || f.kind === "others" ? listOf(g) !== f.kind : f.kind !== "all" && speedOf(g) !== f.kind) return false;
+    if (accSite && accUser) {
+      if (g.source !== accSite) return false;
+      const me = g.playerColor === "white" ? g.white : g.playerColor === "black" ? g.black : "";
+      if (me.toLowerCase() !== accUser.toLowerCase()) return false;
+    }
     if (f.colour !== "all" && g.playerColor !== f.colour) return false;
     if (f.result !== "all" && outcomeOf(g.result, g.playerColor) !== f.result) return false;
     if (words.length === 0) return true;
@@ -686,7 +734,21 @@ function filterGames(list: GameRow[], f: Filter): GameRow[] {
   });
 }
 
-function FilterBar({ filter, onChange, speeds, practice, others }: { filter: Filter; onChange: (f: Filter) => void; speeds: string[]; practice: boolean; others: boolean }) {
+function FilterBar({
+  filter,
+  onChange,
+  speeds,
+  practice,
+  others,
+  accounts = [],
+}: {
+  filter: Filter;
+  onChange: (f: Filter) => void;
+  speeds: string[];
+  practice: boolean;
+  others: boolean;
+  accounts?: ConnectedAccountInfo[];
+}) {
   const field = "h-9 rounded-control border border-line-strong bg-paper px-3 text-small outline-none focus:border-brass";
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
@@ -695,6 +757,19 @@ function FilterBar({ filter, onChange, speeds, practice, others }: { filter: Fil
         <span className="sr-only">Search players, openings and ECO codes</span>
         <input type="search" value={filter.text} onChange={(e) => onChange({ ...filter, text: e.target.value })} placeholder="Search players, openings, ECO" className={`${field} w-full placeholder:text-ink-faint`} />
       </label>
+      {accounts.length > 1 && (
+        <label>
+          <span className="sr-only">Account</span>
+          <select value={filter.account} onChange={(e) => onChange({ ...filter, account: e.target.value })} className={field}>
+            <option value="all">All accounts</option>
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.username} ({SOURCE_NAME[a.site]})
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label>
         <span className="sr-only">Which games</span>
         <select value={filter.kind} onChange={(e) => onChange({ ...filter, kind: e.target.value })} className={field}>

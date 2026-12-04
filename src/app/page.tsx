@@ -174,9 +174,10 @@ async function Workbench() {
             played={Object.fromEntries(inbox.games.map((g) => [g.id, g.playedAt ? when(new Date(g.playedAt)) : ""]))}
             sync={{
               enabled: sync.enabled,
-              hasAccounts: !!(sync.accounts.chesscom || sync.accounts.lichess),
+              hasAccounts: sync.connectedAccounts.length > 0 || !!(sync.accounts.chesscom || sync.accounts.lichess),
               lastLabel: sync.lastSyncAt ? ago(sync.lastSyncAt) : null,
               lastErrors: sync.last?.errors ?? [],
+              mismatches: sync.connectedAccounts.filter((a) => !!a.mismatch).map((a) => ({ username: a.username, message: a.mismatch!.message })),
             }}
           />
 

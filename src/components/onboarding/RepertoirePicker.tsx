@@ -126,8 +126,12 @@ export function RepertoirePicker({
           )}
 
           <ul className="max-h-72 divide-y divide-line overflow-y-auto rounded-panel border border-line bg-surface">
-            {filtered.length === 0 ? (
-              <li className="px-4 py-6 text-center text-small text-ink-soft">No openings match &ldquo;{query}&rdquo;.</li>
+            {openings.length === 0 ? (
+              <li className="px-4 py-6 text-center text-small text-ink-soft">Loading openings…</li>
+            ) : filtered.length === 0 ? (
+              <li className="px-4 py-6 text-center text-small text-ink-soft">
+                {query.trim() ? <>No openings match &ldquo;{query}&rdquo;.</> : `No ${side} openings available.`}
+              </li>
             ) : (
               filtered.map((o) => {
                 const on = selected.has(o.slug);
@@ -157,9 +161,11 @@ export function RepertoirePicker({
               })
             )}
           </ul>
-          <p className="text-caption text-ink-soft">
-            {query ? `Showing ${filtered.length} matches.` : `Showing popular ${side} openings — search to browse all ${openings.filter((o) => o.side === side).length}.`}
-          </p>
+          {openings.length > 0 && (
+            <p className="text-caption text-ink-soft">
+              {query ? `Showing ${filtered.length} matches.` : `Showing popular ${side} openings — search to browse all ${openings.filter((o) => o.side === side).length}.`}
+            </p>
+          )}
         </>
       ) : (
         <div className="rounded-panel border border-line bg-surface p-4">

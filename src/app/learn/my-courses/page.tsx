@@ -17,7 +17,7 @@ async function Body() {
   if (courses.length === 0) {
     return (
       <p className="mt-6 max-w-[65ch] text-body text-ink-soft">
-        Nothing here yet. A course appears once it has been read from your own copy into <span className="font-mono text-caption">data/courses</span> on the Bastion host (see the README, &ldquo;My courses&rdquo;).
+        No courses added yet. Import a PGN course below, or drop a converted course into <span className="font-mono text-caption">data/courses</span> on the Bastion host.
       </p>
     );
   }
@@ -26,16 +26,18 @@ async function Body() {
       {courses.map((c) => (
         <li key={c.id}>
           {/* A row says what it is and how far you are: the name, who wrote it, and the progress drawn with its numbers. */}
-          <Link href={`/learn/my-courses/${c.id}`} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-surface-sunk" title={`${c.authors}. ${c.publisher}.`}>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-body font-semibold">{c.title}</span>
-              <span className="block truncate text-small text-ink-soft">{c.authors}</span>
+          <Link href={`/learn/my-courses/${c.id}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-surface-sunk sm:gap-4" title={`${c.authors}. ${c.publisher}.`}>
+            <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-body font-semibold">{c.title}</span>
+                <span className="block truncate text-small text-ink-soft">{c.authors}</span>
+              </span>
+              {c.total > 0 ? (
+                <ProgressBar done={c.solved} total={c.total} count label={`${c.solved} of ${c.total} exercises solved, ${c.clean} of them first try`} className="flex w-full max-w-[14rem] shrink-0 sm:w-56 sm:max-w-none" />
+              ) : c.sections > 0 ? (
+                <ProgressBar done={c.read} total={c.sections} count label={`${c.read} of ${c.sections} sections read`} className="flex w-full max-w-[14rem] shrink-0 sm:w-56 sm:max-w-none" />
+              ) : null}
             </span>
-            {c.total > 0 ? (
-              <ProgressBar done={c.solved} total={c.total} count label={`${c.solved} of ${c.total} exercises solved, ${c.clean} of them first try`} className="flex w-36 shrink-0 sm:w-56" />
-            ) : c.sections > 0 ? (
-              <ProgressBar done={c.read} total={c.sections} count label={`${c.read} of ${c.sections} sections read`} className="flex w-36 shrink-0 sm:w-56" />
-            ) : null}
             <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-faint" />
           </Link>
         </li>

@@ -183,7 +183,9 @@ export function VideoHub({
             <span className="tabular font-normal text-ink-soft">{streams.length}</span>
           </h2>
           {streams.length === 0 ? (
-            <p className="mt-2 text-caption text-ink-soft">Nobody the app can see is live.</p>
+            <p className="mt-2 text-caption text-ink-soft">
+              {ready.twitch || ready.youtube ? "Nobody the app can see is live." : "Connect Twitch or YouTube in Settings to list live streams."}
+            </p>
           ) : (
             <ul className="mt-2 divide-y divide-line border-t border-line">
               {streams.map((s) => (

@@ -90,11 +90,28 @@ export function CompareView({ a, b }: { a: string; b: string }) {
 
   useEffect(() => {
     if (!a || !b) return;
-    Promise.all([a, b].map((n) => fetch(`/api/players?name=${encodeURIComponent(n)}`).then((r) => r.json()).then((j) => (j.page?.found ? (j.page as Page) : null)))).then((p) => setPages([p[0], p[1]]));
-    fetch(`/api/players?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`)
-      .then((r) => r.json())
-      .then(setH2h)
+    let live = true;
+    Promise.all(
+      [a, b].map((n) =>
+        fetch(`/api/players?name=${encodeURIComponent(n)}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => (j?.page?.found ? (j.page as Page) : null))
+          .catch(() => null),
+      ),
+    )
+      .then((p) => {
+        if (live) setPages([p[0], p[1]]);
+      })
       .catch(() => {});
+    fetch(`/api/players?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (live && d) setH2h(d);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
   }, [a, b]);
 
   return (

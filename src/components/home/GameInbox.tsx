@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -15,6 +15,7 @@ export interface InboxSync {
   /** "12 minutes ago", worked out on the server so it matches on both sides. */
   lastLabel: string | null;
   lastErrors: string[];
+  mismatches?: { username: string; message: string }[];
 }
 
 const link = "font-semibold text-brass-text underline-offset-2 hover:underline";
@@ -112,6 +113,22 @@ export function GameInbox({ inbox, sync, played = {} }: { inbox: Inbox; sync: In
           )}
         </div>
       </div>
+
+      {sync.mismatches && sync.mismatches.length > 0 && (
+        <div role="alert" className="mt-3 flex items-start gap-2.5 rounded-2xl border border-inaccuracy/50 bg-inaccuracy-wash px-4 py-3 text-small text-ink sm:rounded-panel">
+          <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-inaccuracy" />
+          <div className="min-w-0 flex-1">
+            {sync.mismatches.map((m) => (
+              <p key={m.username}>{m.message}</p>
+            ))}
+            <p className="mt-1">
+              <Link href="/settings#games-heading" className={link}>
+                Review accounts in Settings →
+              </Link>
+            </p>
+          </div>
+        </div>
+      )}
 
       {sync.hasAccounts && !asked && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel border border-line px-4 py-3">

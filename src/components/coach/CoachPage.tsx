@@ -29,8 +29,10 @@ export function CoachPage() {
 
   const refresh = useCallback(() => {
     fetch("/api/coach/threads")
-      .then((r) => r.json())
-      .then(setThreads)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((t) => {
+        if (Array.isArray(t)) setThreads(t as Thread[]);
+      })
       .catch(() => {});
   }, []);
 
@@ -38,8 +40,10 @@ export function CoachPage() {
     if (!available) return;
     let live = true;
     fetch("/api/coach/threads")
-      .then((r) => r.json())
-      .then((t: Thread[]) => live && setThreads(t))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((t) => {
+        if (live && Array.isArray(t)) setThreads(t as Thread[]);
+      })
       .catch(() => {});
     return () => {
       live = false;
@@ -116,9 +120,14 @@ export function CoachPage() {
                         type="button"
                         aria-label={`Delete "${t.title}"`}
                         onClick={async () => {
-                          await fetch(`/api/coach?thread=${t.id}`, { method: "DELETE" });
-                          if (active === t.id) open(null);
-                          refresh();
+                          try {
+                            const r = await fetch(`/api/coach?thread=${encodeURIComponent(t.id)}`, { method: "DELETE" });
+                            if (!r.ok) return;
+                            if (active === t.id) open(null);
+                            refresh();
+                          } catch {
+                            // Keep list intact if the server couldn't be reached.
+                          }
                         }}
                         className="grid size-8 shrink-0 place-items-center rounded-control text-ink-faint opacity-60 transition-opacity hover:text-blunder focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                       >

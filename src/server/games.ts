@@ -46,10 +46,11 @@ export async function saveGames(
   let added = 0;
   for (const g of list) {
     if (g.moves.length === 0) throw new Error(`Refusing to store game ${g.sourceId ?? ""} without moves.`);
+    const id = gameId(g);
     const result = await db
       .insert(games)
       .values({
-        id: gameId(g),
+        id,
         source: g.source,
         sourceId: g.sourceId,
         sourceUrl: g.sourceUrl,
@@ -73,7 +74,15 @@ export async function saveGames(
         ...(opts.skipAnalysis?.(g) ? { analysisStatus: "skipped" as const } : {}),
       })
       .onConflictDoNothing();
-    if (result.rowsAffected > 0) added++;
+    if (result.rowsAffected > 0) {
+      added++;
+    } else if (g.source === "chesscom" || g.source === "lichess") {
+      // Refresh stored player names if an existing game UUID is re-fetched after an upstream username rename.
+      await db
+        .update(games)
+        .set({ white: g.white, black: g.black })
+        .where(and(eq(games.id, id), sql`(${games.white} != ${g.white} or ${games.black} != ${g.black})`));
+    }
   }
   return { added, skipped: list.length - added };
 }

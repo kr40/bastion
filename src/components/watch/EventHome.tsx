@@ -60,6 +60,8 @@ export function EventHome({
   round,
   games,
   live,
+  error,
+  noRounds,
   date,
   onOpen,
   onTab,
@@ -68,6 +70,8 @@ export function EventHome({
   round: Round | undefined;
   games: RoundGame[] | null;
   live: boolean;
+  error?: string | null;
+  noRounds?: boolean;
   date: (at: number) => string;
   onOpen: (gameId: string) => void;
   onTab: (tab: "boards" | "standings" | "news" | "dashboard") => void;
@@ -86,7 +90,11 @@ export function EventHome({
       <div className="flex min-w-0 flex-col gap-9">
         <section aria-labelledby="home-round">
           <RoundHeading round={round} live={live} id="home-round" />
-          {!games ? (
+          {error && !games ? (
+            <p className="mt-2 text-small text-blunder">{error}</p>
+          ) : noRounds ? (
+            <p className="mt-2 text-small text-ink-soft">No rounds posted yet.</p>
+          ) : !games ? (
             <div className="skeleton mt-3 h-32 w-full" />
           ) : games.length === 0 ? (
             <p className="mt-2 text-small text-ink-soft">No pairings yet.</p>
@@ -139,6 +147,8 @@ export function EventDashboard({
   round,
   games,
   live,
+  error,
+  noRounds,
   chosen,
   onChoose,
   board,
@@ -147,6 +157,8 @@ export function EventDashboard({
   round: Round | undefined;
   games: RoundGame[] | null;
   live: boolean;
+  error?: string | null;
+  noRounds?: boolean;
   chosen: string | null;
   onChoose: (gameId: string) => void;
   /** The chosen game on the small board. */
@@ -159,7 +171,11 @@ export function EventDashboard({
   return (
     <div className="mt-5 grid items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">
       <section aria-label="Board" className="min-w-0">
-        {!games ? (
+        {error && !games ? (
+          <p className="text-body text-blunder">{error}</p>
+        ) : noRounds ? (
+          <p className="text-body text-ink-soft">This event has no rounds yet.</p>
+        ) : !games ? (
           <div className="skeleton aspect-square w-full" />
         ) : !g ? (
           <p className="text-body text-ink-soft">This round has no boards yet.</p>

@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/db/client";
 import { games } from "@/db/schema";
+import { listConnectedAccounts } from "./accounts";
 import { getPlayerSetup } from "./onboarding";
 
 export interface RatingSummary {
@@ -27,14 +28,38 @@ const speedOf = (tc: string | null) => tc?.split(" ")[0] ?? null;
  * Null before any import.
  */
 export async function latestRating(): Promise<RatingSummary | null> {
-  const rows = await db
-    .select({ playerColor: games.playerColor, whiteRating: games.whiteRating, blackRating: games.blackRating, timeControl: games.timeControl, playedAt: games.playedAt, source: games.source })
-    .from(games)
-    .where(and(isNotNull(games.playerColor), isNotNull(games.playedAt), ne(games.source, "practice")))
-    .orderBy(desc(games.playedAt))
-    .limit(600);
-  const site = rows.some((r) => r.source === "chesscom") ? "chesscom" : rows[0]?.source;
-  const rated = rows
+  const [rows, connected] = await Promise.all([
+    db
+      .select({
+        white: games.white,
+        black: games.black,
+        playerColor: games.playerColor,
+        whiteRating: games.whiteRating,
+        blackRating: games.blackRating,
+        timeControl: games.timeControl,
+        playedAt: games.playedAt,
+        source: games.source,
+      })
+      .from(games)
+      .where(and(isNotNull(games.playerColor), isNotNull(games.playedAt), ne(games.source, "practice")))
+      .orderBy(desc(games.playedAt))
+      .limit(600),
+    listConnectedAccounts().catch(() => []),
+  ]);
+
+  // When a primary account is connected and has rated games, isolate Today's rating and Road to 2000
+  // to that primary account so games on a secondary/alt account never distort your main rating.
+  const primary = connected.find((a) => a.role === "primary");
+  const primaryRows = primary
+    ? rows.filter((r) => {
+        if (r.source !== primary.site) return false;
+        const me = r.playerColor === "white" ? r.white : r.black;
+        return me.toLowerCase() === primary.username.toLowerCase();
+      })
+    : [];
+  const pool = primaryRows.length > 0 ? primaryRows : rows;
+  const site = pool.some((r) => r.source === "chesscom") ? "chesscom" : pool[0]?.source;
+  const rated = pool
     .filter((r) => r.source === site)
     .map((r) => ({ at: r.playedAt!.getTime(), rating: r.playerColor === "white" ? r.whiteRating : r.blackRating, speed: speedOf(r.timeControl) }))
     .filter((r): r is { at: number; rating: number; speed: string } => !!r.rating && !!r.speed);

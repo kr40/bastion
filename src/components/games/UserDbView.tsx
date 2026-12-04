@@ -99,8 +99,14 @@ export function UserDbView({ id, name: initialName }: { id: number; name: string
           aria-label={`Edit the headers of ${g.white} vs ${g.black}`}
           title="Edit the headers"
           onClick={async () => {
-            const j = await fetch(`/api/userdb?game=${g.id}`).then((r) => r.json());
-            setEditing({ id: g.id, headers: j.tree?.headers ?? {} });
+            try {
+              const r = await fetch(`/api/userdb?game=${g.id}`);
+              if (!r.ok) return;
+              const j = (await r.json()) as { tree?: { headers?: Record<string, string> } };
+              setEditing({ id: g.id, headers: j.tree?.headers ?? {} });
+            } catch {
+              // Ignore transient fetch errors.
+            }
           }}
           className="grid size-7 place-items-center rounded-control text-ink-soft hover:bg-surface-sunk hover:text-ink"
         >

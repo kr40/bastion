@@ -185,6 +185,7 @@ export function CoachChat({
   compact?: boolean;
 }) {
   const [messages, setMessages] = useState<CoachMessage[]>([]);
+  const [loadingThread, setLoadingThread] = useState(Boolean(threadId));
   const [pending, setPending] = useState<Pending | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -210,10 +211,16 @@ export function CoachChat({
     let again: ReturnType<typeof setTimeout> | null = null;
     let tries = 0;
     const read = () =>
-      fetch(`/api/coach?thread=${threadId}`)
-        .then((r) => r.json())
-        .then((m: CoachMessage[]) => {
+      fetch(`/api/coach?thread=${encodeURIComponent(threadId)}`)
+        .then(async (r) => {
+          const j = (await r.json().catch(() => null)) as CoachMessage[] | { error?: string } | null;
+          if (!r.ok || !Array.isArray(j)) throw new Error((j && !Array.isArray(j) && j.error) || "Couldn't load this conversation.");
+          return j;
+        })
+        .then((m) => {
           if (!live) return;
+          setLoadingThread(false);
+          setError(null);
           setMessages(m);
           // Opened from the side panel while the coach was still answering there: the answer is looked for until it is saved.
           // (A question and its answer are saved together, so a conversation with nothing saved yet is one still being answered.)
@@ -221,7 +228,11 @@ export function CoachChat({
           setElsewhere(waiting && tries < 60);
           if (waiting && tries++ < 60) again = setTimeout(read, 2500);
         })
-        .catch(() => {});
+        .catch((err: unknown) => {
+          if (!live) return;
+          setLoadingThread(false);
+          setError(err instanceof Error ? err.message : "Couldn't load this conversation.");
+        });
     void read();
     return () => {
       live = false;
@@ -307,7 +318,10 @@ export function CoachChat({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className={`min-h-0 flex-1 ${compact ? "overflow-y-auto pr-1" : ""}`}>
-        {messages.length === 0 && !pending && !elsewhere && (
+        {loadingThread && messages.length === 0 && !pending && (
+          <div className="skeleton h-28 w-full rounded-panel" aria-busy aria-label="Loading conversation" />
+        )}
+        {!loadingThread && messages.length === 0 && !pending && !elsewhere && !error && (
           <ul className={`grid auto-rows-fr gap-2 ${compact ? "" : "sm:grid-cols-2"}`} aria-label="Questions to start with">
             {starters.map((q) => (
               <li key={q} className="flex">
@@ -325,7 +339,7 @@ export function CoachChat({
         <ol className="flex flex-col gap-6" aria-live="polite">
           {messages.map((m) =>
             m.role === "user" ? (
-              <li key={m.id} className="self-end max-w-[85%] rounded-panel bg-surface-sunk px-4 py-2.5 text-body">
+              <li key={m.id} className="self-end max-w-[85%] break-words rounded-panel bg-surface-sunk px-4 py-2.5 text-body">
                 {m.text}
                 {m.screen && <span className="mt-0.5 block text-caption text-ink-soft">About the {m.screen.toLowerCase()}</span>}
               </li>

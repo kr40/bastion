@@ -65,21 +65,26 @@ export function PuzzleRun({ mode }: { mode: Mode }) {
     scoreRef.current = score;
   }, [score]);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const load = useCallback(
     async (solved: number) => {
       const seq = ++loadSeq.current;
       setPuzzle(null);
+      setLoadError(null);
       try {
         const res = await fetch(`/api/puzzles?near=${targetFor(solved)}`);
-        if (!res.ok) return;
+        if (!res.ok) throw new Error("Couldn't load the next puzzle.");
         const p = (await res.json()) as Puzzle | { error: string };
-        if (seq !== loadSeq.current || ended.current || "error" in p) return;
+        if (seq !== loadSeq.current || ended.current) return;
+        if ("error" in p) throw new Error(p.error);
         setPuzzle(p);
         setPly(0);
         setResetToken((t) => t + 1);
         started.current = performance.now();
-      } catch {
-        // Keep waiting state if offline.
+      } catch (err) {
+        if (seq !== loadSeq.current || ended.current) return;
+        setLoadError(err instanceof Error ? err.message : "Couldn't load the next puzzle.");
       }
     },
     [targetFor],
@@ -105,7 +110,7 @@ export function PuzzleRun({ mode }: { mode: Mode }) {
 
   // The clock, in a timed run: read score from ref so solving a puzzle never resets the 1-second tick.
   useEffect(() => {
-    if (mode.kind !== "timed" || phase !== "running") return;
+    if (mode.kind !== "timed" || phase !== "running" || loadError) return;
     if (left === 10) playSound("lowTime");
     if (left <= 0) {
       const t = setTimeout(() => void finish(scoreRef.current), 0);
@@ -113,7 +118,7 @@ export function PuzzleRun({ mode }: { mode: Mode }) {
     }
     const t = setTimeout(() => setLeft((s) => s - 1), 1000);
     return () => clearTimeout(t);
-  }, [mode.kind, phase, left, finish]);
+  }, [mode.kind, phase, left, loadError, finish]);
 
   const fens = useMemo(() => {
     if (!puzzle) return [];
@@ -239,11 +244,20 @@ export function PuzzleRun({ mode }: { mode: Mode }) {
           </>
         )}
         {phase === "running" && (
-          <Fact className="flex items-center gap-2">
-            {flash === "good" && <Check aria-hidden className="size-5 text-good" strokeWidth={2.5} />}
-            {flash === "bad" && <X aria-hidden className="size-5 text-blunder" strokeWidth={2.5} />}
-            {puzzle ? `${you === "white" ? "White" : "Black"} to play` : "Next one…"}
-          </Fact>
+          loadError ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-small text-blunder">{loadError}</p>
+              <Button variant="secondary" className="h-9" onClick={() => void load(score)}>
+                Try again
+              </Button>
+            </div>
+          ) : (
+            <Fact className="flex items-center gap-2">
+              {flash === "good" && <Check aria-hidden className="size-5 text-good" strokeWidth={2.5} />}
+              {flash === "bad" && <X aria-hidden className="size-5 text-blunder" strokeWidth={2.5} />}
+              {puzzle ? `${you === "white" ? "White" : "Black"} to play` : "Next one…"}
+            </Fact>
+          )
         )}
         {phase === "over" && (
           <>

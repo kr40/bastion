@@ -40,23 +40,38 @@ function Ext({ href, children }: { href: string; children: string }) {
  */
 export function SetupChecklist() {
   const [status, setStatus] = useState<SetupStatus | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [bookPath, setBookPath] = useState("");
   const [message, setMessage] = useState<{ key: string; ok: boolean; text: string } | null>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/setup").catch(() => null);
-    if (res?.ok) setStatus((await res.json()) as SetupStatus);
+    try {
+      const res = await fetch("/api/setup");
+      if (!res.ok) throw new Error("Couldn't read setup status.");
+      setStatus((await res.json()) as SetupStatus);
+      setLoadError(null);
+    } catch {
+      setLoadError("Couldn't check installed tools. Make sure the Bastion server is running and try again.");
+    }
   }, []);
 
   useEffect(() => {
     let live = true;
     fetch("/api/setup")
-      .then((res) => (res.ok ? (res.json() as Promise<SetupStatus>) : null))
-      .then((data) => {
-        if (live && data) setStatus(data);
+      .then((res) => {
+        if (!res.ok) throw new Error("Couldn't read setup status.");
+        return res.json() as Promise<SetupStatus>;
       })
-      .catch(() => {});
+      .then((data) => {
+        if (live) {
+          setStatus(data);
+          setLoadError(null);
+        }
+      })
+      .catch(() => {
+        if (live) setLoadError("Couldn't check installed tools. Make sure the Bastion server is running and try again.");
+      });
     return () => {
       live = false;
     };
@@ -91,6 +106,16 @@ export function SetupChecklist() {
   };
 
   if (!status) {
+    if (loadError) {
+      return (
+        <div role="alert" className="rounded-panel border border-line bg-surface p-4 text-small">
+          <p className="text-blunder">{loadError}</p>
+          <Button variant="secondary" className="mt-3" onClick={() => { setLoadError(null); void load(); }}>
+            Try again
+          </Button>
+        </div>
+      );
+    }
     return (
       <div className="flex flex-col gap-3" aria-busy aria-label="Checking installed tools">
         {Array.from({ length: 5 }, (_, i) => (
@@ -128,7 +153,7 @@ export function SetupChecklist() {
         <p className="mt-1.5 text-small text-ink-soft">
           Bastion includes a browser Stockfish (depth 18) out of the box. Adding native Stockfish gives faster, deeper game reviews and full analysis. Download it from{" "}
           <Ext href="https://stockfishchess.org/download/">stockfishchess.org</Ext> or configure a remote engine in{" "}
-          <Link href="/settings#advanced" className="font-semibold text-brass-text hover:underline">
+          <Link href="/settings#engine-heading" className="font-semibold text-brass-text hover:underline">
             Settings → Engine
           </Link>
           .
@@ -188,7 +213,7 @@ export function SetupChecklist() {
             >
               Download 3–5 pieces (~940 MB)
             </Button>
-            <Link href="/settings#advanced" className="text-caption font-semibold text-brass-text hover:underline">
+            <Link href="/settings#tablebase-heading" className="text-caption font-semibold text-brass-text hover:underline">
               Custom / remote folder
             </Link>
           </div>
@@ -284,7 +309,7 @@ export function SetupChecklist() {
           Adds rating-calibrated human move predictions and practice opponents. Install{" "}
           <Ext href="https://github.com/CSSLab/maia-chess">Maia-3</Ext> locally (CPU works for 5M/23M) or run{" "}
           <code className="rounded-[4px] bg-surface-sunk px-1 py-0.5 font-mono text-caption">scripts/maia-server.py --http</code> on a GPU PC and link it in{" "}
-          <Link href="/settings#advanced" className="font-semibold text-brass-text hover:underline">
+          <Link href="/settings#maia-heading" className="font-semibold text-brass-text hover:underline">
             Settings → Maia
           </Link>
           .
@@ -298,7 +323,11 @@ export function SetupChecklist() {
             <KeyRound aria-hidden className="size-4 text-ink-soft" />
             API keys (Coach, Lichess, Watch)
           </p>
-          {badge(status.apis.coach || status.apis.lichess, `${[status.apis.coach && "Coach", status.apis.lichess && "Lichess", status.apis.youtube && "YouTube", status.apis.twitch && "Twitch"].filter(Boolean).join(", ")}`, "All optional")}
+          {badge(
+            status.apis.coach || status.apis.lichess || status.apis.youtube || status.apis.twitch,
+            `${[status.apis.coach && "Coach", status.apis.lichess && "Lichess", status.apis.youtube && "YouTube", status.apis.twitch && "Twitch"].filter(Boolean).join(", ")}`,
+            "All optional",
+          )}
         </div>
         <p className="mt-1.5 text-small text-ink-soft">
           Keys stay on your machine only and never leave in backups:
@@ -308,14 +337,14 @@ export function SetupChecklist() {
             • <span className="font-medium text-ink">AI Coach:</span> bring your own key from{" "}
             <Ext href="https://aistudio.google.com/apikey">Google AI Studio (Gemini)</Ext> or{" "}
             <Ext href="https://console.anthropic.com/">Anthropic (Claude)</Ext> →{" "}
-            <Link href="/settings#coach" className="font-semibold text-brass-text hover:underline">
+            <Link href="/settings#coach-heading" className="font-semibold text-brass-text hover:underline">
               Settings → Coach
             </Link>
           </li>
           <li>
             • <span className="font-medium text-ink">Lichess Explorer:</span> free personal token from{" "}
             <Ext href="https://lichess.org/account/oauth/token">lichess.org</Ext> →{" "}
-            <Link href="/settings#accounts" className="font-semibold text-brass-text hover:underline">
+            <Link href="/settings#lichess-heading" className="font-semibold text-brass-text hover:underline">
               Settings → Lichess
             </Link>
           </li>

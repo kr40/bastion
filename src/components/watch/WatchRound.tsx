@@ -97,9 +97,9 @@ export function WatchRound({ tour, rounds, startRound, startGame, header, timeZo
   const load = useCallback(async () => {
     if (!roundId) return;
     try {
-      const res = await fetch(`/api/watch?round=${roundId}`);
-      const j = (await res.json()) as { round: Round; games: RoundGame[]; age: number } | { error: string };
-      if ("error" in j) return setError(j.error);
+      const res = await fetch(`/api/watch?round=${encodeURIComponent(roundId)}`);
+      const j = (await res.json().catch(() => ({}))) as { round?: Round; games?: RoundGame[]; age?: number; error?: string };
+      if (!res.ok || j.error || !j.games || !j.round) return setError(j.error ?? "Couldn't read this round from the broadcast.");
       setError(null);
       setReadAt(Date.now() - (j.age ?? 0));
       setGames(j.games);
@@ -210,7 +210,7 @@ export function WatchRound({ tour, rounds, startRound, startGame, header, timeZo
       {view === "bracket" && <EventBracket tourId={tour.id} onOpen={open} />}
       {view === "teams" && <EventTeams tourId={tour.id} />}
       {view === "home" && (
-        <EventHome tour={tour} round={round} games={games} live={live} date={(at) => new Date(at).toLocaleDateString("en-GB", { timeZone, day: "numeric", month: "short" })} onOpen={setGameId} onTab={setView} />
+        <EventHome tour={tour} round={round} games={games} live={live} error={error} noRounds={rounds.length === 0} date={(at) => new Date(at).toLocaleDateString("en-GB", { timeZone, day: "numeric", month: "short" })} onOpen={setGameId} onTab={setView} />
       )}
       {view === "dashboard" && (
         <EventDashboard
@@ -218,6 +218,8 @@ export function WatchRound({ tour, rounds, startRound, startGame, header, timeZo
           round={round}
           games={games}
           live={live}
+          error={error}
+          noRounds={rounds.length === 0}
           chosen={dashGame}
           onChoose={setDashGame}
           board={(g) => <WatchGame lite tour={tour} roundId={roundId} roundName={round?.name ?? "Round"} game={g} live={live && g.status === "*"} readAt={readAt} onBack={() => setGameId(null)} onOpen={() => setGameId(g.id)} />}
@@ -254,10 +256,14 @@ export function WatchRound({ tour, rounds, startRound, startGame, header, timeZo
         {games && <span className="tabular text-small text-ink-soft">{games.length} boards</span>}
       </div>
       {error && <p className="mt-4 text-small text-blunder">{error}</p>}
-      {!games && !error && <div className="skeleton mt-5 h-72 w-full" />}
+      {rounds.length === 0 ? (
+        <p className="mt-5 text-body text-ink-soft">This event has no rounds yet.</p>
+      ) : !games && !error ? (
+        <div className="skeleton mt-5 h-72 w-full" />
+      ) : null}
       {games && games.length === 0 && <p className="mt-5 text-body text-ink-soft">This round has no boards yet.</p>}
       {games && games.length > 0 && (
-        <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className="mt-5 grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {games.map((g) => {
             const [white, black] = g.players;
             const over = resultOverlay(g.status, { white: white.name, black: black.name });

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { listConnectedAccounts, lookupAccountProfile, upsertConnectedAccount } from "@/server/accounts";
 import { startQueue } from "@/server/analysis/queue";
-import { getAccounts, saveGames, setAccounts } from "@/server/games";
+import { saveGames } from "@/server/games";
 import { fetchChesscomGames } from "@/server/import/chesscom";
 import { fetchLichessGames } from "@/server/import/lichess";
 import { gamesFromPgnText } from "@/server/import/pgn";
@@ -8,7 +9,7 @@ import { ImportError, USERNAME } from "@/server/import/types";
 
 /**
  * Imports games and starts background analysis.
- * Body: { source: "lichess" | "chesscom", username, max? } or { source: "pgn", pgn }.
+ * Body: { source: "lichess" | "chesscom", username, max?, all?, replaceId?, purgeOldGames?, role? } or { source: "pgn", pgn }.
  * { source: "chesscom", username, all: true } brings in every game the account has (PLAN-4 phase 32):
  * they count as seen, and bullet games are stored but not analysed until asked.
  */
@@ -19,19 +20,32 @@ export async function POST(request: NextRequest) {
 
   try {
     let list;
+    let purged: { deletedGames: number; deletedCards: number } | undefined;
     if (body.source === "pgn") {
       if (typeof body.pgn !== "string" || !body.pgn.trim()) throw new ImportError("Paste some PGN first.");
-      const accounts = await getAccounts();
-      // Recognise which side you were if the PGN uses one of your usernames.
-      const name = [accounts.lichess, accounts.chesscom].find((n) => n && body.pgn && (body.pgn as string).includes(`"${n}"`));
+      const connected = await listConnectedAccounts();
+      // Recognise which side you were if the PGN uses any of your connected usernames.
+      const name = connected.map((a) => a.username).find((n) => n && (body.pgn as string).toLowerCase().includes(`"${n.toLowerCase()}"`));
       list = gamesFromPgnText(body.pgn, name);
     } else if (body.source === "lichess" || body.source === "chesscom") {
       const username = typeof body.username === "string" ? body.username.trim() : "";
       if (!USERNAME.test(username)) throw new ImportError("Enter a username: letters, numbers, - and _ only.");
-      list = body.source === "lichess" ? await fetchLichessGames(username, max) : await fetchChesscomGames(username, max, { all: body.all === true });
-      if (list.length === 0) throw new ImportError(`No standard games found for ${username} yet.`, 404);
-      const accounts = await getAccounts();
-      await setAccounts({ ...accounts, [body.source]: username });
+      const preview = await lookupAccountProfile(body.source, username).catch((e) => {
+        if (e instanceof ImportError && e.status === 404) throw e;
+        return null;
+      });
+      const canonical = preview?.username ?? username;
+      list = body.source === "lichess" ? await fetchLichessGames(canonical, max) : await fetchChesscomGames(canonical, max, { all: body.all === true });
+      if (list.length === 0) throw new ImportError(`No standard games found for ${canonical} yet.`, 404);
+      const savedAcc = await upsertConnectedAccount({
+        site: body.source,
+        username: canonical,
+        sitePlayerId: preview?.sitePlayerId ?? null,
+        role: body.role === "primary" ? "primary" : undefined,
+        replaceId: typeof body.replaceId === "string" ? body.replaceId : undefined,
+        purgeOldGames: body.purgeOldGames === true,
+      });
+      purged = savedAcc.purged;
     } else {
       throw new ImportError("Unknown source.");
     }
@@ -39,7 +53,7 @@ export async function POST(request: NextRequest) {
     const history = body.source === "chesscom" && body.all === true;
     const result = await saveGames(list, history ? { seen: true, skipAnalysis: (g) => /^bullet/i.test(g.timeControl ?? "") } : {});
     startQueue();
-    return NextResponse.json({ ...result, found: list.length });
+    return NextResponse.json({ ...result, found: list.length, purged });
   } catch (e) {
     if (e instanceof ImportError) return NextResponse.json({ error: e.message }, { status: e.status });
     console.error(e);

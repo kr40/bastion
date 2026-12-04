@@ -2,6 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { settings } from "@/db/schema";
+import { type ConnectedAccount, listConnectedAccounts, verifyAccountIdentity } from "./accounts";
 import { startQueue } from "./analysis/queue";
 import { getAccounts, saveGames } from "./games";
 import { fetchChesscomGames } from "./import/chesscom";
@@ -27,8 +28,10 @@ export interface SyncState {
 }
 
 export interface SyncStatus extends SyncState {
-  /** Which accounts are saved. Without any there's nothing to sync. */
+  /** Legacy primary username per site (kept for backwards compatibility). */
   accounts: { chesscom?: string; lichess?: string };
+  /** All connected accounts (up to 2 per site), with primary/secondary roles and swap mismatch warnings. */
+  connectedAccounts: ConnectedAccount[];
   /** True when it's on and the last fetch was long enough ago. */
   due: boolean;
   running: boolean;
@@ -53,11 +56,12 @@ async function writeState(next: SyncState) {
 }
 
 export async function syncStatus(now = Date.now()): Promise<SyncStatus> {
-  const [state, accounts] = await Promise.all([readState(), getAccounts()]);
-  const has = !!(accounts.chesscom || accounts.lichess);
+  const [state, accounts, connectedAccounts] = await Promise.all([readState(), getAccounts(), listConnectedAccounts()]);
+  const has = connectedAccounts.length > 0 || !!(accounts.chesscom || accounts.lichess);
   return {
     ...state,
     accounts,
+    connectedAccounts,
     due: has && state.enabled === true && (!state.lastSyncAt || now - state.lastSyncAt >= SYNC_EVERY_MS),
     running: !!g.__outpostSync,
   };
@@ -76,19 +80,25 @@ export function syncNow(): Promise<SyncState["last"]> {
 }
 
 async function run(): Promise<SyncState["last"]> {
-  const accounts = await getAccounts();
+  const connected = await listConnectedAccounts();
   let added = 0;
   const errors: string[] = [];
-  const sources = [
-    accounts.chesscom && { site: "Chess.com", fetch: () => fetchChesscomGames(accounts.chesscom!, PER_ACCOUNT) },
-    accounts.lichess && { site: "Lichess", fetch: () => fetchLichessGames(accounts.lichess!, PER_ACCOUNT) },
-  ].filter((s): s is { site: string; fetch: () => ReturnType<typeof fetchLichessGames> } => !!s);
-  for (const s of sources) {
+  for (const acc of connected) {
+    const siteLabel = acc.site === "chesscom" ? "Chess.com" : "Lichess";
+    // Verify immutable Chess.com player_id so an upstream rename/swap never silently mixes two accounts.
+    const check = await verifyAccountIdentity(acc);
+    if (!check.ok) {
+      errors.push(check.message);
+      continue;
+    }
     try {
-      const list = await s.fetch();
+      const list =
+        acc.site === "chesscom"
+          ? await fetchChesscomGames(acc.username, PER_ACCOUNT)
+          : await fetchLichessGames(acc.username, PER_ACCOUNT);
       added += (await saveGames(list)).added;
     } catch (e) {
-      errors.push(e instanceof ImportError ? e.message : `${s.site} couldn't be reached.`);
+      errors.push(e instanceof ImportError ? e.message : `${siteLabel} (${acc.username}) couldn't be reached.`);
       if (!(e instanceof ImportError)) console.error(e);
     }
   }

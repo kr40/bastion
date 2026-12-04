@@ -106,19 +106,26 @@ export function RepertoireView() {
   );
 
   const load = useCallback(async () => {
+    const readJson = async (url: string) => {
+      const res = await fetch(url);
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((j as { error?: string }).error ?? "Couldn't load your repertoire.");
+      return j;
+    };
     const [t, l, r, lm] = await Promise.all([
-      fetch(`/api/repertoire?tree=1&side=${side}&set=${encodeURIComponent(set)}`).then((x) => x.json()),
-      set === "main" ? fetch(`/api/repertoire?left=1&side=${side}`).then((x) => x.json()) : Promise.resolve([]),
-      fetch(`/api/repertoire?retention=1`).then((x) => x.json()),
-      set === "main" ? fetch(`/api/repertoire?lessonMoves=1&side=${side}`).then((x) => x.json()) : Promise.resolve([]),
+      readJson(`/api/repertoire?tree=1&side=${side}&set=${encodeURIComponent(set)}`),
+      set === "main" ? readJson(`/api/repertoire?left=1&side=${side}`) : Promise.resolve([]),
+      readJson(`/api/repertoire?retention=1`),
+      set === "main" ? readJson(`/api/repertoire?lessonMoves=1&side=${side}`) : Promise.resolve([]),
     ]);
-    setLessonMoves(lm as { fen: string; uci: string; san: string }[]);
+    setError(null);
+    setLessonMoves(Array.isArray(lm) ? (lm as { fen: string; uci: string; san: string }[]) : []);
     setLoadedAt(Date.now());
-    setRows(t.rows as Row[]);
-    setSets(t.sets as { set: string; moves: number }[]);
+    setRows(Array.isArray(t.rows) ? (t.rows as Row[]) : []);
+    setSets(Array.isArray(t.sets) ? (t.sets as { set: string; moves: number }[]) : []);
     setOpenings((t.openings as typeof openings) ?? null);
-    setLeft(l as Left[]);
-    setRetention(r as { week: string; reviews: number; right: number }[]);
+    setLeft(Array.isArray(l) ? (l as Left[]) : []);
+    setRetention(Array.isArray(r) ? (r as { week: string; reviews: number; right: number }[]) : []);
   }, [side, set]);
 
   useEffect(() => {
@@ -174,12 +181,12 @@ export function RepertoireView() {
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 text-small">
-          <span className="text-ink-soft">Set</span>
+        <label className="flex min-w-0 max-w-full items-center gap-2 text-small">
+          <span className="shrink-0 text-ink-soft">Set</span>
           <select
             value={set}
             onChange={(e) => (e.target.value === "+new" ? setDialog("newSet") : go({ set: e.target.value }))}
-            className="h-9 rounded-control border border-line-strong bg-paper pl-3 text-small outline-none focus:border-brass"
+            className="h-9 min-w-0 max-w-full rounded-control border border-line-strong bg-paper pl-3 text-small outline-none focus:border-brass"
           >
             {sets.map((s) => (
               <option key={s.set} value={s.set}>
@@ -393,6 +400,13 @@ export function RepertoireView() {
               {set === "main" && lessonMoves.length > 0 && " The moves of lessons you finished are practiced in your opening review, but they are not part of this repertoire until you press \u201cAdd them\u201d above."}
             </Why>
           </div>
+        ) : shown.length === 0 ? (
+          <p className="mt-3 text-small text-ink-soft">
+            No {STATUS[filter as Status].label.toLowerCase()} moves in this set.{" "}
+            <button type="button" className="font-semibold text-brass-text hover:underline" onClick={() => setFilter("all")}>
+              Show all {rows.length}
+            </button>
+          </p>
         ) : (
           <ul className="mt-3 border-t border-line">
             {shown.map((r) => (
@@ -491,7 +505,7 @@ function LineRow({
   const reason = moveReason(r.fen, r.uci);
   const s = STATUS[r.status];
   return (
-    <li className="border-b border-line py-2" style={{ paddingLeft: `${Math.min(r.depth, 8) * 0.75}rem` }}>
+    <li className="border-b border-line py-2 pl-[calc(var(--rep-depth)*0.4rem)] sm:pl-[calc(var(--rep-depth)*0.75rem)]" style={{ "--rep-depth": Math.min(r.depth, 8) } as React.CSSProperties}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="min-w-0 flex-1 text-small">
           <span className="text-ink-soft">{r.line.length ? numbered(r.line) : r.fen.split(" ")[0] !== START_BOARD ? "From a set-up position:" : ""} </span>
@@ -499,7 +513,7 @@ function LineRow({
           {!r.note && reason && <span className="ml-2 text-caption text-ink-soft">{reason}</span>}
         </span>
         <span className={`rounded-full px-2 py-0.5 text-caption font-semibold ${s.cls}`}>{s.label}</span>
-        <span className="flex shrink-0 items-center">
+        <span className="flex flex-wrap items-center">
           <IconLink href={`/learn/prep/board?side=${side}&fen=${encodeURIComponent(r.fen)}`} label="Open on the prep board" icon={<Crosshair className="size-4" />} />
           {drillable && r.path.length > 0 && (
             <IconLink href={`/train/openings/line?side=${side}&line=${r.path.concat(r.uci).join(",")}`} label="Drill this line" icon={<Gauge className="size-4" />} />

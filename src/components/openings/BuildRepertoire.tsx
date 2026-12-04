@@ -109,7 +109,7 @@ export function BuildRepertoire({ rows }: { rows: PlanRow[] }) {
             ? `Added ${totals.added} ${totals.added === 1 ? "move" : "moves"}.${totals.kept > 0 ? ` In ${totals.kept} ${totals.kept === 1 ? "place" : "places"} you already had a move of your own, so it was kept.` : ""}${totals.failed > 0 ? ` ${totals.failed} couldn't be added.` : ""} They now come up in your opening review. `
             : "Adds these lessons' lines to your repertoire. Moves you chose yourself are kept."}
           {finished && (
-            <Link href="/learn/prep" className="font-semibold text-brass-text underline-offset-2 hover:underline">
+            <Link href="/learn/repertoire" className="font-semibold text-brass-text underline-offset-2 hover:underline">
               Open your repertoire
             </Link>
           )}

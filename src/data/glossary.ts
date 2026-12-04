@@ -168,7 +168,7 @@ export const GLOSSARY = {
     definition: "Knights and bishops are minor pieces. Rooks and queens are major pieces.",
   },
   centre: {
-    term: "The centre",
+    term: "The center",
     definition: "The four squares in the middle of the board (d4, e4, d5, e5). Pieces there reach both sides quickly, which is why openings fight for them.",
   },
   space: {
@@ -205,15 +205,15 @@ export const GLOSSARY = {
   },
   isolatedPawn: {
     term: "Isolated pawn",
-    definition: "A pawn with no pawn of its own colour on the files next to it. It can only be defended by pieces.",
+    definition: "A pawn with no pawn of its own color on the files next to it. It can only be defended by pieces.",
   },
   doubledPawns: {
     term: "Doubled pawns",
-    definition: "Two pawns of the same colour on one file. They can't protect each other and the front one blocks the back one.",
+    definition: "Two pawns of the same color on one file. They can't protect each other and the front one blocks the back one.",
   },
   backwardPawn: {
     term: "Backward pawn",
-    definition: "A pawn left behind its neighbours, unable to advance safely and with no pawn to defend it.",
+    definition: "A pawn left behind its neighbors, unable to advance safely and with no pawn to defend it.",
   },
   pawnChain: {
     term: "Pawn chain",
@@ -229,7 +229,7 @@ export const GLOSSARY = {
   },
   badBishop: {
     term: "Good and bad bishop",
-    definition: "A bishop is bad when its own pawns stand on its colour and block it, and good when they stand on the other colour.",
+    definition: "A bishop is bad when its own pawns stand on its color and block it, and good when they stand on the other color.",
   },
   fianchetto: {
     term: "Fianchetto",
@@ -286,7 +286,7 @@ export const GLOSSARY = {
   },
   openingPrinciples: {
     term: "Opening principles",
-    definition: "Put a pawn in the centre, develop knights and bishops, castle, and don't move the same piece twice without a reason.",
+    definition: "Put a pawn in the center, develop knights and bishops, castle, and don't move the same piece twice without a reason.",
   },
   repertoire: {
     term: "Repertoire",
@@ -336,7 +336,7 @@ export const GLOSSARY = {
   },
   hypermodern: {
     term: "Hypermodern play",
-    definition: "Controlling the centre with pieces from a distance and letting the opponent's centre pawns become targets, in place of putting your own pawns there.",
+    definition: "Controlling the center with pieces from a distance and letting the opponent's center pawns become targets, in place of putting your own pawns there.",
     see: { href: "/learn/strategy/hypermodern-play", label: "Lesson" },
   },
   minorityAttack: {
@@ -391,7 +391,7 @@ export const GLOSSARY = {
   },
   halfOpenFile: {
     term: "Half-open file",
-    definition: "A file with a pawn of only one colour on it. The side without the pawn can use the file for a rook.",
+    definition: "A file with a pawn of only one color on it. The side without the pawn can use the file for a rook.",
     see: { href: "/learn/strategy/open-files", label: "Lesson" },
   },
   octopus: {
@@ -470,7 +470,7 @@ export const GLOSSARY = {
     see: { href: "/learn/endgames/umbrella", label: "Lesson" },
   },
   cochraneDefence: {
-    term: "Cochrane's defence",
+    term: "Cochrane's defense",
     definition: "The way to hold rook against rook and bishop: the rook pins the bishop to the attacking king from far away.",
     see: { href: "/learn/endgames/rook-bishop-vs-rook-cochrane", label: "Lesson" },
   },

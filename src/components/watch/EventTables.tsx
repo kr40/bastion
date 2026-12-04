@@ -27,9 +27,9 @@ export function EventSchedule({ rounds, when, onOpen }: { rounds: Round[]; when:
   useEffect(() => {
     if (!open || games[open]) return;
     let live = true;
-    fetch(`/api/watch?round=${open}`)
-      .then((r) => r.json())
-      .then((j: { games?: RoundGame[] }) => live && setGames((g) => ({ ...g, [open]: j.games ?? "failed" })))
+    fetch(`/api/watch?round=${encodeURIComponent(open)}`)
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((j: { games?: RoundGame[] }) => live && setGames((g) => ({ ...g, [open]: Array.isArray(j.games) ? j.games : "failed" })))
       .catch(() => live && setGames((g) => ({ ...g, [open]: "failed" })));
     return () => {
       live = false;
@@ -52,7 +52,7 @@ export function EventSchedule({ rounds, when, onOpen }: { rounds: Round[]; when:
               ) : r.finished ? (
                 <span className="shrink-0 rounded-full bg-surface-sunk px-2 py-0.5 text-caption font-semibold text-ink">Finished</span>
               ) : null}
-              <span className="tabular w-36 shrink-0 text-right text-small text-ink-soft">{r.startsAt ? when(r.startsAt) : "To be announced"}</span>
+              <span className="tabular max-w-[8.5rem] shrink-0 truncate text-right text-small text-ink-soft sm:w-36 sm:max-w-none">{r.startsAt ? when(r.startsAt) : "To be announced"}</span>
             </button>
             {shown && (
               <div className="pb-3">
@@ -79,7 +79,7 @@ export function EventSchedule({ rounds, when, onOpen }: { rounds: Round[]; when:
                       );
                       return (
                         <li key={g.id} className={i % 2 ? "bg-surface" : ""}>
-                          <button type="button" onClick={() => onOpen(r.id, g.id)} title="Open this game" className="grid w-full grid-cols-[1.25rem_minmax(0,1fr)_4.5rem_minmax(0,1fr)] items-center gap-x-3 px-3 py-2 text-left text-small hover:bg-surface-sunk">
+                          <button type="button" onClick={() => onOpen(r.id, g.id)} title="Open this game" className="grid w-full grid-cols-[1.1rem_minmax(0,1fr)_3.75rem_minmax(0,1fr)] items-center gap-x-1.5 px-2 py-2 text-left text-small hover:bg-surface-sunk sm:grid-cols-[1.25rem_minmax(0,1fr)_4.5rem_minmax(0,1fr)] sm:gap-x-3 sm:px-3">
                             <span className="tabular text-caption text-ink-faint">{i + 1}</span>
                             <span className="flex min-w-0 items-center justify-end gap-2 text-right">
                               {who(w, pts?.[0] === "1")}

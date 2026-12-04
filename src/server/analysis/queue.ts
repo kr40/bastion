@@ -153,7 +153,7 @@ async function openPool(): Promise<Pool> {
   }
   return {
     engines,
-    label: "Stockfish 19 lite (on this computer)",
+    label: "Stockfish 19 lite (built-in)",
     fastDepth: FAST_DEPTH,
     deepDepth: DEEP_DEPTH,
     backlog: backlog > 20,

@@ -471,7 +471,7 @@ export function WelcomeFlow({ initialStep = 0 }: { initialStep?: number }) {
                     </p>
                     <p className="mt-1 text-body">{chosen.reason}</p>
                     {list.length > 1 && (
-                      <div className="mt-3">
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
                         <label htmlFor={`swap-${key}`} className="text-small text-ink-soft">
                           Swap for
                         </label>
@@ -479,7 +479,7 @@ export function WelcomeFlow({ initialStep = 0 }: { initialStep?: number }) {
                           id={`swap-${key}`}
                           value={chosen.slug}
                           onChange={(e) => setPicks({ ...picks, [key]: e.target.value })}
-                          className="ml-2 h-9 rounded-control border border-line-strong bg-paper px-2 text-small outline-none focus:border-brass"
+                          className="h-9 min-w-0 max-w-full rounded-control border border-line-strong bg-paper px-2 text-small outline-none focus:border-brass"
                         >
                           {list.map((c) => (
                             <option key={c.slug} value={c.slug}>
