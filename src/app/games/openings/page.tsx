@@ -8,6 +8,7 @@ import { BuildRepertoire } from "@/components/openings/BuildRepertoire";
 import { More, Why } from "@/components/ui/More";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ShareBar } from "@/components/ui/Progress";
+import { resolveAccountFilter } from "@/server/accounts";
 import { periodOf } from "@/server/insights";
 import { repertoirePlan } from "@/server/lesson-fit";
 import { getProgress } from "@/server/lessons";
@@ -93,17 +94,19 @@ function Table({ rows, caption }: { rows: OpeningLine[]; caption: string }) {
   );
 }
 
-async function Body({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+async function Body({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   await connection();
-  const period = periodOf((await searchParams).period);
-  const [h, plan, progress] = await Promise.all([openingHistory(period), repertoirePlan().catch(() => Object.assign([], { covered: 0, of: 0 })), getProgress().catch(() => ({}) as Record<string, string[]>)]);
+  const sp = await searchParams;
+  const period = periodOf(sp.period);
+  const acct = await resolveAccountFilter(sp.account);
+  const [h, plan, progress] = await Promise.all([openingHistory(period, acct.account), repertoirePlan().catch(() => Object.assign([], { covered: 0, of: 0 })), getProgress().catch(() => ({}) as Record<string, string[]>)]);
   const white = h.lines.filter((l) => l.as === "white" && l.games >= (period === "recent" ? 1 : 3));
   const black = h.lines.filter((l) => l.as === "black" && l.games >= (period === "recent" ? 1 : 3));
   const uncovered = h.lines.filter((l) => !l.lesson && !l.other).reduce((n, l) => n + l.games, 0);
   return (
     <div className="mt-4 flex flex-col gap-10">
       <div>
-        <PeriodSwitch value={period} path="/games/openings" games={h.games} />
+        <PeriodSwitch value={period} path="/games/openings" games={h.games} account={acct.param} accounts={acct.accounts} />
         <More label="How to read this" className="mt-2">
           Every opening in these games, by the color you had. &ldquo;You play it&rdquo; means the opening is your choice; &ldquo;you face it&rdquo; means your opponent chose it and you need an answer. An opening&apos;s variations are its tooltip.{" "}
           {h.named > 0 && `${Math.round((uncovered / h.named) * 100)}% of these games are in openings with no lesson for your side yet.`}{" "}
@@ -140,7 +143,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
 }
 
 /** My openings (PLAN-4 phase 32): what you play and face across your whole history, and what the library covers. */
-export default function Page({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default function Page({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   return (
     <div className="page page-std">
       <PageHeader title="My openings" tabs={<SectionTabs of="/games/openings" />} />

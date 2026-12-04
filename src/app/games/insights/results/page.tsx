@@ -2,24 +2,33 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { AccountSwitch } from "@/components/insights/AccountSwitch";
 import { PeriodSwitch } from "@/components/insights/PeriodSwitch";
 import { CountList, ResultTable, WdlBar } from "@/components/insights/ResultTable";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Figure, Figures, Panel } from "@/components/ui/Panel";
 import { SectionTabs } from "@/components/ui/SectionTabs";
+import { resolveAccountFilter } from "@/server/accounts";
 import { periodOf } from "@/server/insights";
 import { resultStats } from "@/server/results";
 
 export const metadata: Metadata = { title: "Your results" };
 
-async function Body({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+async function Body({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   await connection();
-  const period = periodOf((await searchParams).period);
-  const r = await resultStats(period);
+  const sp = await searchParams;
+  const period = periodOf(sp.period);
+  const acct = await resolveAccountFilter(sp.account);
+  const r = await resultStats(period, acct.account);
   if (r.all.games === 0) {
     return (
-      <div className="mt-8">
+      <div className="mt-4">
+        {acct.accounts.length > 1 && (
+          <div className="mb-4">
+            <AccountSwitch accounts={acct.accounts} value={acct.param} path="/games/insights/results" period={period} />
+          </div>
+        )}
         <EmptyState title="No games yet" body="Import your games from Chess.com or Lichess and your results are counted here: by color, time control, opponent, length, day and hour." />
       </div>
     );
@@ -30,7 +39,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
   return (
     <>
       <div className="mt-4">
-        <PeriodSwitch value={period} path="/games/insights/results" games={a.games} />
+        <PeriodSwitch value={period} path="/games/insights/results" games={a.games} account={acct.param} accounts={acct.accounts} />
       </div>
 
       <section aria-labelledby="numbers-heading" className="mt-5 border-y border-line-strong py-4">
@@ -97,7 +106,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
 }
 
 /** Insights, Results: every game against a person counted by color, time control, opponent, length, ending, day and hour. */
-export default function Page({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default function Page({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   return (
     <div className="page page-std">
       <PageHeader title="Insights" tabs={<SectionTabs of="/games/insights" />} />

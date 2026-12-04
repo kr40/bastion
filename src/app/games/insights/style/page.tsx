@@ -20,16 +20,16 @@ const STYLE_WORD = { attacking: "Attacking", solid: "Solid", balanced: "Balanced
 const SLOT = { white: "As White", "vs-e4": "Against 1.e4", "vs-d4": "Against 1.d4" } as const;
 const more = "font-semibold text-brass-text underline-offset-2 hover:underline";
 
-async function Body({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+async function Body({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   await connection();
   const x = await insightsData(searchParams);
-  const { d, period } = x;
-  if (d.analysed < 5) return <NotEnough d={d} />;
+  const { d, period, accountParam, accounts } = x;
+  if (d.analysed < 5) return <NotEnough d={d} accounts={accounts} accountParam={accountParam} path="/games/insights/style" period={period} />;
   const s = d.style;
   return (
     <>
       <div className="mt-4">
-        <PeriodSwitch value={period} path="/games/insights/style" games={x.games} />
+        <PeriodSwitch value={period} path="/games/insights/style" games={x.games} account={accountParam} accounts={accounts} />
       </div>
 
       <section aria-labelledby="numbers-heading" className="mt-5 border-y border-line-strong py-4">
@@ -116,7 +116,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
 }
 
 /** Insights, Style: how you play in numbers, the openings that fit it, and how each of your openings goes. */
-export default function Page({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default function Page({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   return (
     <div className="page page-std">
       <PageHeader title="Insights" tabs={<SectionTabs of="/games/insights" />} />

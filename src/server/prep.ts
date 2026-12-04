@@ -6,6 +6,7 @@ import { buildReview } from "@/lib/analysis/review";
 import type { StoredAnalysis } from "@/lib/analysis/types";
 import { START_FEN, playUci, positionKey, uciToSan } from "@/lib/chess/position";
 import type { Color } from "@/lib/chess/types";
+import { type ConnectedAccount, accountGamesWhere } from "./accounts";
 import { fetchChesscomGames } from "./import/chesscom";
 import { fetchLichessGames } from "./import/lichess";
 import type { ImportedGame } from "./import/types";
@@ -119,14 +120,14 @@ export interface Facing {
 let facingCache: { stamp: string; list: Facing[] } | null = null;
 
 /** Openings your opponents keep steering into, worst-scoring and most common first. */
-export async function openingsYouFace(): Promise<Facing[]> {
-  const stamp = await gamesImportStamp();
+export async function openingsYouFace(account?: ConnectedAccount | null): Promise<Facing[]> {
+  const stamp = `${await gamesImportStamp()}|${account?.id ?? "all"}`;
   if (facingCache?.stamp === stamp) return facingCache.list;
   // Project only the columns needed — avoids reading ~40 MB of pgn and analysis JSON.
   const rows = await db
     .select({ startFen: games.startFen, moves: games.moves, result: games.result, playerColor: games.playerColor })
     .from(games)
-    .where(isNotNull(games.playerColor));
+    .where(and(isNotNull(games.playerColor), accountGamesWhere(account)));
   const groups = new Map<string, Facing & { points: number }>();
   for (const g of rows) {
     const o = openingOfLine(g.startFen, g.moves);
@@ -182,18 +183,19 @@ export interface Leak {
 const OPENING_PLIES = 24;
 let leakCache: { key: string; leaks: Leak[] } | null = null;
 
-export async function openingLeaks(limit = 12): Promise<Leak[]> {
+export async function openingLeaks(limit = 12, account?: ConnectedAccount | null): Promise<Leak[]> {
+  const acctWhere = accountGamesWhere(account);
   // The answer only changes when a game is analysed, so it is kept until then (a whole history is thousands of games).
   const [stamp] = await db
     .select({ n: sql<number>`count(*)`, last: sql<number>`max(${games.analysedAt})` })
     .from(games)
-    .where(and(eq(games.analysisStatus, "done"), isNotNull(games.playerColor)));
-  const cacheKey = `${stamp?.n ?? 0}:${stamp?.last ?? 0}:${limit}`;
+    .where(and(eq(games.analysisStatus, "done"), isNotNull(games.playerColor), acctWhere));
+  const cacheKey = `${stamp?.n ?? 0}:${stamp?.last ?? 0}:${limit}:${account?.id ?? "all"}`;
   if (leakCache?.key === cacheKey) return leakCache.leaks;
   const rows = await db
     .select({ id: games.id, startFen: games.startFen, moves: games.moves, analysis: games.analysis, playerColor: games.playerColor, white: games.white, black: games.black, result: games.result, termination: games.termination })
     .from(games)
-    .where(and(eq(games.analysisStatus, "done"), isNotNull(games.playerColor)))
+    .where(and(eq(games.analysisStatus, "done"), isNotNull(games.playerColor), acctWhere))
     .orderBy(desc(games.playedAt));
   const leaks = new Map<string, Leak & { total: number }>();
   for (const g of rows) {

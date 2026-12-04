@@ -1,4 +1,5 @@
 import { connection, type NextRequest, NextResponse } from "next/server";
+import { resolveAccountFilter } from "@/server/accounts";
 import { EngineUnavailable } from "@/server/engine";
 import { fideStatus, matchFide, startFideDownload } from "@/server/fide";
 import { addAlias, getProfile, headToHead, linkFide, listPlayers, lookUp, myPage, playerPage, removeAlias, savePhoto } from "@/server/players";
@@ -20,7 +21,14 @@ export async function GET(request: NextRequest) {
     if (q.get("fide")) return NextResponse.json(await fideStatus());
     const cand = q.get("candidates");
     if (cand) return NextResponse.json({ candidates: (await matchFide(cand, Number(q.get("peak")) || null))?.candidates ?? [] });
-    if (q.get("me")) return NextResponse.json({ page: await myPage() });
+    if (q.get("me")) {
+      const acct = await resolveAccountFilter(q.get("account"));
+      return NextResponse.json({
+        page: await myPage(acct.account),
+        accounts: acct.accounts,
+        selectedAccount: acct.param,
+      });
+    }
     const name = q.get("name");
     if (name) return NextResponse.json(await playerPage(name.slice(0, 120)));
     const a = q.get("a");

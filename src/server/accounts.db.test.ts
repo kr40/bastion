@@ -205,4 +205,78 @@ describe("multi-account management and swap protection", () => {
     const remainingCards = await db.select().from(srsCards);
     expect(remainingCards.map((c) => c.source)).toEqual([`game:${primaryGame.id}:4`]);
   });
+
+  it("isolates buildProgress, resultStats, and myPage peak ratings by account so alt provisional games never hijack peak", async () => {
+    const { saveGames } = await import("./games");
+    const { resolveAccountFilter, upsertConnectedAccount } = await import("./accounts");
+    const { buildProgress } = await import("./insights");
+    const { resultStats } = await import("./results");
+    const { myPage } = await import("./players");
+
+    await upsertConnectedAccount({ site: "chesscom", username: "AltAccount", sitePlayerId: "999002" });
+
+    // Seed 22 Blitz games for PrimaryUser peaking at 1178 and ending at 1004,
+    // plus 5 provisional Blitz games for AltAccount peaking at 1341.
+    const base = Date.now() - 30 * 86_400_000;
+    const batch = [];
+    for (let i = 0; i < 22; i++) {
+      const rating = i === 10 ? 1178 : i === 21 ? 1004 : 980 + i * 5;
+      batch.push(
+        makeGame({
+          sourceId: `primary-blitz-${i}`,
+          white: "PrimaryUser",
+          black: `OppP${i}`,
+          whiteRating: rating,
+          blackRating: 1000,
+          timeControl: "Blitz 5+0",
+          playedAt: new Date(base + i * 86_400_000),
+        }),
+      );
+    }
+    for (let i = 0; i < 5; i++) {
+      batch.push(
+        makeGame({
+          sourceId: `alt-blitz-${i}`,
+          white: "AltAccount",
+          black: `OppA${i}`,
+          whiteRating: i === 2 ? 1341 : 1200 + i * 20,
+          blackRating: 1200,
+          timeControl: "Blitz 5+0",
+          playedAt: new Date(base + (23 + i) * 86_400_000),
+        }),
+      );
+    }
+    await saveGames(batch);
+
+    // Default filter with 2 connected accounts selects Primary
+    const def = await resolveAccountFilter();
+    expect(def.param).toBe("chesscom:primaryuser");
+    expect(def.account?.username).toBe("PrimaryUser");
+
+    // Progress for Primary AND for "all" both isolate rating peak to Primary (1178, not 1341)
+    const progPrimary = await buildProgress([], def.account);
+    const blitzPrimary = progPrimary.ratings.find((r) => r.speed === "Blitz");
+    expect(blitzPrimary?.peak).toBe(1178);
+    expect(blitzPrimary?.now).toBe(1004);
+
+    const progAll = await buildProgress([], null);
+    expect(progAll.ratingAccount).toBe("PrimaryUser");
+    expect(progAll.ratings.find((r) => r.speed === "Blitz")?.peak).toBe(1178);
+
+    // Result stats cleanly scope to Primary vs Alt vs All
+    const altFilter = await resolveAccountFilter("chesscom:altaccount");
+    const resPrimary = await resultStats("all", def.account);
+    const resAlt = await resultStats("all", altFilter.account);
+    const resAll = await resultStats("all", null);
+    expect(resPrimary.all.games).toBe(23); // 1 earlier + 22 seeded
+    expect(resAlt.all.games).toBe(5);
+    // resAll also includes the kept broadcast:test-1 row (playerColor = white)
+    expect(resAll.all.games).toBeGreaterThanOrEqual(28);
+
+    // Your Page (myPage) keeps peak isolated from Alt's provisional 1341
+    const pagePrimary = await myPage(def.account);
+    expect(pagePrimary.peak?.rating).toBe(1178);
+    const pageAll = await myPage(null);
+    expect(pageAll.peak?.rating).toBe(1178);
+  });
 });

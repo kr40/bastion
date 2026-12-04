@@ -7,6 +7,7 @@ import { START_FEN, gamePositions, positionKey, replaySan } from "@/lib/chess/po
 import type { Color } from "@/lib/chess/types";
 import { outcomeOf } from "@/lib/games/outcome";
 import { lessonSides, lessonStartKeys } from "@/lib/openings/fit";
+import { type ConnectedAccount, accountGamesWhere } from "./accounts";
 import type { Period } from "./insights";
 import { openingOfLine } from "./openings/names";
 
@@ -201,12 +202,12 @@ function followed(path: string[], keys: Set<string>): number {
   return i - 1;
 }
 
-export async function openingHistory(period: Period = "all"): Promise<{ lines: OpeningLine[]; games: number; named: number }> {
+export async function openingHistory(period: Period = "all", account?: ConnectedAccount | null): Promise<{ lines: OpeningLine[]; games: number; named: number }> {
   const since = period === "year" ? new Date(Date.now() - 365 * 86_400_000) : null;
   const rows = await db
     .select({ id: games.id, startFen: games.startFen, moves: games.moves, you: games.playerColor, result: games.result, playedAt: games.playedAt })
     .from(games)
-    .where(and(isNotNull(games.playerColor), since ? gte(games.playedAt, since) : undefined))
+    .where(and(isNotNull(games.playerColor), since ? gte(games.playedAt, since) : undefined, accountGamesWhere(account)))
     .orderBy(desc(games.playedAt))
     .limit(period === "recent" ? 100 : 50_000);
   const starts = lessonsByStart();

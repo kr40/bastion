@@ -32,20 +32,25 @@ function Record({ wins, draws, losses }: { wins: number; draws: number; losses: 
   );
 }
 
-async function Body({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+async function Body({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   await connection();
   const x = await insightsData(searchParams);
-  const { d, period } = x;
-  if (d.analysed < 5) return <NotEnough d={d} />;
-  const [progress, rating] = await Promise.all([buildProgress(x.facts), latestRating().catch(() => null)]);
+  const { d, period, account, accountParam, accounts } = x;
+  if (d.analysed < 5) return <NotEnough d={d} accounts={accounts} accountParam={accountParam} path="/games/insights" period={period} />;
+  const [progress, rating] = await Promise.all([buildProgress(x.facts, account), latestRating(account).catch(() => null)]);
   const chart = progress.ratings.find((r) => r.speed === rating?.speed && r.points.length >= 2) ?? progress.ratings.find((r) => r.points.length >= 2) ?? null;
   const s = d.style;
-  const q = period === "recent" ? "" : `?period=${period}`;
+  const qs = new URLSearchParams();
+  if (period !== "recent") qs.set("period", period);
+  if (accounts.length > 1) qs.set("account", accountParam);
+  const q = qs.toString() ? `?${qs.toString()}` : "";
+  const aq = accounts.length > 1 ? `?account=${encodeURIComponent(accountParam)}` : "";
+  const ratingTitleSuffix = accounts.length > 1 && !account && progress.ratingAccount ? ` · ${progress.ratingAccount}` : "";
 
   return (
     <>
       <div className="mt-4">
-        <PeriodSwitch value={period} path="/games/insights" games={x.games} />
+        <PeriodSwitch value={period} path="/games/insights" games={x.games} account={accountParam} accounts={accounts} />
       </div>
 
       <section aria-labelledby="numbers-heading" className="mt-5 border-y border-line-strong py-4">
@@ -86,10 +91,10 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
         {chart ? (
           <Panel
             id="rating"
-            title={`${chart.speed} rating, all time`}
-            about={`${chart.games.toLocaleString("en-GB")} games, one point a week. The best and the chart are over all your games, whatever the period chosen above.`}
+            title={`${chart.speed} rating, all time${ratingTitleSuffix}`}
+            about={`${chart.games.toLocaleString("en-GB")} games, one point a week. The best and the chart are over all ${progress.ratingAccount ? `${progress.ratingAccount}'s` : "your"} games, whatever the period chosen above.`}
             aside={
-              <Link href="/progress" className={more}>
+              <Link href={`/progress${aq}`} className={more}>
                 Progress
               </Link>
             }
@@ -118,7 +123,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
             ["Mistakes", `/games/insights/mistakes${q}`, "By kind, phase, move number, standing and clock"],
             ["Style", `/games/insights/style${q}`, `${STYLE_WORD[s.effective]}: castling, trades, your openings`],
             ["Habits", `/games/habits${q}`, "The stop rule, the clock, your debriefs"],
-            ["Progress", "/progress", "Ratings, lessons, month by month"],
+            ["Progress", `/progress${aq}`, "Ratings, lessons, month by month"],
           ] as const
         ).map(([name, href, text]) => (
           <Link key={name} href={href} className="rounded-panel border border-line bg-surface p-4 hover:border-brass">
@@ -134,7 +139,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
 }
 
 /** Insights, the first tab (PLAN-6, item 17): how your games go, in a few numbers and pictures; the other tabs go into the mistakes, the habits and the progress. */
-export default function Page({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default function Page({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   return (
     <div className="page page-std">
       <PageHeader title="Insights" tabs={<SectionTabs of="/games/insights" />} />

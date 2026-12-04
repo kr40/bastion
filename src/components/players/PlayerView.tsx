@@ -7,6 +7,7 @@ import { Camera, ChevronRight, ExternalLink, Search, Users, X } from "lucide-rea
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LineChart } from "@/components/insights/LineChart";
+import type { AccountOption } from "@/components/insights/AccountSwitch";
 import { Button } from "@/components/ui/Button";
 import { type Column, DataTable } from "@/components/ui/DataTable";
 import { Dialog } from "@/components/ui/Dialog";
@@ -144,7 +145,15 @@ function lineHref(l: { moves: string[]; fen: string }): string {
 }
 
 export function PlayerView({ name, me = false }: { name: string; me?: boolean }) {
-  const [data, setData] = useState<{ page: Page | { found: false }; profile: Profile | null; aliases: string[]; engine?: { available: boolean; message?: string } } | null>(null);
+  const [data, setData] = useState<{
+    page: Page | { found: false };
+    profile: Profile | null;
+    aliases: string[];
+    engine?: { available: boolean; message?: string };
+    accounts?: AccountOption[];
+    selectedAccount?: string;
+  } | null>(null);
+  const [accountParam, setAccountParam] = useState<string | null>(null);
   const [tab, setTab] = useState<"overview" | "openings" | "opponents" | "games">("overview");
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -153,15 +162,31 @@ export function PlayerView({ name, me = false }: { name: string; me?: boolean })
   const [fidePick, setFidePick] = useState<{ id: number; name: string; fed: string | null; standard: number | null; birth: number | null }[] | null>(null);
   const file = useRef<HTMLInputElement>(null);
 
-  const load = useCallback(() => {
-    fetch(me ? "/api/players?me=1" : `/api/players?name=${encodeURIComponent(name)}`)
-      .then((r) => r.json())
-      .then((j) => setData(me ? { page: j.page, profile: null, aliases: [] } : j))
-      .catch(() => setData({ page: { found: false }, profile: null, aliases: [] }));
-  }, [name, me]);
+  const load = useCallback(
+    (acct?: string | null) => {
+      const meUrl = acct ? `/api/players?me=1&account=${encodeURIComponent(acct)}` : "/api/players?me=1";
+      fetch(me ? meUrl : `/api/players?name=${encodeURIComponent(name)}`)
+        .then((r) => r.json())
+        .then((j) =>
+          setData(
+            me
+              ? {
+                  page: j.page,
+                  profile: null,
+                  aliases: [],
+                  accounts: Array.isArray(j.accounts) ? (j.accounts as AccountOption[]) : [],
+                  selectedAccount: typeof j.selectedAccount === "string" ? j.selectedAccount : "all",
+                }
+              : j,
+          ),
+        )
+        .catch(() => setData({ page: { found: false }, profile: null, aliases: [] }));
+    },
+    [name, me],
+  );
   useEffect(() => {
-    load();
-  }, [load]);
+    load(accountParam);
+  }, [load, accountParam]);
 
   const loadGames = useCallback(
     (page: number, sort: { id: string; dir: "asc" | "desc" }) => {
@@ -207,15 +232,43 @@ export function PlayerView({ name, me = false }: { name: string; me?: boolean })
   if (!data) return <div className="skeleton h-64 w-full" aria-busy aria-label="Loading the player" />;
   const page = data.page;
   const profile = data.profile;
+  const meAccounts = me ? (data.accounts ?? []) : [];
+  const activeMeAccount = accountParam ?? data.selectedAccount ?? "all";
+  const accountSelector =
+    me && meAccounts.length > 1 ? (
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <label className="inline-flex max-w-full items-center gap-2 text-small">
+          <span className="text-ink-soft">Account</span>
+          <select
+            aria-label="Filter by account"
+            value={activeMeAccount}
+            onChange={(e) => setAccountParam(e.target.value)}
+            className="h-9 max-w-full rounded-control border border-line-strong bg-paper px-3 text-small font-medium text-ink outline-none focus:border-brass"
+          >
+            {meAccounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.username} · {a.site === "chesscom" ? "Chess.com" : "Lichess"}
+                {a.role === "primary" ? " (Primary)" : ""}
+              </option>
+            ))}
+            <option value="all">All accounts</option>
+          </select>
+        </label>
+      </div>
+    ) : null;
+
   if (!page.found) {
     return (
-      <p className="mt-6 rounded-panel border border-dashed border-line-strong px-4 py-5 text-small text-ink-soft">
-        {data.engine && !data.engine.available ? data.engine.message : me ? "Import some of your games first: your page is built from them." : `No games by "${name}" in your databases.`}
-      </p>
+      <div className="mt-5">
+        {accountSelector}
+        <p className="rounded-panel border border-dashed border-line-strong px-4 py-5 text-small text-ink-soft">
+          {data.engine && !data.engine.available ? data.engine.message : me ? "No games for this account yet. Import games or switch accounts above." : `No games by "${name}" in your databases.`}
+        </p>
+      </div>
     );
   }
   const p = page as Page;
-  const display = me ? "You" : p.name;
+  const display = me ? p.name || "You" : p.name;
   const title = profile?.title ?? p.title;
 
   const lookUp = async () => {
@@ -237,6 +290,7 @@ export function PlayerView({ name, me = false }: { name: string; me?: boolean })
 
   return (
     <div className="mt-5">
+      {accountSelector}
       {/* Who */}
       <section className="flex flex-wrap items-start gap-5 rounded-panel border border-line bg-surface p-5">
         <figure className="shrink-0">

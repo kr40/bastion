@@ -41,6 +41,49 @@ export interface AccountPreview {
 const KEY = "connectedAccounts";
 const KEPT = sql<number>`(coalesce(${games.sourceId}, '') like 'broadcast:%' or coalesce(${games.sourceId}, '') like 'ref:%')`;
 
+export interface AccountFilter {
+  /** "all" or a connected account id like "chesscom:k4rt1k". */
+  param: string;
+  /** Null when viewing all accounts combined (or when 0–1 accounts are connected). */
+  account: ConnectedAccount | null;
+  /** All connected accounts for rendering the account dropdown. */
+  accounts: ConnectedAccount[];
+}
+
+/**
+ * Resolves an `?account=` URL parameter into an active account filter.
+ * When 2+ accounts are connected and no parameter is passed, defaults to the Primary
+ * account so a secondary/alt account never distorts ratings, peaks, or insights.
+ */
+export async function resolveAccountFilter(raw?: string | null): Promise<AccountFilter> {
+  const accounts = await listConnectedAccounts();
+  const v = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (v === "all") return { param: "all", account: null, accounts };
+  if (v) {
+    const match = accounts.find((a) => a.id === v || a.username.toLowerCase() === v);
+    if (match) return { param: match.id, account: match, accounts };
+  }
+  if (accounts.length > 1) {
+    const primary = accounts.find((a) => a.role === "primary") ?? accounts[0];
+    return { param: primary.id, account: primary, accounts };
+  }
+  return { param: "all", account: null, accounts };
+}
+
+/** SQL `where` predicate restricting `games` rows to a single connected account. */
+export function accountGamesWhere(account: ConnectedAccount | null | undefined) {
+  if (!account) return undefined;
+  const low = account.username.toLowerCase();
+  return and(
+    eq(games.source, account.site),
+    sql`not ${KEPT}`,
+    or(
+      and(eq(games.playerColor, "white"), sql`lower(${games.white}) = ${low}`),
+      and(eq(games.playerColor, "black"), sql`lower(${games.black}) = ${low}`),
+    ),
+  );
+}
+
 const makeId = (site: AccountSite, username: string) => `${site}:${username.toLowerCase()}`;
 
 function normalizeList(raw: unknown): ConnectedAccount[] {

@@ -174,8 +174,8 @@ const SPEEDS: [string, string][] = [
 ];
 
 /** Your official ratings, best ratings and records on Chess.com, per time control. */
-export async function chesscomRatings(): Promise<{ username: string; ratings: SiteRating[] } | null> {
-  const { chesscom } = await getAccounts();
+export async function chesscomRatings(username?: string | null): Promise<{ username: string; ratings: SiteRating[] } | null> {
+  const chesscom = username?.trim() || (await getAccounts()).chesscom;
   if (!chesscom || !(await siteDataEnabled())) return null;
   const user = chesscom.toLowerCase();
   const ratings = await kept<SiteRating[]>(`cc:stats:${user}`, 3_600_000, async () => {

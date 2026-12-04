@@ -4,9 +4,10 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { games, playerAliases, playerProfiles } from "@/db/schema";
+import { type ConnectedAccount, accountGamesWhere, listConnectedAccounts } from "./accounts";
 import { engine, engineStatus } from "@/server/engine";
 import { fideById, matchFide } from "@/server/fide";
 import { uciLineToSan } from "@/lib/chess/line";
@@ -336,8 +337,28 @@ export async function savePhoto(name: string, bytes: Buffer, type: string) {
 }
 
 /** Your own page, in the same shape as anyone else's, from the games you've imported. */
-export async function myPage(): Promise<PlayerPage> {
-  const rows = await db.select().from(games);
+export async function myPage(account?: ConnectedAccount | null): Promise<PlayerPage> {
+  const notKept = sql<number>`not (coalesce(${games.sourceId}, '') like 'broadcast:%' or coalesce(${games.sourceId}, '') like 'ref:%')`;
+  const rows = await db
+    .select()
+    .from(games)
+    .where(and(isNotNull(games.playerColor), ne(games.source, "practice"), notKept, accountGamesWhere(account)))
+    .orderBy(asc(games.playedAt));
+
+  // If viewing all accounts combined when multiple accounts exist, keep rating history & peak isolated
+  // to the Primary account so a new alt's provisional games never spike the peak.
+  let ratingOwner = account ?? null;
+  if (!ratingOwner) {
+    const connected = await listConnectedAccounts().catch(() => []);
+    if (connected.length > 1) ratingOwner = connected.find((a) => a.role === "primary") ?? connected[0];
+  }
+  const ratingMatches = (g: (typeof rows)[number]) => {
+    if (!ratingOwner) return true;
+    if (g.source !== ratingOwner.site) return false;
+    const me = g.playerColor === "white" ? g.white : g.black;
+    return me.toLowerCase() === ratingOwner.username.toLowerCase();
+  };
+
   const score = (): Score => ({ games: 0, wins: 0, draws: 0, losses: 0, score: 0 });
   const add = (s: Score, r: number) => {
     s.games++;
@@ -357,7 +378,7 @@ export async function myPage(): Promise<PlayerPage> {
   const lines = { white: new Map<string, Line>(), black: new Map<string, Line>() };
   const ecos = { white: new Map<string, Score>(), black: new Map<string, Score>() };
   const opp = new Map<string, Score & { name: string; rating: number | null }>();
-  let peak: { rating: number; date: string } | null = null;
+  const ratedTimeline: { rating: number; date: string }[] = [];
   const wins: { rating: number; row: Record<string, unknown> }[] = [];
   for (const g of rows) {
     if (!g.playerColor) continue;
@@ -371,14 +392,14 @@ export async function myPage(): Promise<PlayerPage> {
       const y = g.playedAt.getFullYear();
       if (!years.has(y)) years.set(y, score());
       add(years.get(y)!, r);
-      if (mine) {
+      if (mine && ratingMatches(g)) {
         // Your own games are few and recent: by day rather than by month.
         const m = g.playedAt.toISOString().slice(0, 10);
         const e = months.get(m) ?? { sum: 0, n: 0 };
         e.sum += mine;
         e.n++;
         months.set(m, e);
-        if (!peak || mine > peak.rating) peak = { rating: mine, date: g.playedAt.toISOString().slice(0, 10).replace(/-/g, ".") };
+        ratedTimeline.push({ rating: mine, date: m.replace(/-/g, ".") });
       }
     }
     if (g.eco) {
@@ -398,11 +419,13 @@ export async function myPage(): Promise<PlayerPage> {
     opp.set(oppName.toLowerCase(), o);
     if (r === 1) wins.push({ rating: theirs ?? 0, row: { id: g.id, white: g.white, black: g.black, whiteElo: g.whiteRating, blackElo: g.blackRating, result: g.result, date: g.playedAt?.toISOString().slice(0, 10).replace(/-/g, ".") ?? "", event: g.timeControl ?? "", eco: g.eco, plies: g.moves.length, own: true } });
   }
+  const settled = ratedTimeline.length > 60 ? ratedTimeline.slice(30) : ratedTimeline;
+  const peak = settled.reduce<{ rating: number; date: string } | null>((best, x) => (!best || x.rating > best.rating ? x : best), null);
   // The opening lines' moves come from your games as UCI; they're turned into SAN and a position below.
   const top = <T extends Score>(m: Map<string, T>, n = 12) => [...m.values()].sort((a, b) => b.games - a.games).slice(0, n).map(finish);
   return withNames({
     found: rows.length > 0,
-    name: "You",
+    name: account ? account.username : "You",
     title: null,
     fide: null,
     total: finish(total),

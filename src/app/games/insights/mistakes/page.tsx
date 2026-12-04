@@ -15,11 +15,11 @@ export const metadata: Metadata = { title: "Your mistakes, counted" };
 const PHASE = { opening: "Opening", middlegame: "Middlegame", endgame: "Endgame" } as const;
 const more = "font-semibold text-brass-text underline-offset-2 hover:underline";
 
-async function Body({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+async function Body({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   await connection();
   const x = await insightsData(searchParams);
-  const { d, period, punish } = x;
-  if (d.analysed < 5) return <NotEnough d={d} />;
+  const { d, period, punish, accountParam, accounts } = x;
+  if (d.analysed < 5) return <NotEnough d={d} accounts={accounts} accountParam={accountParam} path="/games/insights/mistakes" period={period} />;
   const chances = punish.reduce((n, p) => n + p.chances, 0);
   const found = punish.reduce((n, p) => n + p.found, 0);
   const worst = [...d.phases].filter((p) => p.moves > 0).sort((a, b) => b.mistakesPer100 - a.mistakesPer100)[0];
@@ -137,7 +137,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
   return (
     <>
       <div className="mt-4">
-        <PeriodSwitch value={period} path="/games/insights/mistakes" games={x.games} />
+        <PeriodSwitch value={period} path="/games/insights/mistakes" games={x.games} account={accountParam} accounts={accounts} />
       </div>
 
       <section aria-labelledby="numbers-heading" className="mt-5 border-y border-line-strong py-4">
@@ -314,7 +314,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
 }
 
 /** Insights, Mistakes (PLAN-6, item 17): every mistake and blunder counted by kind, by phase and by colour. */
-export default function Page({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default function Page({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   return (
     <div className="page page-std">
       <PageHeader title="Insights" tabs={<SectionTabs of="/games/insights" />} />

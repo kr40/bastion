@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/db/client";
 import { games } from "@/db/schema";
-import { listConnectedAccounts } from "./accounts";
+import { type ConnectedAccount, accountGamesWhere, listConnectedAccounts } from "./accounts";
 import { getPlayerSetup } from "./onboarding";
 
 export interface RatingSummary {
@@ -27,7 +27,7 @@ const speedOf = (tc: string | null) => tc?.split(" ")[0] ?? null;
  * Chess.com games are used when you have any (Lichess otherwise), since the two sites' numbers differ too.
  * Null before any import.
  */
-export async function latestRating(): Promise<RatingSummary | null> {
+export async function latestRating(account?: ConnectedAccount | null): Promise<RatingSummary | null> {
   const [rows, connected] = await Promise.all([
     db
       .select({
@@ -41,15 +41,15 @@ export async function latestRating(): Promise<RatingSummary | null> {
         source: games.source,
       })
       .from(games)
-      .where(and(isNotNull(games.playerColor), isNotNull(games.playedAt), ne(games.source, "practice")))
+      .where(and(isNotNull(games.playerColor), isNotNull(games.playedAt), ne(games.source, "practice"), accountGamesWhere(account)))
       .orderBy(desc(games.playedAt))
       .limit(600),
-    listConnectedAccounts().catch(() => []),
+    account ? Promise.resolve([]) : listConnectedAccounts().catch(() => []),
   ]);
 
   // When a primary account is connected and has rated games, isolate Today's rating and Road to 2000
   // to that primary account so games on a secondary/alt account never distort your main rating.
-  const primary = connected.find((a) => a.role === "primary");
+  const primary = account ? undefined : connected.find((a) => a.role === "primary");
   const primaryRows = primary
     ? rows.filter((r) => {
         if (r.source !== primary.site) return false;
@@ -82,8 +82,8 @@ export async function latestRating(): Promise<RatingSummary | null> {
 }
 
 /** Your playing strength for choosing material: your latest game rating, else the level from onboarding, else 1200. */
-export async function playerRating(): Promise<number> {
-  const r = await latestRating().catch(() => null);
+export async function playerRating(account?: ConnectedAccount | null): Promise<number> {
+  const r = await latestRating(account).catch(() => null);
   if (r) return r.rating;
   return (await getPlayerSetup().catch(() => null))?.level ?? 1200;
 }

@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Figure, Figures, Panel } from "@/components/ui/Panel";
 import { ProgressBar, ShareBar } from "@/components/ui/Progress";
 import { PeriodSwitch } from "@/components/insights/PeriodSwitch";
+import { resolveAccountFilter } from "@/server/accounts";
 import { type Bucket, ENOUGH, clockHabits, debriefStats, getDrills, getGate } from "@/server/habits";
 import { periodOf } from "@/server/insights";
 import { Num, WithNumbers, ROW_LINK, GROUP_HEAD } from "@/components/ui/Text";
@@ -72,10 +73,12 @@ function stopAdvice(after: Bucket[], overall: number): string | null {
   return null;
 }
 
-async function Body({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+async function Body({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   await connection();
-  const period = periodOf((await searchParams).period);
-  const [h, debrief, gate, drills] = await Promise.all([clockHabits(period), debriefStats(), getGate(), getDrills()]);
+  const sp = await searchParams;
+  const period = periodOf(sp.period);
+  const acct = await resolveAccountFilter(sp.account);
+  const [h, debrief, gate, drills] = await Promise.all([clockHabits(period, acct.account), debriefStats(), getGate(), getDrills()]);
   const advice = h.games ? stopAdvice(h.sessions.afterLosses, h.overall) : null;
   const lastCheck = drills.blunderCheck.at(-1);
   const lastCalc = drills.calculation.at(-1);
@@ -88,7 +91,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
   return (
     <>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <PeriodSwitch value={period} path="/games/habits" games={h.games} />
+        <PeriodSwitch value={period} path="/games/habits" games={h.games} account={acct.param} accounts={acct.accounts} />
         <Why label="Which games are used">The stop rule and the clock use these games. Every time control counts, bullet included.</Why>
       </div>
 
@@ -262,7 +265,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ period?: string 
 }
 
 /** Your habits (PLAN-3 phase 30): drills, debriefs, and what your own games say about when to stop and how you use the clock. */
-export default function Page({ searchParams }: { searchParams: Promise<{ period?: string }> }) {
+export default function Page({ searchParams }: { searchParams: Promise<{ period?: string; account?: string }> }) {
   return (
     <div className="page page-std">
       <PageHeader title="Insights" tabs={<SectionTabs of="/games/insights" />} />

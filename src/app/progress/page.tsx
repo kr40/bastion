@@ -5,6 +5,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Check } from "lucide-react";
+import { AccountSwitch } from "@/components/insights/AccountSwitch";
 import { LineChart } from "@/components/insights/LineChart";
 import { RatingLine } from "@/components/insights/RatingLine";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -15,6 +16,7 @@ import { MILESTONES } from "@/data/path";
 import { courseItems } from "@/data/endgames";
 import { OPENINGS } from "@/data/openings";
 import { STRATEGY_LESSONS } from "@/data/strategy";
+import { resolveAccountFilter } from "@/server/accounts";
 import { buildProgress, loadFacts } from "@/server/insights";
 import { buildPath } from "@/server/path";
 import { chesscomRatings } from "@/server/chesscom";
@@ -42,22 +44,28 @@ function Stat({ label, value, href, picture }: { label: string; value: React.Rea
   );
 }
 
-async function Body() {
+async function Body({ searchParams }: { searchParams: Promise<{ account?: string }> }) {
   await connection();
+  const sp = await searchParams;
+  const acct = await resolveAccountFilter(sp.account);
+  const ccUsername = acct.account ? (acct.account.site === "chesscom" ? acct.account.username : null) : undefined;
   // Run independent DB queries in parallel with loadFacts(), and cap external Chess.com fetch so stale cache never stalls render.
-  const siteWithTimeout = Promise.race([
-    chesscomRatings().catch(() => null),
-    new Promise<null>((r) => setTimeout(() => r(null), 1500)),
-  ]);
+  const siteWithTimeout =
+    ccUsername === null
+      ? Promise.resolve(null)
+      : Promise.race([
+          chesscomRatings(ccUsername).catch(() => null),
+          new Promise<null>((r) => setTimeout(() => r(null), 1500)),
+        ]);
   const [{ facts }, path, rating, puzzles, site, results] = await Promise.all([
-    loadFacts(),
+    loadFacts(300, acct.account),
     buildPath(),
-    latestRating().catch(() => null),
+    latestRating(acct.account).catch(() => null),
     puzzleStats(),
     siteWithTimeout,
-    resultStats("all").catch(() => null),
+    resultStats("all", acct.account).catch(() => null),
   ]);
-  const progress = await buildProgress(facts);
+  const progress = await buildProgress(facts, acct.account);
   const f = path.facts;
   const cur = path.levels[path.current];
   const passed = path.levels.flatMap((l, i) => l.tests.filter((t) => t.passed).map((t) => ({ level: i + 1, title: t.test.title })));
@@ -72,12 +80,13 @@ async function Body() {
   const testsPassed = cur.tests.filter((t) => t.passed).length;
   const lessonsDone = courses.reduce((n, c) => n + c.done, 0);
   const lessonsTotal = courses.reduce((n, c) => n + c.total, 0);
+  const ratingSuffix = acct.accounts.length > 1 && !acct.account && progress.ratingAccount ? ` · ${progress.ratingAccount}` : "";
   const charts = [
     ...progress.ratings
       .filter((r) => r.points.length >= 2)
       .map((r) => ({
         id: `rating-${r.speed.toLowerCase()}`,
-        title: `${r.speed} rating, all time`,
+        title: `${r.speed} rating, all time${ratingSuffix}`,
         about: `${r.games.toLocaleString("en-GB")} games, one point a week.`,
         line: (
           <>
@@ -120,6 +129,11 @@ async function Body() {
 
   return (
     <>
+      {acct.accounts.length > 1 && (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <AccountSwitch accounts={acct.accounts} value={acct.param} path="/progress" />
+        </div>
+      )}
       <section aria-labelledby="numbers-heading" className="mt-5 border-y border-line-strong py-4">
         <h2 id="numbers-heading" className="sr-only">
           In numbers
@@ -349,7 +363,7 @@ async function Body() {
 }
 
 /** Progress in one place (PLAN-3 phase 31): level, skills passed, ratings, cards known, lessons done. */
-export default function Page() {
+export default function Page({ searchParams }: { searchParams: Promise<{ account?: string }> }) {
   return (
     <div className="page page-std">
       <PageHeader title="Insights" tabs={<SectionTabs of="/games/insights" />} />
@@ -368,7 +382,7 @@ export default function Page() {
           </div>
         }
       >
-        <Body />
+        <Body searchParams={searchParams} />
       </Suspense>
     </div>
   );

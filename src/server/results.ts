@@ -3,6 +3,7 @@ import { and, desc, gte, isNotNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { games } from "@/db/schema";
 import { outcomeOf } from "@/lib/games/outcome";
+import { type ConnectedAccount, accountGamesWhere } from "./accounts";
 import type { Period } from "./insights";
 
 /**
@@ -52,12 +53,12 @@ const HOURS = ["Morning (6 to 12)", "Afternoon (12 to 18)", "Evening (18 to 24)"
 const LENGTHS = ["Under 20 moves", "20 to 39 moves", "40 to 59 moves", "60 moves or more"];
 const BANDS = ["Rated 100 or more below you", "Within 100 of you", "Rated 100 or more above you"];
 
-export async function resultStats(period: Period): Promise<ResultStats> {
+export async function resultStats(period: Period, account?: ConnectedAccount | null): Promise<ResultStats> {
   const since = period === "year" ? new Date(Date.now() - 365 * 86_400_000) : null;
   const rows = await db
     .select({ id: games.id, you: games.playerColor, result: games.result, tc: games.timeControl, w: games.whiteRating, b: games.blackRating, white: games.white, black: games.black, ending: games.termination, at: games.playedAt, plies: sql<number>`json_array_length(${games.moves})` })
     .from(games)
-    .where(and(isNotNull(games.playerColor), ne(games.source, "practice"), since ? gte(games.playedAt, since) : undefined))
+    .where(and(isNotNull(games.playerColor), ne(games.source, "practice"), since ? gte(games.playedAt, since) : undefined, accountGamesWhere(account)))
     .orderBy(desc(games.playedAt))
     .limit(period === "recent" ? 100 : 50_000);
   const list: G[] = [];

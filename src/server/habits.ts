@@ -6,6 +6,7 @@ import { hungAfter } from "@/lib/chess/gate";
 import { gamePositions, playUci, sideToMove, uciToSan } from "@/lib/chess/position";
 import type { Color } from "@/lib/chess/types";
 import { clockSummary } from "@/lib/games/clock";
+import { type ConnectedAccount, accountGamesWhere } from "./accounts";
 import type { Period } from "./insights";
 import { puzzlesOfTheme } from "./puzzles";
 import { gameTitle, outcomeWord, reviewFromGame } from "./review-data";
@@ -622,12 +623,12 @@ export function habitsFrom(input: HabitGame[], lowThreshold = 30): ClockHabits {
  * game's clock summary is stored with it; any still missing (games imported
  * before this was stored) are worked out here and saved.
  */
-export async function habitGames(period: Period = "all"): Promise<HabitGame[]> {
+export async function habitGames(period: Period = "all", account?: ConnectedAccount | null): Promise<HabitGame[]> {
   const since = period === "year" ? new Date(Date.now() - 365 * 86_400_000) : null;
   const rows = await db
     .select({ id: games.id, source: games.source, playedAt: games.playedAt, result: games.result, you: games.playerColor, termination: games.termination, clock: games.clock, status: games.analysisStatus })
     .from(games)
-    .where(and(isNotNull(games.playerColor), isNotNull(games.playedAt), ne(games.source, "practice"), since ? gte(games.playedAt, since) : undefined))
+    .where(and(isNotNull(games.playerColor), isNotNull(games.playedAt), ne(games.source, "practice"), since ? gte(games.playedAt, since) : undefined, accountGamesWhere(account)))
     .orderBy(desc(games.playedAt))
     .limit(period === "recent" ? 100 : 50_000);
   const out: HabitGame[] = [];
@@ -660,6 +661,6 @@ export async function habitGames(period: Period = "all"): Promise<HabitGame[]> {
   return out;
 }
 
-export async function clockHabits(period: Period = "all"): Promise<ClockHabits> {
-  return habitsFrom(await habitGames(period));
+export async function clockHabits(period: Period = "all", account?: ConnectedAccount | null): Promise<ClockHabits> {
+  return habitsFrom(await habitGames(period, account));
 }

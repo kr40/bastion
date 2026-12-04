@@ -4,16 +4,24 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { More, Why } from "@/components/ui/More";
 import { gameAccuracy } from "@/lib/chess/analysis";
+import { accountGamesWhere, resolveAccountFilter } from "@/server/accounts";
 import { gameCounts } from "@/server/games";
 import { type Insights, type Period, buildInsights, loadFacts, periodOf } from "@/server/insights";
 import { punishByPhase } from "@/server/training";
 import { Num } from "@/components/ui/Text";
+import { AccountSwitch, type AccountOption } from "./AccountSwitch";
 
 /** What the Overall and Mistakes tabs of Insights both read (PLAN-6, item 17): the same games, counted once. */
-export async function insightsData(searchParams: Promise<{ period?: string }>) {
-  const period = periodOf((await searchParams).period);
-  const { facts } = await loadFacts(period);
-  const [d, punish, counts] = await Promise.all([buildInsights(period), punishByPhase(), gameCounts()]);
+export async function insightsData(searchParams: Promise<{ period?: string; account?: string }>) {
+  const sp = await searchParams;
+  const period = periodOf(sp.period);
+  const acct = await resolveAccountFilter(sp.account);
+  const { facts } = await loadFacts(period, acct.account);
+  const [d, punish, counts] = await Promise.all([
+    buildInsights(period, acct.account),
+    punishByPhase(),
+    gameCounts(accountGamesWhere(acct.account)),
+  ]);
   // The record, the accuracy and the mistakes by colour, straight from the analysed games.
   const sides = (["white", "black"] as const).map((side) => {
     const list = facts.filter((g) => g.you === side);
@@ -38,6 +46,9 @@ export async function insightsData(searchParams: Promise<{ period?: string }>) {
   const draws = sides[0].draws + sides[1].draws;
   return {
     period,
+    account: acct.account,
+    accountParam: acct.param,
+    accounts: acct.accounts,
     d,
     facts,
     punish,
@@ -57,22 +68,41 @@ export async function insightsData(searchParams: Promise<{ period?: string }>) {
 export type InsightsData = Awaited<ReturnType<typeof insightsData>>;
 
 /** Shown in place of either tab until five games are analysed. */
-export function NotEnough({ d }: { d: Insights }) {
+export function NotEnough({
+  d,
+  accounts,
+  accountParam,
+  path,
+  period,
+}: {
+  d: Insights;
+  accounts?: AccountOption[];
+  accountParam?: string;
+  path?: string;
+  period?: Period;
+}) {
   return (
-    <div className="mt-8">
-      <EmptyState
-        title={d.imported === 0 ? "No games yet" : "Your games are still being reviewed"}
-        body={
-          d.imported === 0
-            ? "Import your games from Lichess or Chess.com. Once a few are reviewed, this page shows what costs you points and what to practice."
-            : `${d.analysed} of ${d.imported} games are reviewed so far. Insights appear once at least five are done.`
-        }
-        action={
-          <ButtonLink href="/games" variant="primary">
-            Go to My Games
-          </ButtonLink>
-        }
-      />
+    <div className="mt-4">
+      {accounts && accounts.length > 1 && accountParam && path && (
+        <div className="mb-4">
+          <AccountSwitch accounts={accounts} value={accountParam} path={path} period={period} />
+        </div>
+      )}
+      <div className="mt-4">
+        <EmptyState
+          title={d.imported === 0 ? "No games yet" : "Your games are still being reviewed"}
+          body={
+            d.imported === 0
+              ? "Import your games from Lichess or Chess.com. Once a few are reviewed, this page shows what costs you points and what to practice."
+              : `${d.analysed} of ${d.imported} games are reviewed so far. Insights appear once at least five are done.`
+          }
+          action={
+            <ButtonLink href="/games" variant="primary">
+              Go to My Games
+            </ButtonLink>
+          }
+        />
+      </div>
     </div>
   );
 }

@@ -30,6 +30,7 @@ import {
   timeTrouble,
 } from "@/lib/insights/profile";
 import type { Opening } from "@/lib/openings/types";
+import { type ConnectedAccount, accountGamesWhere, listConnectedAccounts } from "./accounts";
 import { openingOfLine } from "./openings/names";
 import { getPlayerSetup } from "./onboarding";
 import { playerRating } from "./profile";
@@ -83,16 +84,20 @@ export const periodOf = (v: unknown): Period => (v === "year" || v === "all" ? v
 const factCache = ((globalThis as unknown as { __outpostFacts?: Map<string, GameFact | null> }).__outpostFacts ??= new Map<string, GameFact | null>());
 
 /** Facts for analysed games you played, newest first: the newest `limit`, or a period (the last 100, 12 months, or everything). */
-export async function loadFacts(which: number | Period = 300): Promise<{ facts: GameFact[]; imported: number }> {
+export async function loadFacts(which: number | Period = 300, account?: ConnectedAccount | null): Promise<{ facts: GameFact[]; imported: number }> {
+  const acctWhere = accountGamesWhere(account);
   // Games kept without analysis (bullet games from a whole-history import) aren't waiting for anything.
-  const [{ n: imported }] = await db.select({ n: sql<number>`count(*)` }).from(games).where(and(isNotNull(games.playerColor), ne(games.analysisStatus, "skipped")));
+  const [{ n: imported }] = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(games)
+    .where(and(isNotNull(games.playerColor), ne(games.analysisStatus, "skipped"), acctWhere));
   const limit = typeof which === "number" ? which : which === "recent" ? 100 : 20_000;
   const since = which === "year" ? new Date(Date.now() - 365 * 86_400_000) : null;
   // Ids first: batch-fetch only the games not yet in memory instead of N serial queries.
   const ids = await db
     .select({ id: games.id, analysedAt: games.analysedAt })
     .from(games)
-    .where(and(eq(games.analysisStatus, "done"), isNotNull(games.playerColor), since ? gte(games.playedAt, since) : undefined))
+    .where(and(eq(games.analysisStatus, "done"), isNotNull(games.playerColor), since ? gte(games.playedAt, since) : undefined, acctWhere))
     .orderBy(desc(games.playedAt))
     .limit(limit);
   const missing: { id: string; key: string }[] = [];
@@ -369,16 +374,17 @@ const periodCache = new Map<string, Insights>();
 const inflightInsights = new Map<string, Promise<Insights>>();
 
 /** Insights over a period of your games; without one, your newest 300 (what Today and the lessons use). */
-export async function buildInsights(period?: Period): Promise<Insights> {
+export async function buildInsights(period?: Period, account?: ConnectedAccount | null): Promise<Insights> {
   const [[stamp], [total], override, setup] = await Promise.all([
     db.select({ n: sql<number>`count(*)`, last: sql<number>`max(${games.analysedAt})` }).from(games).where(eq(games.analysisStatus, "done")),
     db.select({ n: sql<number>`count(*)` }).from(games),
     styleOverride(),
     getPlayerSetup(),
   ]);
-  const key = `${stamp.n}|${stamp.last}|${override ?? ""}|${setup?.quizStyle ?? ""}|${setup?.level ?? ""}|${total.n}`;
+  const acctKey = account?.id ?? "all";
+  const key = `${stamp.n}|${stamp.last}|${override ?? ""}|${setup?.quizStyle ?? ""}|${setup?.level ?? ""}|${total.n}|${acctKey}`;
   const fullKey = `${period ?? "default"}|${key}`;
-  if (period) {
+  if (period || account) {
     const hit = periodCache.get(fullKey);
     if (hit) return hit;
   } else if (cache?.key === key) {
@@ -386,10 +392,10 @@ export async function buildInsights(period?: Period): Promise<Insights> {
   }
   const running = inflightInsights.get(fullKey);
   if (running) return running;
-  const job = computeInsights(period)
+  const job = computeInsights(period, account)
     .then((value) => {
-      if (period) {
-        if (periodCache.size >= 4) {
+      if (period || account) {
+        if (periodCache.size >= 8) {
           const oldest = periodCache.keys().next().value;
           if (oldest) periodCache.delete(oldest);
         }
@@ -406,8 +412,8 @@ export async function buildInsights(period?: Period): Promise<Insights> {
   return job;
 }
 
-async function computeInsights(period?: Period): Promise<Insights> {
-  const { facts, imported } = await loadFacts(period ?? 300);
+async function computeInsights(period?: Period, account?: ConnectedAccount | null): Promise<Insights> {
+  const { facts, imported } = await loadFacts(period ?? 300, account);
   const phases = accuracyByPhase(facts);
   const mistakes = mistakeTypes(facts);
   const opening = openingResults(facts);
@@ -521,7 +527,7 @@ async function computeInsights(period?: Period): Promise<Insights> {
     });
   }
 
-  const rating = await playerRating();
+  const rating = await playerRating(account);
   const rep = await db.selectDistinct({ source: repertoire.source }).from(repertoire);
   const slugs = new Set(rep.map((r) => r.source.split("/")[0]));
 
@@ -543,6 +549,8 @@ async function computeInsights(period?: Period): Promise<Insights> {
 
 export interface Progress {
   rating: { speed: string; points: { date: string; rating: number }[] } | null;
+  /** Username whose rating curve is charted when multiple accounts are connected. */
+  ratingAccount?: string | null;
   /** Every time control with 20 games or more: one point a week, with the peak and where it stands. */
   /** `skipped`: the account's first games, played from the site's starting rating, are in neither the best nor the chart. */
   ratings: { speed: string; games: number; now: number; peak: number; peakDate: string; skipped: number; points: { date: string; rating: number }[] }[];
@@ -558,11 +566,21 @@ function weekStart(d: Date): string {
   return isoDay(x);
 }
 
-export async function buildProgress(facts?: GameFact[]): Promise<Progress> {
+export async function buildProgress(facts?: GameFact[], account?: ConnectedAccount | null): Promise<Progress> {
+  // Rating curves only make sense for a single account: mixing two accounts' Elo histories creates
+  // artificial spikes and lets a brand-new alt's provisional games hijack peak ratings. When viewing
+  // "All accounts" with multiple connected accounts, chart the Primary account's rating history.
+  let ratingTarget: ConnectedAccount | null = account ?? null;
+  if (!ratingTarget) {
+    const connected = await listConnectedAccounts().catch(() => []);
+    if (connected.length > 1) {
+      ratingTarget = connected.find((a) => a.role === "primary") ?? connected[0];
+    }
+  }
   const rows = await db
     .select({ you: games.playerColor, w: games.whiteRating, b: games.blackRating, tc: games.timeControl, at: games.playedAt })
     .from(games)
-    .where(isNotNull(games.playerColor))
+    .where(and(isNotNull(games.playerColor), ne(games.source, "practice"), accountGamesWhere(ratingTarget)))
     .orderBy(asc(games.playedAt));
   const rated = rows
     .map((r) => ({ speed: r.tc?.split(" ")[0] ?? null, rating: r.you === "white" ? r.w : r.b, at: r.at }))
@@ -571,7 +589,7 @@ export async function buildProgress(facts?: GameFact[]): Promise<Progress> {
   for (const r of rated) counts.set(r.speed, (counts.get(r.speed) ?? 0) + 1);
   const speed = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
 
-  const f = facts ?? (await loadFacts()).facts;
+  const f = facts ?? (await loadFacts(300, account)).facts;
   const weeks = new Map<string, number[]>();
   for (const g of f) {
     if (!g.playedAt) continue;
@@ -610,6 +628,7 @@ export async function buildProgress(facts?: GameFact[]): Promise<Progress> {
       return { speed: sp, games: n, now: list.at(-1)!.rating, peak: peak.rating, peakDate: peak.at.toISOString(), skipped: list.length - settled.length, points };
     });
   return {
+    ratingAccount: ratingTarget?.username ?? null,
     ratings,
     rating: speed ? { speed, points: rated.filter((r) => r.speed === speed).length > 400 ? weekly(rated.filter((r) => r.speed === speed)) : rated.filter((r) => r.speed === speed).map((r) => ({ date: r.at.toISOString(), rating: r.rating })) } : null,
     accuracy: [...weeks.entries()]

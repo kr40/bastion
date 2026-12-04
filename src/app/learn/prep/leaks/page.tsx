@@ -5,19 +5,27 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Board } from "@/components/board/Board";
 import { MoveText } from "@/components/board/MoveText";
+import { AccountSwitch } from "@/components/insights/AccountSwitch";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { sideToMove, uciSquares } from "@/lib/chess/position";
+import { resolveAccountFilter } from "@/server/accounts";
 import { openingLeaks } from "@/server/prep";
 
 export const metadata: Metadata = { title: "Fix my leaks" };
 
-async function List() {
+async function List({ searchParams }: { searchParams: Promise<{ account?: string }> }) {
   await connection();
-  const leaks = await openingLeaks();
+  const acct = await resolveAccountFilter((await searchParams).account);
+  const leaks = await openingLeaks(12, acct.account);
   if (leaks.length === 0) {
     return (
-      <div className="mt-8">
+      <div className="mt-4">
+        {acct.accounts.length > 1 && (
+          <div className="mb-4">
+            <AccountSwitch accounts={acct.accounts} value={acct.param} path="/learn/prep/leaks" />
+          </div>
+        )}
         <EmptyState
           title="No leaks found yet"
           body="Once some of your games are imported and analyzed, the opening positions where you lose the most ground show up here, worst first."
@@ -31,7 +39,13 @@ async function List() {
     );
   }
   return (
-    <ol className="mt-6 flex flex-col gap-4">
+    <>
+      {acct.accounts.length > 1 && (
+        <div className="mt-4">
+          <AccountSwitch accounts={acct.accounts} value={acct.param} path="/learn/prep/leaks" />
+        </div>
+      )}
+      <ol className="mt-6 flex flex-col gap-4">
       {leaks.map((l, i) => {
         const side = sideToMove(l.fen);
         const [from, to] = uciSquares(l.bestUci);
@@ -96,11 +110,12 @@ async function List() {
           </li>
         );
       })}
-    </ol>
+      </ol>
+    </>
   );
 }
 
-export default function Page() {
+export default function Page({ searchParams }: { searchParams: Promise<{ account?: string }> }) {
   return (
     <div className="page page-std">
       <PageHeader
@@ -109,7 +124,7 @@ export default function Page() {
         meta="The opening moves that cost you most in your analyzed games."
       />
       <Suspense fallback={<div className="skeleton mt-6 h-64 w-full" />}>
-        <List />
+        <List searchParams={searchParams} />
       </Suspense>
     </div>
   );

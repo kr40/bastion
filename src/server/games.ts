@@ -184,8 +184,9 @@ export async function forgetKept(ids: string[]): Promise<number> {
 }
 
 /** How many games there are, and how many of each analysis status. */
-export async function gameCounts(): Promise<{ total: number; done: number; pending: number; skipped: number; error: number }> {
-  const rows = await db.select({ status: games.analysisStatus, n: sql<number>`count(*)` }).from(games).groupBy(games.analysisStatus);
+export async function gameCounts(where?: ReturnType<typeof and>): Promise<{ total: number; done: number; pending: number; skipped: number; error: number }> {
+  const q = db.select({ status: games.analysisStatus, n: sql<number>`count(*)` }).from(games);
+  const rows = await (where ? q.where(where) : q).groupBy(games.analysisStatus);
   const of = (s: string) => rows.find((r) => r.status === s)?.n ?? 0;
   return { total: rows.reduce((n, r) => n + r.n, 0), done: of("done"), pending: of("pending") + of("running"), skipped: of("skipped"), error: of("error") };
 }
