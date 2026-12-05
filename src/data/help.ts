@@ -69,7 +69,7 @@ export const GUIDES: Guide[] = [
     title: "Learning from your games",
     summary: "New games feed your training, mistakes are explained, and their mistakes become chances to punish.",
     steps: [
-      "With fetching switched on (Settings, Your games), new Chess.com and Lichess games come in when Bastion opens, are analyzed, and wait on Today. Each one's mistakes become cards.",
+      "With automatic fetching switched on (Settings, Your games), new Chess.com and Lichess games are fetched in the background on your chosen schedule (default every 2 hours), analyzed, and wait on Today. Each one's mistakes become cards.",
       "A review names every move, from brilliant to blunder, with the same sign on the board, in the move list and in the summary, which counts each kind for both sides. A miss is a chance your opponent gave you that you let go.",
       "It says why a move was a mistake where it can prove it: a piece left hanging, a fork, pin or skewer it allowed, a mate it missed. What it allowed, and Better line, show it on the board.",
       "Punish their mistakes drills the moments your opponents went wrong and you didn't take advantage.",

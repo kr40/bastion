@@ -279,4 +279,33 @@ describe("multi-account management and swap protection", () => {
     const pageAll = await myPage(null);
     expect(pageAll.peak?.rating).toBe(1178);
   });
+
+  it("supports configurable scheduled sync intervals and computes due/nextSyncAt accurately", async () => {
+    const { db } = await import("@/db/client");
+    const { settings } = await import("@/db/schema");
+    const { setSyncEnabled, setSyncInterval, syncStatus, DEFAULT_SYNC_INTERVAL_MINUTES } = await import("./sync");
+
+    await setSyncEnabled(true);
+    const initial = await syncStatus();
+    expect(initial.intervalMinutes).toBe(DEFAULT_SYNC_INTERVAL_MINUTES);
+    expect(initial.due).toBe(true);
+
+    // Reject invalid interval
+    await expect(setSyncInterval(7)).rejects.toThrow(/valid sync interval/i);
+
+    // Set to 4 hours (240 min) and record a sync 2 hours ago
+    await setSyncInterval(240);
+    const now = Date.now();
+    const twoHoursAgo = now - 120 * 60_000;
+    const row = { key: "autoSync", value: { enabled: true, intervalMinutes: 240, lastSyncAt: twoHoursAgo, last: null }, updatedAt: new Date() };
+    await db.insert(settings).values(row).onConflictDoUpdate({ target: settings.key, set: row });
+
+    const at2h = await syncStatus(now);
+    expect(at2h.intervalMinutes).toBe(240);
+    expect(at2h.due).toBe(false);
+    expect(at2h.nextSyncAt).toBe(twoHoursAgo + 240 * 60_000);
+
+    const at4h = await syncStatus(twoHoursAgo + 240 * 60_000);
+    expect(at4h.due).toBe(true);
+  });
 });

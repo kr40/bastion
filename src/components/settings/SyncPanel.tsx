@@ -34,10 +34,23 @@ interface AccountPreview {
 
 interface Status {
   enabled: boolean | null;
+  intervalMinutes?: number;
+  nextSyncAt?: number | null;
+  due?: boolean;
   accounts: { chesscom?: string; lichess?: string };
   connectedAccounts?: ConnectedAccount[];
   lastSyncAt: number | null;
 }
+
+const INTERVAL_OPTIONS = [
+  { minutes: 30, label: "Every 30 minutes" },
+  { minutes: 60, label: "Every hour" },
+  { minutes: 120, label: "Every 2 hours" },
+  { minutes: 240, label: "Every 4 hours" },
+  { minutes: 360, label: "Every 6 hours" },
+  { minutes: 720, label: "Every 12 hours" },
+  { minutes: 1440, label: "Once a day" },
+] as const;
 
 const SITE_LABEL: Record<AccountSite, string> = { chesscom: "Chess.com", lichess: "Lichess" };
 const fmt = new Intl.NumberFormat("en-US");
@@ -268,7 +281,7 @@ export function SyncPanel() {
         </p>
       )}
 
-      {/* Auto-sync switch */}
+      {/* Auto-sync schedule */}
       <div>
         <div className="border-y border-line">
           <Switch
@@ -278,12 +291,46 @@ export function SyncPanel() {
               const r = await fetch("/api/sync", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: v ? "enable" : "disable" }) });
               if (r.ok) setS(await r.json());
             }}
-            label="Fetch new games when Bastion opens"
-            hint="At most every 10 minutes across all connected accounts. New games are analyzed and wait for you on Today."
+            label="Fetch new games automatically"
+            hint="Runs in the background on the Bastion host across all connected accounts. New games are analyzed and wait for you on Today."
           />
+          {s.enabled === true && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-3">
+              <label htmlFor="sync-interval" className="text-small font-medium text-ink">
+                Check frequency
+              </label>
+              <select
+                id="sync-interval"
+                value={s.intervalMinutes ?? 120}
+                onChange={async (e) => {
+                  const minutes = Number(e.target.value);
+                  setS({ ...s, intervalMinutes: minutes });
+                  const r = await fetch("/api/sync", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({ action: "interval", minutes }),
+                  });
+                  if (r.ok) setS(await r.json());
+                }}
+                className="h-9 rounded-control border border-line-strong bg-paper px-3 text-small font-medium text-ink outline-none focus:border-brass"
+              >
+                {INTERVAL_OPTIONS.map((o) => (
+                  <option key={o.minutes} value={o.minutes}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
         <p className="mt-2 text-small text-ink-soft">
-          {s.lastSyncAt ? `Last fetched ${new Date(s.lastSyncAt).toLocaleString("en-GB", { day: "numeric", month: "short", ...timeOfDay({ clock }) })}.` : "Not fetched yet."}{" "}
+          {s.lastSyncAt ? `Last fetched ${new Date(s.lastSyncAt).toLocaleString("en-GB", { day: "numeric", month: "short", ...timeOfDay({ clock }) })}.` : "Not fetched yet."}
+          {s.enabled === true && s.nextSyncAt && (
+            <>
+              {" "}
+              Next check {s.due ? "shortly" : `around ${new Date(s.nextSyncAt).toLocaleTimeString("en-GB", timeOfDay({ clock }))}`}.
+            </>
+          )}{" "}
           <Link href="/games" className="font-semibold text-brass-text underline-offset-2 hover:underline">
             Import history on the Games page
           </Link>

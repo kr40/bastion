@@ -132,7 +132,7 @@ export function GameInbox({ inbox, sync, played = {} }: { inbox: Inbox; sync: In
 
       {sync.hasAccounts && !asked && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel border border-line px-4 py-3">
-          <p className="min-w-0 flex-1 text-small">Fetch your new games when Bastion opens?</p>
+          <p className="min-w-0 flex-1 text-small">Fetch your new games automatically every 2 hours?</p>
           <div className="flex gap-2">
             <Button variant="secondary" className="h-9" onClick={() => answer(true)}>
               Yes, fetch them
